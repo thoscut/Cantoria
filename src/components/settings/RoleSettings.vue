@@ -5,9 +5,10 @@
 <script setup lang="ts">
 /**
  * Settings "Roles and groups": which Nextcloud groups hold which role.
- * Roles are bound to groups, never to persons. Before saving, the form
- * lists which groups get or lose a role and warns when nobody would keep
- * the catalog.
+ * Roles are bound to groups, never to persons. The roles are grouped as
+ * archive management, choir and further roles, one row each. Before
+ * saving, the form lists which groups get or lose a role and warns when
+ * nobody would keep the catalog.
  */
 import type { Settings } from '../../types.ts'
 
@@ -45,6 +46,19 @@ const saving = ref(false)
 /** Role keys with their translated labels, in the order of the server. */
 const roles = computed(() => Object.entries(props.settings.roleLabels)
 	.map(([key, label]) => ({ key, label: translateLabel(label), description: roleDescription(key) })))
+
+/** The groups of roles on the form; a role of no group goes to the further roles */
+const ROLE_SECTIONS: { key: string, legend: string, roles: string[] }[] = [
+	{ key: 'archive', legend: t('cantoria', 'Archive management'), roles: ['librarian', 'operations'] },
+	{ key: 'choir', legend: t('cantoria', 'Choir'), roles: ['conductor', 'member'] },
+]
+const sections = computed(() => {
+	const placed = ROLE_SECTIONS.flatMap((section) => section.roles)
+	return [
+		...ROLE_SECTIONS.map((section) => ({ ...section, roles: roles.value.filter((role) => section.roles.includes(role.key)) })),
+		{ key: 'more', legend: t('cantoria', 'Further roles'), roles: roles.value.filter((role) => !placed.includes(role.key)) },
+	].filter((section) => section.roles.length > 0)
+})
 
 /**
  * Short explanation of what a role may do.
@@ -133,16 +147,20 @@ defineExpose({ dirty, save })
 		<NcNoteCard v-if="settings.groupsMissing.length > 0" type="warning">
 			{{ t('cantoria', 'These groups no longer exist: {groups}. Remove them from their role and choose the right group instead.', { groups: settings.groupsMissing.join(', ') }) }}
 		</NcNoteCard>
-		<GroupSelect v-for="role in roles"
-			:key="role.key"
-			class="settings-role"
-			:model-value="draft[role.key] ?? []"
-			:input-id="`settings-role-${role.key}`"
-			:label="role.label"
-			:description="role.description"
-			:names="settings.groupNames"
-			:disabled="saving"
-			@update:model-value="draft[role.key] = $event" />
+		<fieldset v-for="section in sections" :key="section.key" class="settings-roles__section">
+			<legend class="settings-roles__legend">
+				{{ section.legend }}
+			</legend>
+			<GroupSelect v-for="role in section.roles"
+				:key="role.key"
+				:model-value="draft[role.key] ?? []"
+				:input-id="`settings-role-${role.key}`"
+				:label="role.label"
+				:description="role.description"
+				:names="settings.groupNames"
+				:disabled="saving"
+				@update:model-value="draft[role.key] = $event" />
+		</fieldset>
 
 		<!-- What saving does, before saving -->
 		<div v-if="changes.length > 0" class="settings-block settings-roles__changes">
@@ -182,8 +200,17 @@ defineExpose({ dirty, save })
 <style scoped src="./settings-block.css"></style>
 
 <style scoped>
-.settings-role {
-	max-width: 40em;
+.settings-roles__section {
+	max-width: 62em;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+.settings-roles__legend {
+	padding: 0;
+	font-weight: bold;
+	font-size: 1.1em;
 }
 
 .settings-roles__changes {

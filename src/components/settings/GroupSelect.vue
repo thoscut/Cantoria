@@ -4,7 +4,9 @@
 -->
 <script setup lang="ts">
 /**
- * Choose Nextcloud groups for a role. The groups are searched through the
+ * Choose Nextcloud groups for a role, as a row: the name and what the role
+ * may do on the left, the field on the right; on a narrow screen one below
+ * the other. The groups are searched through the
  * app (`GET /api/settings/groups`): Nextcloud's own list of groups needs
  * further administration privileges, which the groups given the settings
  * page do not have.
@@ -107,34 +109,81 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
 	<div class="group-select">
-		<NcSelect :model-value="selected"
-			:options="options"
-			:input-id="inputId"
-			:input-label="label"
-			:helper-text="description"
-			label="displayName"
-			:placeholder="t('cantoria', 'Choose groups')"
-			:filter-by="filterBy"
-			:loading="loading"
-			:disabled="disabled"
-			keep-open
-			multiple
-			@search="onSearch"
-			@update:model-value="onUpdate" />
-		<p v-if="searchError" class="group-select__error" role="alert">
-			{{ t('cantoria', 'The groups could not be searched: {error}', { error: searchError }) }}
-		</p>
+		<div class="group-select__text">
+			<!-- eslint-disable-next-line vuejs-accessibility/label-has-for -- the input with this id is inside NcSelect -->
+			<label :for="inputId" class="group-select__label">{{ label }}</label>
+			<!-- shown here, read with the field as its helper text -->
+			<p v-if="description" class="group-select__description" aria-hidden="true">
+				{{ description }}
+			</p>
+		</div>
+		<div class="group-select__field">
+			<NcSelect :model-value="selected"
+				:options="options"
+				:input-id="inputId"
+				label-outside
+				:helper-text="description"
+				label="displayName"
+				:placeholder="t('cantoria', 'Choose groups')"
+				:filter-by="filterBy"
+				:loading="loading"
+				:disabled="disabled"
+				keep-open
+				multiple
+				@search="onSearch"
+				@update:model-value="onUpdate" />
+			<p v-if="searchError" class="group-select__error" role="alert">
+				{{ t('cantoria', 'The groups could not be searched: {error}', { error: searchError }) }}
+			</p>
+		</div>
 	</div>
 </template>
 
 <style scoped>
-/* One width for every role, whatever the groups chosen */
+/* A row per role; the columns wrap below each other on a narrow screen */
 .group-select {
-	max-width: 40em;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--default-grid-baseline) calc(4 * var(--default-grid-baseline));
+	padding-block: calc(2 * var(--default-grid-baseline));
+	border-bottom: 1px solid var(--color-border);
+}
+
+.group-select__text {
+	flex: 1 1 16em;
+	max-width: 30em;
+}
+
+/* One width for every role, whatever the groups chosen */
+.group-select__field {
+	flex: 1 1 18em;
+	max-width: 30em;
+}
+
+.group-select__label {
+	display: block;
+	font-weight: bold;
+}
+
+.group-select__description {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
 }
 
 .group-select :deep(.v-select.select) {
 	width: 100%;
+	margin: 0;
+}
+
+/* The helper text of the field is read with it; the description on the left shows it */
+.group-select :deep(.select__helper-text) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .group-select__error {
