@@ -19,7 +19,7 @@ Markenrecherche durch Fachleute**.
 | Gibt es eine eingetragene Marke? | **In Deutschland und der EU nein.** Lebend sind „CANTORIA“ von Monotype in den USA und im Vereinigten Königreich, jeweils in Klasse 9, aber nur für Schriften. In Brasilien ist „CANTORIAS“ unter anderem in Klasse 9 eingetragen. Siehe [Markenregister](#markenregister). |
 | Ist der Name im Nextcloud App Store frei? | **Ja**, die App-ID `cantoria` ist dort nicht vergeben. |
 | Ist eine gute Domain frei? | **Eher nicht.** `cantoria.app` gehört einer Mitsing-App; `.com`, `.org` und `.de` antworten mit Webseiten. |
-| Gesamturteil | **Gelb, eher Grün – verwendbar.** Die Register in Deutschland und der EU sind frei. Außerhalb gibt es nur Marken für Schriften, Getränke, Chöre und Musik, keine für Software zur Verwaltung von Noten. Vor dem Zertifikatsantrag bleiben eine Einschätzung der Monotype-Marken (USA, UK) und der brasilianischen Marke „CANTORIAS“ durch Fachleute, falls gewünscht, und die Unterzeile, die den Namen eindeutig macht. |
+| Gesamturteil | **Gelb, eher Grün – verwendbar.** Die Register in Deutschland und der EU sind frei. Außerhalb gibt es nur Marken für Schriften, Getränke, Chöre und Musik, keine für Software zur Verwaltung von Noten. Am 30. November 2026 entschieden: Das Zertifikat wird ohne anwaltliche Einschätzung der Monotype-Marken (USA, UK, nur Schriften) und der brasilianischen Marke „CANTORIAS“ beantragt. Offen bleibt die Unterzeile, die den Namen eindeutig macht. |
 
 ## Warum ein neuer Name
 
@@ -201,10 +201,11 @@ Anbieter von Musiksoftware.
 ## Was vor einer Entscheidung noch zu tun ist
 
 1. **Markenregister prüfen:** *erledigt am 16. November 2026*, siehe
-   [Markenregister](#markenregister). Offen ist nur, ob Fachleute die
-   Monotype-Marken in den USA und im Vereinigten Königreich und die
-   brasilianische Marke „CANTORIAS“ einschätzen sollen, bevor das
-   Zertifikat beantragt wird.
+   [Markenregister](#markenregister). *Entschieden am 30. November 2026:*
+   Das Zertifikat wird ohne Einschätzung durch Fachleute beantragt. Die
+   Monotype-Marken in den USA und im Vereinigten Königreich gelten nur für
+   Schriften, die brasilianische Marke „CANTORIAS“ nur in Brasilien; das
+   Risiko für eine App zur Verwaltung von Noten gilt als gering.
 2. **Domains prüfen**, z. B. bei DENIC (`.de`) und einem Registrar. Eine
    Projektseite kann auch unter einer Unterseite liegen, etwa
    `cantoria.notenarchiv.de` oder einer GitHub-Pages-Adresse.
