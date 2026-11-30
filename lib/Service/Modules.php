@@ -25,7 +25,9 @@ use OCP\IAppConfig;
  * Rules:
  * - Switching off never makes anything less safe. The rights policy
  *   (playback, practice audio, preservation copies) applies whatever is
- *   switched on; a switched-off module only removes functions.
+ *   switched on; a switched-off module only removes functions. The two
+ *   exceptions loosen the rule for playback alone, on purpose and outside
+ *   the presets: PLAYBACK_ANY_RIGHTS and MEMBER_PLAYBACK_ANY_RIGHTS.
  * - Switching off never deletes data. Switching on shows everything again.
  * - A module is active when its own switch is on and every module it
  *   requires is active. Switching a module off leaves the switches of the
@@ -63,6 +65,15 @@ class Modules {
 	public const CHOIR_HANDOVER = 'choir_handover';
 	/** The folder book (milestone 0.7): issuing and taking back choir folders */
 	public const FOLDER_BOOK = 'folder_book';
+	/**
+	 * Playback whatever the rights (November 2026): the archive roles and the
+	 * concert folder play every version, also without public domain or a
+	 * license for practice audio (RightsPolicy::playDenial). A decision of
+	 * the choir, not a function: switched on by an administrator only.
+	 */
+	public const PLAYBACK_ANY_RIGHTS = 'playback_any_rights';
+	/** The same for the links for choir members (RightsPolicy::memberPlayDenial) */
+	public const MEMBER_PLAYBACK_ANY_RIGHTS = 'member_playback_any_rights';
 
 	/**
 	 * Modules that no preset switches on or off; only their own switch
@@ -74,10 +85,12 @@ class Modules {
 	 * cannot be taken back) and for the mirror folder of the print
 	 * station and the hand-over folder for a choir system, which write files
 	 * (an exception to guideline 4): the choir decides on it, then the
-	 * administration switches it on.
+	 * administration switches it on. Playback whatever the rights is such a
+	 * decision of the choir, too.
 	 */
 	public const OUTSIDE_PRESETS = [self::AGENT_API, self::MEMBER_LINKS, self::MEMBER_PRACTICE_AUDIO, self::PUBLIC_LINKS, self::PUBLIC_REPERTOIRE,
-		self::OFFLINE, self::PORTABLE_CATALOG, self::CONCERT_FOLDER, self::PRINT_MIRROR, self::CHOIR_HANDOVER];
+		self::OFFLINE, self::PORTABLE_CATALOG, self::CONCERT_FOLDER, self::PRINT_MIRROR, self::CHOIR_HANDOVER,
+		self::PLAYBACK_ANY_RIGHTS, self::MEMBER_PLAYBACK_ANY_RIGHTS];
 	/** The action "Open in Cantoria" in the Files app */
 	public const FILES_INTEGRATION = 'files_integration';
 	/** Copies in the search of Nextcloud (milestone 0.8) */
@@ -217,6 +230,9 @@ class Modules {
 		'playback' => ['group' => 'scores', 'requires' => ['score_viewer'], 'simple' => true, 'standard' => true, 'planned' => false,
 			'label' => 'Playback',
 			'description' => 'Plays the score in the browser with the chosen voice emphasised, only for versions whose rights allow it.'],
+		self::PLAYBACK_ANY_RIGHTS => ['group' => 'scores', 'requires' => ['playback'], 'simple' => false, 'standard' => false, 'planned' => false,
+			'label' => 'Playback whatever the rights',
+			'description' => 'The archive roles and the concert folder play every version, also when its rights do not allow it. Practice audio files and links still follow the rights. Not part of any preset.'],
 		'practice_audio' => ['group' => 'scores', 'requires' => ['playback'], 'simple' => false, 'standard' => false, 'planned' => false,
 			'label' => 'Practice audio files',
 			'description' => 'Makes WAV or MIDI files per voice in the browser. The server checks and records every export; the files leave the app.'],
@@ -346,6 +362,9 @@ class Modules {
 		self::MEMBER_PRACTICE_AUDIO => ['group' => 'sharing', 'requires' => [self::MEMBER_LINKS, 'practice_audio'], 'simple' => false, 'standard' => false, 'planned' => false,
 			'label' => 'Practice audio for choir members',
 			'description' => 'Choir members make a WAV or MIDI file of one voice of a shared excerpt, where the rights allow practice audio files. Every export is recorded. Not part of any preset.'],
+		self::MEMBER_PLAYBACK_ANY_RIGHTS => ['group' => 'sharing', 'requires' => [self::MEMBER_LINKS], 'simple' => false, 'standard' => false, 'planned' => false,
+			'label' => 'Playback for choir members whatever the rights',
+			'description' => 'Choir members play every piece shared with them, also when its rights do not allow it. Practice audio files still follow the rights. Not part of any preset.'],
 		self::OFFLINE => ['group' => 'sharing', 'requires' => [], 'simple' => false, 'standard' => false, 'planned' => false,
 			'label' => 'Practising without a network',
 			'description' => 'Pieces are kept on a device and viewed, played and practised without a network: by choir members (with the sharing with choir members), by visitors of a public link to a piece whose public domain is confirmed (with public links) and in the concert folder. Only where the rights allow a copy. Kept pieces are checked at every start with a network and locked after 30 days without one. Without this module nothing is kept on a device. Not part of any preset.'],

@@ -1082,6 +1082,20 @@ entscheidet der Chor (siehe Abschnitt 14), und für den **Spiegelordner für
 die Druckstation**: Er schreibt Dateien in einen Ordner, den andere öffnen
 können (siehe Abschnitt 16).
 
+**Abspielen unabhängig von den Rechten** und **Abspielen für Chormitglieder
+unabhängig von den Rechten** gehören ebenfalls zu keiner Voreinstellung, und
+nur die Administration schaltet sie ein. Ohne sie spielt eine Fassung nur,
+wenn sie gemeinfrei ist oder eine Lizenz Übe-Audio abdeckt; für
+Chormitglieder muss die Gemeinfreiheit bestätigt sein. Eingeschaltet spielen
+die Archivrollen und die Konzertmappe (bzw. die Chormitglieder über die mit
+ihnen geteilten Links) jede Fassung ab, auch wenn sie geschützt ist oder
+ihre Rechte ungeklärt sind, etwa um eine Übertragung zu prüfen. Das ist eine
+Entscheidung des Chors über seine Rechte, keine Funktion: Ob die Nutzung
+gedeckt ist, beurteilt der Chor. Gelockert wird nur das Abspielen: Interne
+Erhaltungskopien spielen nie, Chormitglieder sehen weiter nur für das
+Chorportal freigegebene Fassungen, und Übe-Audio-Dateien, Aufnahmen für ein
+Chorsystem und öffentliche Links folgen weiter den Rechten.
+
 ### Die Module
 
 | Modul | Braucht | Standard | Abgeschaltet |
@@ -1097,6 +1111,7 @@ können (siehe Abschnitt 16).
 | Veröffentlichung | Freigaben | ein | Der Veröffentlichungsstatus wird nicht angezeigt. |
 | Notenansicht | – | ein | Keine Notenansicht; der Server gibt die MusicXML-Datei nicht heraus. |
 | Wiedergabe | Notenansicht | ein | Kein Abspielen. |
+| Abspielen unabhängig von den Rechten | Wiedergabe | aus (in keiner Voreinstellung) | Eine Fassung spielt nur, wenn sie gemeinfrei ist oder eine Lizenz Übe-Audio abdeckt. |
 | Übe-Audio-Dateien | Wiedergabe | aus | Der Server lehnt jeden Export ab. |
 | Ausschnitt-Links | Notenansicht | ein | Keine neuen Links, und vorhandene Links öffnen sich nicht (sie bleiben erhalten und laufen ab wie bisher). |
 | Prüfung der Übertragungen | Notenansicht | ein | Der Dateiabgleich erkennt Berichte von Übertragungen weiterhin, liest sie aber nicht; keine Prüfpunkte, keine Korrekturaufträge, keine Prüfung in der Notenansicht, kein Filter „offene Prüfpunkte“. Berichte, Punkte und Entscheidungen bleiben erhalten. |
@@ -1127,6 +1142,7 @@ können (siehe Abschnitt 16).
 | Ein Schalter je Anlass | Benachrichtigungen und das Modul des Anlasses | ein | Diese Benachrichtigung wird nicht gesendet; die täglichen Prüfungen ziehen sie zurück. Anlässe: Vorschläge warten, Aus dem Chorportal entfernen, Lizenz endet bald, Lizenz ist abgelaufen, Wöchentliche Sicherung fehlgeschlagen, Neue Rückfrage oder Aufgabe, Rückfrage beantwortet, Konzertfristen, Gesungenes bestätigen, Schutzfrist abgelaufen, Gemeinfreiheit fraglich, Datei unbemerkt verändert, Neue Prüfpunkte, Korrektur eingetroffen, Abgleich der Druckstation fehlgeschlagen. |
 | Links für Chormitglieder | Ausschnitt-Links, Wiedergabe, Freigaben | aus (in keiner Voreinstellung) | Chormitglieder sehen weder die App noch „Mit mir geteilt“; ihre Routen antworten mit 404; es lassen sich keine Links für Chormitglieder erstellen. Vorhandene Links bleiben erhalten und laufen ab wie bisher. |
 | Übe-Audio für Chormitglieder | Links für Chormitglieder, Übe-Audio-Dateien | aus (in keiner Voreinstellung) | Chormitglieder erstellen keine Übe-Dateien; der Server lehnt jede Anfrage ab. |
+| Abspielen für Chormitglieder unabhängig von den Rechten | Links für Chormitglieder | aus (in keiner Voreinstellung) | Chormitglieder spielen ein Stück nur, wenn seine Gemeinfreiheit bestätigt ist oder eine Lizenz Übe-Audio abdeckt. |
 | Öffentliche Links | Ausschnitt-Links, Wiedergabe, Veröffentlichung | aus (in keiner Voreinstellung) | Jeder öffentliche Link antwortet mit derselben 404-Seite; keine neuen öffentlichen Links. Vorhandene Links bleiben erhalten und laufen ab wie bisher. |
 | Öffentliche Repertoireseite | Rechtebestätigung und Lizenzen | aus (in keiner Voreinstellung) | `/apps/cantoria/repertoire` antwortet mit 404; die Werkfelder für die Seite sind ausgeblendet. |
 | Werkverzeichnis zum Mitnehmen | Rechtebestätigung und Lizenzen | aus (in keiner Voreinstellung) | Kein Abschnitt „Werkverzeichnis zum Mitnehmen“ in der Archivverwaltung; seine Routen antworten mit 404, und der Befehl lehnt ab. Schon ausgegebene Dateien und Pakete bleiben, wo sie sind. |
@@ -1237,6 +1253,7 @@ zu „Vollständig“: Schalte sie einzeln ein, nachdem der Chor entschieden hat
 |---|---|
 | **Links für Chormitglieder** | Die Rolle **Chormitglieder** sieht die Seite „Mit mir geteilt“: die ganzen Stücke oder Ausschnitte, die die Archivverwaltung oder die Chorleitung mit dem Chor teilt, zum Ansehen und Abspielen mit einer betonten Stimme, auf Wunsch mit dem Scan (PDF). Nur für Fassungen, die für das Chorportal freigegeben sind. |
 | **Übe-Audio für Chormitglieder** | Chormitglieder erstellen eine WAV- oder MIDI-Datei einer Stimme eines solchen Stücks oder Ausschnitts, wo die Rechte Übe-Audio-Dateien erlauben. Jede Datei steht im Protokoll. |
+| **Abspielen für Chormitglieder unabhängig von den Rechten** | Chormitglieder spielen jedes mit ihnen geteilte Stück und jeden Ausschnitt ab, auch ohne bestätigte Gemeinfreiheit oder Lizenz für Übe-Audio (siehe Abschnitt 12, „Abspielen unabhängig von den Rechten“). |
 | **Öffentliche Links** | Ein Link, der ein ganzes Stück oder einen Ausschnitt ohne Anmeldung zeigt und abspielt (`/apps/cantoria/p/<token>`), auf Wunsch mit dem Scan (PDF). Nur für Fassungen, die zur Veröffentlichung freigegeben sind und bestätigt gemeinfrei sind oder eine Lizenz zur Online-Veröffentlichung haben. |
 | **Öffentliche Repertoireseite** | `/apps/cantoria/repertoire`: die Werke, die die Archivverwaltung unter denen mit einer bestätigt gemeinfreien Fassung auswählt, mit Lebensdaten, Besetzung und Links zu CPDL und IMSLP. |
 | **Üben ohne Netz** | Chormitglieder machen Stücke aus „Mit mir geteilt“ auf ihrem Gerät ohne Netz verfügbar und können sie dort ansehen, abspielen und üben: im Browser, ohne App zum Installieren. Nur für Links, deren Fassung Chormitglieder speichern und drucken dürfen. Mit **Öffentliche Links** können Besucher einen öffentlichen Link ebenso mitnehmen, nur wo die Gemeinfreiheit der Fassung bestätigt ist; mit der **Konzertmappe** die Chorleitung ein Programm. |

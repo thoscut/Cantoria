@@ -762,7 +762,10 @@ brauchen keine von beiden.
 
 Zum Abspielen für Chormitglieder braucht eine Fassung bestätigte
 Gemeinfreiheit oder eine Lizenz für Übe-Audio; ein unbestätigter Status
-„gemeinfrei“ spielt nur im Archiv. Übe-Dateien für Chormitglieder brauchen
+„gemeinfrei“ spielt nur im Archiv. Hat der Chor anders entschieden, schaltet
+die Administration „Abspielen für Chormitglieder unabhängig von den Rechten“
+ein (und „Abspielen unabhängig von den Rechten“ für das Archiv);
+Übe-Dateien folgen weiter den Rechten. Übe-Dateien für Chormitglieder brauchen
 zusätzlich das Modul „Übe-Audio für Chormitglieder“; sie gehen für das ganze
 Stück wie für einen Ausschnitt.
 

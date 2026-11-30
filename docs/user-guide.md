@@ -709,7 +709,9 @@ files. Viewing and playing in the browser need neither.
 
 Playback for choir members needs confirmed public domain or a license for
 practice audio; an unconfirmed status "public domain" plays only inside the
-archive. Practice files for choir members additionally need the module
+archive. If the choir has decided otherwise, the administration switches on
+"Playback for choir members whatever the rights" (and "Playback whatever
+the rights" for the archive); practice files still follow the rights. Practice files for choir members additionally need the module
 "Practice audio for choir members"; they work for the whole piece as for an
 excerpt.
 

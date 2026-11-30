@@ -14,6 +14,7 @@ use OCA\Cantoria\Db\LicenseMapper;
 use OCA\Cantoria\Db\WorkVersion;
 use OCA\Cantoria\Db\WorkVersionMapper;
 use OCA\Cantoria\Service\AuditLog;
+use OCA\Cantoria\Service\Modules;
 use OCA\Cantoria\Service\PersonService;
 use OCA\Cantoria\Service\ProtectionTerm;
 use OCA\Cantoria\Service\RightsPolicy;
@@ -164,8 +165,9 @@ final class RightsPolicyTest extends TestCase {
 	 *
 	 * @param list<string> $userRoles
 	 * @param list<License> $licenses licenses of the version
+	 * @param list<string> $activeModules modules that are active (Modules::isEnabled)
 	 */
-	private function practicePolicy(array $userRoles, array $licenses = []): RightsPolicy {
+	private function practicePolicy(array $userRoles, array $licenses = [], array $activeModules = []): RightsPolicy {
 		$roles = $this->createStub(Roles::class);
 		$roles->method('hasAccess')->willReturnCallback(fn (string $uid): bool => $uid === self::UID && $userRoles !== []);
 		$roles->method('rolesOf')->willReturn($userRoles);
@@ -181,7 +183,9 @@ final class RightsPolicyTest extends TestCase {
 		$timeZone->method('getTimeZone')->willReturn(new \DateTimeZone('Europe/Berlin'));
 		$rights = new RightsService($this->createStub(IDBConnection::class), $this->createStub(WorkVersionMapper::class), $mapper,
 			$this->createStub(AuditLog::class), $roles, $this->createStub(IUserManager::class), $time, $timeZone);
-		return new RightsPolicy($roles, $rights, $mapper);
+		$modules = $this->createStub(Modules::class);
+		$modules->method('isEnabled')->willReturnCallback(fn (string $key): bool => in_array($key, $activeModules, true));
+		return new RightsPolicy($roles, $rights, $mapper, null, $modules);
 	}
 
 	/**
@@ -226,6 +230,42 @@ final class RightsPolicyTest extends TestCase {
 		$policy = $this->practicePolicy([Roles::LIBRARIAN]);
 		self::assertNull($policy->playDenial($version, self::UID));
 		self::assertSame(self::UNCONFIRMED_EXPORT, $policy->practiceAudioDenial($version, self::UID));
+	}
+
+	// ---- playback whatever the rights (November 2026) ----
+
+	private const PRACTICE_AUDIO_LEAVES = 'Practice audio files leave the app: unless the version is public domain, they need a license for practice audio. The catalog librarian records it on the tab "Rights".';
+	private const MEMBER_PRACTICE_AUDIO_LEAVES = 'Practice audio files leave the app: unless public domain is confirmed, they need a license for practice audio. The catalog librarian records it on the tab "Rights".';
+
+	public function testTheAppPlaysWhateverTheRightsWhenTheChoirDecidedSo(): void {
+		$policy = $this->practicePolicy([Roles::LIBRARIAN], [self::license('portal')], [Modules::PLAYBACK_ANY_RIGHTS]);
+		$protected = self::version(['rights_status' => 'protected']);
+		self::assertNull($policy->playDenial($protected, self::UID));
+		self::assertNull($policy->playDenial(self::version(['rights_status' => 'open']), self::UID));
+		self::assertNull($policy->playDenial(self::version([]), self::UID));
+		// a file that leaves the app still follows the rights
+		self::assertSame(self::PRACTICE_AUDIO_LEAVES, $policy->practiceAudioDenial($protected, self::UID));
+		self::assertSame(self::UNCONFIRMED_EXPORT, $policy->practiceAudioDenial(self::version(['rights_status' => 'public_domain']), self::UID));
+		// never a preservation copy, and the choir members keep the rule of the rights
+		self::assertSame(self::PRESERVATION_PLAY, $policy->playDenial(
+			self::version(['rights_status' => 'public_domain', 'preservation_copy' => true]), self::UID));
+		self::assertSame(self::PROTECTED_PLAY, $policy->memberPlayDenial($protected, self::TODAY));
+	}
+
+	public function testChoirMembersPlayWhateverTheRightsWhenTheChoirDecidedSo(): void {
+		$policy = $this->practicePolicy([Roles::LIBRARIAN], [self::license('portal')], [Modules::MEMBER_PLAYBACK_ANY_RIGHTS]);
+		$protected = self::version(['rights_status' => 'protected']);
+		self::assertNull($policy->memberPlayDenial($protected, self::TODAY));
+		self::assertNull($policy->memberPlayDenial(self::version(['rights_status' => 'public_domain']), self::TODAY));
+		// practice audio files, recordings and the app keep the rule of the rights
+		self::assertSame(self::MEMBER_PRACTICE_AUDIO_LEAVES, $policy->memberPracticeAudioDenial($protected, self::TODAY));
+		self::assertSame(self::PROTECTED_PLAY, $policy->handoverAudioDenial($protected, self::TODAY));
+		self::assertSame(self::PROTECTED_PLAY, $policy->playDenial($protected, self::UID));
+		// sharing still needs the release for the singers' portal
+		$unreleased = $this->practicePolicy([Roles::LIBRARIAN], [], [Modules::MEMBER_PLAYBACK_ANY_RIGHTS]);
+		self::assertSame(self::MEMBER_NOT_RELEASED, $unreleased->memberPlayDenial($protected, self::TODAY));
+		self::assertSame(self::MEMBER_PRESERVATION, $policy->memberPlayDenial(
+			self::version(['rights_status' => 'public_domain', 'confirmed_at' => '2026-01-01', 'preservation_copy' => true]), self::TODAY));
 	}
 
 	// ---- links for choir members and public links (milestone 0.7) ----

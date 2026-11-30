@@ -995,6 +995,20 @@ archive to choir members or the public, which the choir decides (see
 section 14), and for the **mirror folder for the print station**: it
 writes files into a folder others can open (see section 16).
 
+**Playback whatever the rights** and **Playback for choir members whatever
+the rights** are part of no preset either, and only an administrator
+switches them on. Without them, a version plays only when it is public
+domain or a license covers practice audio; for choir members the public
+domain must be confirmed. Switched on, the archive roles and the concert
+folder (or the choir members, on the links shared with them) play every
+version, also when it is protected or its rights are not clarified, for
+instance to check a transcription. This is a decision of the choir about
+its rights, not a function: whether the use is covered is for the choir to
+judge. It loosens playback alone: internal preservation copies never play,
+choir members still see only versions released for the singers' portal,
+and practice audio files, recordings for a choir system and public links
+still follow the rights.
+
 ### The modules
 
 | Module | Needs | Standard | Switched off |
@@ -1010,6 +1024,7 @@ writes files into a folder others can open (see section 16).
 | Publication | Releases | on | The publication status is not shown. |
 | Score view | – | on | No score view; the server does not hand out the MusicXML. |
 | Playback | Score view | on | No playback. |
+| Playback whatever the rights | Playback | off (in no preset) | A version plays only when it is public domain or a license covers practice audio. |
 | Practice audio files | Playback | off | The server refuses every export. |
 | Excerpt links | Score view | on | No new links, and existing links do not open (they are kept and expire as before). |
 | Reviewing transcriptions | Score view | on | The file sync still recognises transcription reports, but does not read them; no review points, no correction orders, no review in the score view, no filter "open review points". Reports, points and decisions are kept. |
@@ -1040,6 +1055,7 @@ writes files into a folder others can open (see section 16).
 | One switch per occasion | Notifications and the module of the occasion | on | That notification is not sent; the daily checks withdraw it. Occasions: proposals waiting, remove from the singers' portal, license ends soon, license has ended, weekly backup failed, new question or task, question answered, concert deadlines, confirm what was sung, protection term ended, public domain in doubt, file changed unnoticed, new review points, correction received, print station sync failed. |
 | Links for choir members | Excerpt links, Playback, Releases | off (in no preset) | Choir members see neither the app nor "Shared with me"; their routes answer 404; no links for choir members can be made. Existing links are kept and expire as before. |
 | Practice audio for choir members | Links for choir members, Practice audio files | off (in no preset) | Choir members make no practice files; the server refuses every request. |
+| Playback for choir members whatever the rights | Links for choir members | off (in no preset) | Choir members play a piece only when its public domain is confirmed or a license covers practice audio. |
 | Public links | Excerpt links, Playback, Publication | off (in no preset) | Every public link answers the same 404 page; no new public links. Existing links are kept and expire as before. |
 | Public repertoire page | Rights confirmation and licenses | off (in no preset) | `/apps/cantoria/repertoire` answers 404; the work fields for the page are hidden. |
 | Catalog to take along | Rights confirmation and licenses | off (in no preset) | No section "Catalog to take along" in the archive management; its routes answer 404 and the command refuses. Files and packages handed out before stay where they are. |
@@ -1140,6 +1156,7 @@ one by one, after the choir has decided.
 |---|---|
 | **Links for choir members** | The role **Choir members** sees the page "Shared with me": the whole pieces or excerpts that the music librarians or the conductor share with the choir, to view and play with a voice emphasised, optionally with the scan (PDF). Only for versions released for the singers' portal. |
 | **Practice audio for choir members** | Choir members make a WAV or MIDI file of one voice of such a piece or excerpt, where the rights allow practice audio files. Every file is recorded in the audit log. |
+| **Playback for choir members whatever the rights** | Choir members play every piece and excerpt shared with them, also without confirmed public domain or a license for practice audio (see section 12, "Playback whatever the rights"). |
 | **Public links** | A link that shows and plays a whole piece or an excerpt without login (`/apps/cantoria/p/<token>`), optionally with the scan (PDF). Only for versions released for publication that are confirmed public domain or have a license for online publication. |
 | **Public repertoire page** | `/apps/cantoria/repertoire`: the works the catalog librarian chooses among those with a version confirmed as public domain, with life dates, scoring and links to CPDL and IMSLP. |
 | **Practising without a network** | Choir members make pieces of "Shared with me" available without a network on their device and view, play and practise them there: in the browser, no app to install. Only for links whose version choir members may save and print. With **Public links**, visitors can take a public link along the same way, only where the public domain of the version is confirmed; with the **Concert folder**, the conductor a programme. |

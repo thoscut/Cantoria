@@ -10,6 +10,24 @@ All notable changes to this app are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Two modules for a choir that decides to play whatever the rights, both off
+  and in no preset, switched on by an administrator only: **Playback
+  whatever the rights** (the archive roles and the concert folder) and
+  **Playback for choir members whatever the rights** (the links shared with
+  them). They loosen playback alone: internal preservation copies never
+  play, choir members still see only versions released for the singers'
+  portal, and practice audio files, recordings for a choir system and public
+  links still follow the rights.
+
+### Changed
+
+- Settings, **Roles and groups**: the roles are grouped as archive
+  management, choir and further roles, one row each with the name and what
+  the role may do on the left and the groups on the right; on a narrow
+  screen one below the other.
+
 ## [0.18.0] - 2026-11-30
 
 The first version for the Nextcloud app store.

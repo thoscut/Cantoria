@@ -56,6 +56,8 @@ final class ModulesTest extends TestCase {
 		Modules::PRINT_MIRROR => 'writes files into the folder of a print station',
 		Modules::CHOIR_HANDOVER => 'writes files into a folder for a choir system',
 		Modules::PORTABLE_CATALOG => 'hands out a copy of the catalog that cannot be taken back',
+		Modules::PLAYBACK_ANY_RIGHTS => 'a decision of the choir about the rights, not a function to choose',
+		Modules::MEMBER_PLAYBACK_ANY_RIGHTS => 'a decision of the choir about the rights, not a function to choose',
 	];
 
 	/**
@@ -106,7 +108,8 @@ final class ModulesTest extends TestCase {
 	public function testSharingBeyondTheRolesIsSwitchedOnlyByItself(): void {
 		$sharing = [Modules::MEMBER_LINKS, Modules::MEMBER_PRACTICE_AUDIO, Modules::PUBLIC_LINKS, Modules::PUBLIC_REPERTOIRE, Modules::OFFLINE,
 			Modules::PORTABLE_CATALOG];
-		self::assertSame([Modules::AGENT_API, ...$sharing, Modules::CONCERT_FOLDER, Modules::PRINT_MIRROR, Modules::CHOIR_HANDOVER], Modules::OUTSIDE_PRESETS);
+		self::assertSame([Modules::AGENT_API, ...$sharing, Modules::CONCERT_FOLDER, Modules::PRINT_MIRROR, Modules::CHOIR_HANDOVER,
+			Modules::PLAYBACK_ANY_RIGHTS, Modules::MEMBER_PLAYBACK_ANY_RIGHTS], Modules::OUTSIDE_PRESETS);
 		foreach ($sharing as $key) {
 			self::assertSame('sharing', Modules::MODULES[$key]['group'], $key);
 			self::assertFalse(Modules::MODULES[$key]['simple'], $key);
@@ -204,8 +207,9 @@ final class ModulesTest extends TestCase {
 		self::assertSame(['practice_audio'], $changes['enabled']);
 		self::assertSame(['score_viewer', 'playback'], $changes['alsoEnabled']);
 		self::assertSame([], $changes['disabled']);
-		self::assertSame(['excerpt_links', 'transcription_review', 'corrections', Modules::VERSION_STATES, Modules::SCORE_FACTS, Modules::LARGE_PRINT, Modules::CONCERT_FOLDER, 'notify_review_points',
-			'notify_correction_received', Modules::MEMBER_LINKS, Modules::MEMBER_PRACTICE_AUDIO, Modules::PUBLIC_LINKS], $changes['activated'],
+		self::assertSame([Modules::PLAYBACK_ANY_RIGHTS, 'excerpt_links', 'transcription_review', 'corrections', Modules::VERSION_STATES, Modules::SCORE_FACTS,
+			Modules::LARGE_PRINT, Modules::CONCERT_FOLDER, 'notify_review_points', 'notify_correction_received', Modules::MEMBER_LINKS,
+			Modules::MEMBER_PRACTICE_AUDIO, Modules::MEMBER_PLAYBACK_ANY_RIGHTS, Modules::PUBLIC_LINKS], $changes['activated'],
 			'their switches were on');
 		self::assertTrue($modules->isEnabled('practice_audio'));
 		self::assertTrue($this->moduleConfig['module_score_viewer']);

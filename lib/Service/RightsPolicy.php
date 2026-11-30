@@ -36,6 +36,11 @@ use OCA\Cantoria\Db\WorkVersion;
  *   domain or a license for the portal). Playback and practice audio need
  *   confirmed public domain or a license for practice audio; choir members
  *   make practice audio of a shared excerpt themselves.
+ * - The choir may decide to play whatever the rights (Modules::
+ *   PLAYBACK_ANY_RIGHTS in the app and the concert folder, Modules::
+ *   MEMBER_PLAYBACK_ANY_RIGHTS on the links for choir members). That
+ *   loosens playback alone: never a preservation copy, and practice audio
+ *   files, recordings and public links still follow the rights.
  * - Public links need the release for publication (publication status
  *   "free", set by the catalog librarian) and confirmed public domain or a
  *   license for online publication; playback confirmed public domain or a
@@ -123,7 +128,17 @@ class RightsPolicy {
 		private RightsService $rights,
 		private LicenseMapper $licenses,
 		private ?PersonService $persons = null,
+		private ?Modules $modules = null,
 	) {
+	}
+
+	/**
+	 * Whether a module that loosens the rule for playback is active
+	 * (Modules::PLAYBACK_ANY_RIGHTS, MEMBER_PLAYBACK_ANY_RIGHTS); without
+	 * the modules, as in some tests, none is.
+	 */
+	private function playsAnyRights(string $module): bool {
+		return $this->modules !== null && $this->modules->isEnabled($module);
 	}
 
 	/**
@@ -253,7 +268,8 @@ class RightsPolicy {
 	 * @return string|null null when playback is allowed, otherwise the reason
 	 */
 	public function playDenial(WorkVersion $version, string $uid, ?Copy $copy = null): ?string {
-		return $this->viewDenial($version, $uid, $copy) ?? $this->playRightsDenial($version, $this->rights->today($uid), $copy);
+		return $this->viewDenial($version, $uid, $copy) ?? $this->playRightsDenial($version, $this->rights->today($uid), $copy,
+			$this->playsAnyRights(Modules::PLAYBACK_ANY_RIGHTS));
 	}
 
 	/**
@@ -273,7 +289,22 @@ class RightsPolicy {
 		if (!$this->roles->hasAnyRole($uid, self::PRACTICE_AUDIO_MAKERS)) {
 			return 'Practice audio files are made by the catalog librarian or the conductor.';
 		}
-		return $this->practiceAudioRightsDenial($version, $this->rights->today($uid));
+		$today = $this->rights->today($uid);
+		// Playback whatever the rights stays inside the app: a file that leaves it follows the rights
+		return $this->practiceAudioUseDenial($version, $today) ?? $this->practiceAudioRightsDenial($version, $today);
+	}
+
+	/**
+	 * Practice audio files leave the app: when playback was allowed whatever
+	 * the rights, they still need public domain or a license for practice
+	 * audio. No role check.
+	 */
+	private function practiceAudioUseDenial(WorkVersion $version, string $day): ?string {
+		if ($version->getRightsStatus() === 'public_domain'
+			|| $this->rights->hasLicense($this->licensesOf($version), 'practice_audio', $day)) {
+			return null;
+		}
+		return 'Practice audio files leave the app: unless the version is public domain, they need a license for practice audio. The catalog librarian records it on the tab "Rights".';
 	}
 
 	/**
@@ -511,6 +542,18 @@ class RightsPolicy {
 	 * @return string|null null when allowed, otherwise the reason
 	 */
 	public function memberPlayDenial(WorkVersion $version, string $day, ?Copy $copy = null): ?string {
+		if ($this->playsAnyRights(Modules::MEMBER_PLAYBACK_ANY_RIGHTS)) {
+			return $this->memberViewDenial($version, $day, $copy) ?? $this->playRightsDenial($version, $day, $copy, true);
+		}
+		return $this->memberRightsPlayDenial($version, $day, $copy);
+	}
+
+	/**
+	 * memberPlayDenial by the rights alone, also when choir members play
+	 * whatever the rights: practice audio files and recordings for choir
+	 * members follow it.
+	 */
+	private function memberRightsPlayDenial(WorkVersion $version, string $day, ?Copy $copy = null): ?string {
 		$denial = $this->memberViewDenial($version, $day, $copy) ?? $this->playRightsDenial($version, $day, $copy);
 		if ($denial !== null || $version->getRightsStatus() !== 'public_domain' || $version->isConfirmed()
 			|| $this->rights->hasLicense($this->licensesOf($version), 'practice_audio', $day)) {
@@ -528,8 +571,13 @@ class RightsPolicy {
 	 * @return string|null null when allowed, otherwise the reason
 	 */
 	public function memberPracticeAudioDenial(WorkVersion $version, string $day, ?Copy $copy = null): ?string {
-		// memberPlayDenial already needs confirmed public domain or a license for practice audio
-		return $this->memberPlayDenial($version, $day, $copy);
+		// The rule of playback by the rights already needs confirmed public domain or a license for practice audio
+		$denial = $this->memberRightsPlayDenial($version, $day, $copy);
+		if ($denial === null || $this->memberPlayDenial($version, $day, $copy) !== null) {
+			return $denial;
+		}
+		// The piece plays whatever the rights: say what the file needs
+		return 'Practice audio files leave the app: unless public domain is confirmed, they need a license for practice audio. The catalog librarian records it on the tab "Rights".';
 	}
 
 	/**
@@ -546,7 +594,7 @@ class RightsPolicy {
 	 * @return string|null null when allowed, otherwise the reason
 	 */
 	public function handoverAudioDenial(WorkVersion $version, string $day, ?Copy $copy = null): ?string {
-		$denial = $this->memberPlayDenial($version, $day, $copy);
+		$denial = $this->memberRightsPlayDenial($version, $day, $copy);
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -745,13 +793,14 @@ class RightsPolicy {
 
 	/**
 	 * The rights part of playDenial: public domain or a license for practice
-	 * audio; never a preservation copy. No role check.
+	 * audio; never a preservation copy, also not when the choir plays
+	 * whatever the rights ($anyRights). No role check.
 	 */
-	private function playRightsDenial(WorkVersion $version, string $day, ?Copy $copy = null): ?string {
+	private function playRightsDenial(WorkVersion $version, string $day, ?Copy $copy = null, bool $anyRights = false): ?string {
 		if (self::isPreservationCopy($version, $copy)) {
 			return 'Internal preservation copy: no playback.';
 		}
-		if ($version->getRightsStatus() === 'public_domain') {
+		if ($anyRights || $version->getRightsStatus() === 'public_domain') {
 			return null;
 		}
 		if ($this->rights->hasLicense($this->licensesOf($version), 'practice_audio', $day)) {
