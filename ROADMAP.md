@@ -125,7 +125,7 @@ interne Zwischenstände heißen `0.7.0-dev.1` usw. (siehe `docs/release.md`).
 
 ### Stand auf einen Blick
 
-Stand: 16. November 2026. **Fertig** heißt: im Code, getestet und in einer
+Stand: 30. November 2026. **Fertig** heißt: im Code, getestet und in einer
 Version auf `main`. **Auf `main`** heißt: im Code, getestet und in `main`
 zusammengeführt, aber noch in keiner Version mit Tag. **Im Review** heißt:
 fertig im Code und grün in der CI, aber noch nicht in `main`
@@ -188,7 +188,7 @@ Am 16. November 2026 haben ein UX- und ein Design-Review den Stand auf
 `main` (`0.18.0-dev.1`) noch einmal durchgesehen, diesmal nur die
 Oberfläche: 13 und 14 Befunde, keiner kritisch. Ihre Kürzel tragen einen
 Bindestrich (U-1 bis U-13, D-1 bis D-14) und stehen so auch in den
-Kommentaren im Code. Umgesetzt und im Review sind 26 davon:
+Kommentaren im Code. Umgesetzt und auf `main` sind 26 davon:
 
 - **Geteilte Seiten:** „Ende des Programms“ steht nur noch unter dem
   letzten Stück (U-1, ein Fehler); ein Link, der in einer Woche endet,
@@ -268,6 +268,7 @@ Screenreader; das gehört zur Geräteabnahme (0.19) und zum Nutzertest
   - Lizenz läuft ab
   - Export fehlgeschlagen
 - **Erste Veröffentlichung im App Store**, als experimentell gekennzeichnet
+  – *verschoben: Die erste Version im App Store ist 0.18.0.*
 
 ### 0.3 Aufgaben, Rückfragen und Teilen
 
@@ -950,7 +951,7 @@ bis auf: ob ein Schutzstatus „unbekannt“ auch als Rechtekonflikt gilt
 Die Entscheidung zu MusicXML auf Geräten (R B26) ist vorsichtig getroffen
 und sollte vor 1.0 anwaltlich bestätigt werden.*
 
-*Am 16. November 2026 nachgezogen (im Review):* Das Manifest des
+*Am 16. November 2026 nachgezogen (auf `main`):* Das Manifest des
 Übergabeordners merkt sich bei MusicXML neben dem Stand der Quelle auch
 die Fassung der Bereinigung (`HandoverService::CLEANING`); ändert sie
 sich, schreibt der nächste Lauf alle alten Dateien neu. Unter „Schutz“
@@ -1032,7 +1033,7 @@ Start mit Netz, Programm mit dem Chor teilen und Links verlängern,
 Kontrastmodus und Auswahl nicht nur über Farbe, Druck der Noten.
 *Offen:* Scan am Handy als eigene Ansicht, gemeinsames `useKeptPieces`,
 Vortragsmodus in der Notenansicht des Archivs, Abnahme auf echten Geräten.
-Das gemeinsame `usePlayback` kam am 16. November 2026 (im Review).
+Das gemeinsame `usePlayback` kam am 16. November 2026 (auf `main`).
 
 - **Sängeransicht neu ordnen:** zuerst die Stimme, dann was von ihr
   abhängt; die Übe-Werkzeuge in benannte Abschnitte statt über 20
@@ -1068,7 +1069,7 @@ Das gemeinsame `usePlayback` kam am 16. November 2026 (im Review).
 *Ergänzt am 3. November 2026; auf `main` (PR #16). Auf echten Geräten
 geprüft ist nichts davon.*
 
-*Am 16. November 2026 nachgezogen (im Review):* Die Abspiel-Logik steht
+*Am 16. November 2026 nachgezogen (auf `main`):* Die Abspiel-Logik steht
 einmal in `src/score/usePlayback.ts`; die Notenansicht des Archivs und die
 geteilten Seiten nutzen sie beide, mit eigenem Test. Konzertmappe und
 öffentliche Links liefern ein eigenes Manifest mit ihrer Adresse als
@@ -1148,7 +1149,7 @@ Spaltennamen, Doku für Hoster, Sicherung mit logischen Tabellennamen und
 `cantoria_mirror_files`.
 *Offen:* Screenshots aus einem echten Nextcloud, Demo, freie Zuordnung der
 Spalten (nach 1.0). Download und Wiederherstellung der Sicherung als
-Datenstrom kamen am 16. November 2026 (im Review).
+Datenstrom kamen am 16. November 2026 (auf `main`).
 
 - **Import-Assistent:** XLSX und ODS neben CSV, eine Vorlagedatei und
   neutrale Spaltennamen (heute z. B. „Auf Singste seit“); die freie
@@ -1210,7 +1211,7 @@ Demodaten.*
 bis auf die neuen Bilder selbst (das Werkzeug ist repariert und kennt die
 Szenen, aufnehmen geht nur in einer Nextcloud mit den Demodaten).*
 
-*Am 16. November 2026 nachgezogen (im Review):* Die Sicherung wird beim
+*Am 16. November 2026 nachgezogen (auf `main`):* Die Sicherung wird beim
 Herunterladen Block für Block gesendet und beim Wiederherstellen Zeile
 für Zeile gelesen (`BackupReader`), erst ganz geprüft und dann in einer
 Transaktion geschrieben; die Obergrenze liegt bei 512 MB statt beim
@@ -1284,7 +1285,7 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   bündeln (heute etwa 14), die Rollenprüfung an einer Stelle, toter Code
   in `RightsPolicy`, im Lasttest messen (A25; die Personen und Lizenzen
   in `attribution()` sind seit dem 16. November 2026 gebündelt und im
-  Lasttest gezählt, im Review); Auskunft und Löschung ohne
+  Lasttest gezählt, auf `main`); Auskunft und Löschung ohne
   `occ` (R B34); eine Anleitung in der App
   und der Nutzertest mit Chorleitung und Sängern (U)
 

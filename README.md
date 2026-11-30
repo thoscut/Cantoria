@@ -201,12 +201,12 @@ figures to expect.
 
 ## Installation
 
-- **From the Nextcloud App Store** (once the app is published there): Apps →
+- **From the Nextcloud App Store** (from version 0.18.0): Apps →
   search "Cantoria" → Download and enable. This is the way for managed
   instances without shell access.
 - **Manually from a release archive:** download `cantoria-<version>.tar.gz`
-  from the [releases](https://github.com/thoscut/Cantoria/releases)
-  as soon as one is published, unpack it into the `apps` (or `custom_apps`)
+  from the [releases](https://github.com/thoscut/Cantoria/releases),
+  unpack it into the `apps` (or `custom_apps`)
   folder of your Nextcloud so that you get `apps/cantoria`, make the web
   server user its owner and enable the app under Apps or with
   `occ app:enable cantoria`.

@@ -135,7 +135,8 @@ const thirdPartyLicenses = (target: string, title: string) => ({
  * - `single-licenses.txt`: the licenses of the code in that script.
  * - `app/`: the page of a package, with the score view and the tools for
  *   practising, as modules with a fixed name for the entry
- *   (`app/cantoria-portable.mjs`, `app/cantoria-portable.css`); the server
+ *   (`app/cantoria-portable.js`, `app/cantoria-portable.css`; `.js`, not `.mjs`,
+ *   as simple web servers know no type for `.mjs`); the server
  *   writes the page around them and adds the catalog, notes and scans.
  * - `sw.js`: the service worker of a package, a classic script; the server
  *   writes the list of the package's files in front of it.
@@ -191,10 +192,10 @@ const portableCatalog = {
 				lib: {
 					entry: resolve(join('src', 'portable', 'package.ts')),
 					formats: ['es'],
-					fileName: () => 'cantoria-portable.mjs',
+					fileName: () => 'cantoria-portable.js',
 					cssFileName: 'cantoria-portable',
 				},
-				rollupOptions: { output: { chunkFileNames: '[name]-[hash].mjs' } },
+				rollupOptions: { output: { chunkFileNames: '[name]-[hash].js' } },
 			},
 		})
 		await build({

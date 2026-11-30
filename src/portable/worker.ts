@@ -41,7 +41,18 @@ const cacheName = packageCache(scope, list.stamp)
 worker.addEventListener('install', (event) => {
 	// all or nothing: a package kept in part would open without a network and then miss a piece
 	event.waitUntil(caches.open(cacheName)
-		.then((cache) => cache.addAll(list.files.map((file) => new Request(new URL(file, scope).href, { cache: 'reload' }))))
+		.then((cache) => Promise.all(list.files.map(async (file) => {
+			const address = new URL(file, scope).href
+			const response = await fetch(new Request(address, { cache: 'reload' }))
+			if (!response.ok) {
+				throw new Error('Cantoria: ' + file + ' answered ' + response.status)
+			}
+			// a host that redirects (index.html to the folder) gives a redirected answer, which a browser
+			// refuses for opening a page: kept as a plain answer with the same content
+			await cache.put(address, response.redirected
+				? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers })
+				: response)
+		})))
 		.then(() => worker.skipWaiting()))
 })
 

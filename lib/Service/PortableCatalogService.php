@@ -378,8 +378,13 @@ class PortableCatalogService {
 				continue;
 			}
 			$score = 'scores/' . $key . '.musicxml';
-			if ($add !== null && $content !== null) {
-				$add($score, $content);
+			if ($addFile !== null && $content !== null) {
+				// from a file, as the scans: text given to the archive stays in memory until it is closed
+				$path = $this->tempManager->getTemporaryFile('.musicxml');
+				if ($path === false || file_put_contents($path, $content) === false) {
+					throw new \RuntimeException('Could not create a temporary file for a score.');
+				}
+				$addFile($score, $path);
 			}
 			$state['scores']++;
 			$copyOfPiece = $copy;
@@ -504,9 +509,10 @@ class PortableCatalogService {
 			'<link rel="stylesheet" href="app/cantoria-portable.css">',
 			'</head>',
 			'<body>',
-			'<div id="cantoria-portable"></div>',
+			// the page replaces this text; it stays where the browser does not run the page (opened from a folder, a file missing)
+			'<div id="cantoria-portable"><p>' . self::attribute($l->t('Loading … If this text stays, open the catalog from a web space with https, not from a folder.')) . '</p></div>',
 			'<noscript><p>' . self::attribute($l->t('This catalog needs JavaScript. Please switch it on for this page.')) . '</p></noscript>',
-			'<script type="module" src="app/cantoria-portable.mjs"></script>',
+			'<script type="module" src="app/cantoria-portable.js"></script>',
 			'</body>',
 			'</html>',
 			'',
@@ -515,7 +521,8 @@ class PortableCatalogService {
 
 	/**
 	 * README.txt of a package, in the language of the account: what it is,
-	 * how it gets onto a web space, and what stayed out.
+	 * how it gets onto a web space, and how many files stayed out (never
+	 * which ones or why: the file is public on the web space).
 	 *
 	 * @param PortableData $data
 	 * @param array{scores: int, scans: int, skipped: list<PortableSkip>, ...} $collected
@@ -538,11 +545,11 @@ class PortableCatalogService {
 			$l->t('Questions: please ask the music librarians.'),
 		];
 		if ($collected['skipped'] !== []) {
+			// only the number: the folder goes onto a web space, and which files stayed out and why (rights,
+			// names of files in the archive folder, shelf marks) is shown to the maker before the download only
 			$lines[] = '';
-			$lines[] = $l->t('Left out:');
-			foreach ($collected['skipped'] as $skipped) {
-				$lines[] = '- ' . trim($skipped['shelfmark'] . ' ' . $skipped['title']) . ' (' . $skipped['file'] . '): ' . $l->t($skipped['reason']);
-			}
+			$lines[] = $l->n('%n file with notes or a scan was left out. Cantoria lists them before the download.',
+				'%n files with notes or scans were left out. Cantoria lists them before the download.', count($collected['skipped']));
 		}
 		return implode("\r\n", $lines) . "\r\n";
 	}
@@ -589,7 +596,7 @@ class PortableCatalogService {
 	 */
 	private function builtPath(): ?string {
 		$path = $this->apps->getAppPath(Application::APP_ID) . '/' . self::BUILT;
-		foreach (['single.js', 'single.css', 'single-licenses.txt', 'licenses.txt', 'sw.js', 'app/cantoria-portable.mjs', 'app/cantoria-portable.css'] as $file) {
+		foreach (['single.js', 'single.css', 'single-licenses.txt', 'licenses.txt', 'sw.js', 'app/cantoria-portable.js', 'app/cantoria-portable.css'] as $file) {
 			if (!is_file($path . '/' . $file)) {
 				return null;
 			}

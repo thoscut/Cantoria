@@ -413,9 +413,10 @@ public links stop working at once.
   holds only what everyone may keep.
 - The list has one entry per version with a copy in stock: title, people,
   scoring, language, key, duration and, if wanted, shelf marks. Internal
-  preservation copies, notes, remarks, loans, rights and licenses,
-  accounts and ids of the catalog never leave the server this way.
-- Notes and scans go into a package under the rule of a public link kept
+  preservation copies, internal notes, remarks, loans, rights and licenses,
+  accounts and ids of the catalog never leave the server this way; the
+  `README.txt` of a package says only how many files stayed out.
+- Sheet music and scans go into a package under the rule of a public link kept
   on a device: released for publication and public domain confirmed
   without an open conflict. A license never opens this way, as a license
   ends and a copy handed out does not.

@@ -116,11 +116,9 @@ auszuprobieren, nimm die [Demodaten](../../tools/demo/README.md) (englisch).
 
 ### Aus dem App Store
 
-> [!NOTE]
-> Die App ist noch nicht im Nextcloud App Store veröffentlicht. Sobald sie es
-> ist, ist das auf verwalteten Instanzen ohne Shell-Zugang der einzige Weg.
-
-Apps → nach „Cantoria“ suchen → **Herunterladen und aktivieren**.
+Apps → nach „Cantoria“ suchen → **Herunterladen und aktivieren** (ab
+Version 0.18.0). Auf verwalteten Instanzen ohne Shell-Zugang ist das der
+einzige Weg.
 
 ### Aus einem Release-Archiv
 
@@ -792,9 +790,13 @@ eine Schwachstelle meldest.
 
 ## 9. Verwaltetes Hosting
 
-Auf Instanzen ohne Shell-Zugang geht alles über die Weboberfläche:
-Installation aus dem App Store, Einstellungen (Verwaltungseinstellungen →
-Cantoria), Importe und Wiederherstellung.
+Auf Instanzen ohne Shell-Zugang geht die tägliche Arbeit über die
+Weboberfläche: Installation aus dem App Store, Einstellungen
+(Verwaltungseinstellungen → Cantoria), Importe und Wiederherstellung.
+Einiges braucht `occ` und geht dort nicht: Auskunft und Löschung zu einer
+Person (Abschnitt 10), eine andere Aufbewahrungsfrist des Protokolls als
+zehn Jahre und das Werkverzeichnis zum Mitnehmen für die Administration
+ohne die Rolle „Bestand“ (Abschnitt 14).
 
 - **Zuerst die Datenbank prüfen.** Die App läuft mit MySQL, MariaDB und
   PostgreSQL, also bei den meisten verwalteten Angeboten und in Nextcloud
@@ -1383,9 +1385,10 @@ alles.
 **Werkverzeichnis zum Mitnehmen** (Modul `portable_catalog`, `occ
 cantoria:modules enable portable_catalog`, in keiner Voreinstellung): für
 Menschen ohne Konto oder für einen Chor, dessen Nextcloud nicht immer
-erreichbar ist. Die Archivverwaltung oder die Administration lädt das
-Werkverzeichnis in der Archivverwaltung herunter, als eine HTML-Datei mit
-Suche oder als Paket (ZIP) für einen Webspace. Beide brauchen dort, wo sie
+erreichbar ist. Die Rolle „Bestand“ lädt das Werkverzeichnis in der
+Archivverwaltung herunter, als eine HTML-Datei mit Suche oder als Paket
+(ZIP) für einen Webspace. (Die Administration ohne die Rolle „Bestand“
+sieht die Archivverwaltung nicht und nutzt den Befehl unten.) Beide brauchen dort, wo sie
 genutzt werden, weder PHP noch eine Datenbank noch Nextcloud.
 
 - **Die einzelne Datei** listet jede Fassung mit einem Exemplar im Bestand
@@ -1407,7 +1410,9 @@ Abzuwägen ist: Eine Datei oder ein Paket hat keine Anmeldung und lässt sich
 nicht zurückholen. Wer es bekommt, behält es. Deshalb enthält es nur, was
 alle behalten dürfen: die Liste (ohne Erhaltungskopien, Notizen,
 Bemerkungen, Ausleihen und Konten) und gemeinfreie Noten. Werke unter
-einer Lizenz stehen in der Liste, nie als Noten. Die Signaturen lassen sich
+einer Lizenz stehen in der Liste, nie als Noten. Ein Paket mit vielen
+Scans entsteht in einer einzigen Anfrage, und jedes Gerät lädt es beim
+ersten Besuch vollständig; nimm Scans deshalb bewusst dazu. Die Signaturen lassen sich
 weglassen. Jeder Download steht im Protokoll. Der Befehl `occ
 cantoria:portable-catalog <user> <target> [--package] [--scans]
 [--no-shelfmarks]` schreibt dieselbe Datei, zum Beispiel aus einem

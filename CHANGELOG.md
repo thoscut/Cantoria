@@ -16,8 +16,8 @@ The first version for the Nextcloud app store.
 
 ### Since 0.16 at a glance
 
-The short version for the app store; the details follow below and under
-0.17.0.
+The short version for the app store; the details follow below and, in
+`CHANGELOG.md` of the repository, under 0.17.0.
 
 - **Runs on PostgreSQL** as well as MySQL and MariaDB, and so also in
   Nextcloud All-in-One.
@@ -61,9 +61,9 @@ The short version for the app store; the details follow below and under
   released for publication and confirmed public domain, with the score
   view, playback and the practice tools; a service worker keeps the whole
   package on the device, so it works without a network after the first
-  visit. A copy handed out cannot be taken back, so it never holds notes
-  under a license, preservation copies, notes, remarks, loans, accounts or
-  ids; the section shows beforehand what a package would hold and what
+  visit. A copy handed out cannot be taken back, so it never holds sheet
+  music under a license, preservation copies, internal notes, remarks,
+  loans, accounts or ids; the section shows beforehand what a package would hold and what
   stays out with the reason, and every download is in the audit log. New
   routes `GET /api/portable-catalog`, `…/file` and `…/package`, new
   command `occ cantoria:portable-catalog`. The build writes the pages

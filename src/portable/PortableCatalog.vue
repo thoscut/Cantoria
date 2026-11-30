@@ -90,7 +90,7 @@ function pieceText(entry: PortableEntry): string {
 		return ''
 	}
 	return entry.piece.score !== null
-		? (entry.piece.scan !== null ? t('cantoria', 'Notes and scan') : t('cantoria', 'Notes'))
+		? (entry.piece.scan !== null ? t('cantoria', 'Notes and scan') : t('cantoria', 'Sheet music'))
 		: t('cantoria', 'Scan')
 }
 </script>

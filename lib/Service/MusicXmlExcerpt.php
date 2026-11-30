@@ -112,10 +112,16 @@ final class MusicXmlExcerpt {
 			$document->removeChild($document->doctype);
 		}
 		$xpath = new \DOMXPath($document);
-		$dropped = $xpath->query('//comment() | //processing-instruction() | /*/identification/encoding/encoder | /*/identification/miscellaneous');
+		// MusicXML has no namespace: an element of another one (XHTML, SVG) is no part of the score, and a
+		// browser that opens the file by itself would run a script in it. Attributes keep XLink and xml:.
+		$dropped = $xpath->query('//comment() | //processing-instruction() | /*/identification/encoding/encoder | /*/identification/miscellaneous'
+			. " | //*[namespace-uri() != ''] | //@*[namespace-uri() != '' and namespace-uri() != 'http://www.w3.org/1999/xlink'"
+			. " and namespace-uri() != 'http://www.w3.org/XML/1998/namespace']");
 		if ($dropped !== false) {
 			foreach (iterator_to_array($dropped) as $node) {
-				if ($node instanceof \DOMNode) {
+				if ($node instanceof \DOMAttr) {
+					$node->ownerElement?->removeAttributeNode($node);
+				} elseif ($node instanceof \DOMNode) {
 					$node->parentNode?->removeChild($node);
 				}
 			}

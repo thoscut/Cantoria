@@ -1188,7 +1188,7 @@ OC.L10N.register(
         "Remembered passages": "Gemerkte Stellen",
         "Record myself": "Selbst aufnehmen",
         "The catalog for people without Nextcloud, as a page that needs no server. The single file lists every work with a search and opens from a folder, a stick or a mail.": "Das Werkverzeichnis für Menschen ohne Nextcloud, als Seite ohne Server. Die einzelne Datei listet jedes Werk mit Suche auf und öffnet sich aus einem Ordner, von einem Stick oder aus einer E-Mail.",
-        "The package also holds the notes that everyone may keep, with the score view and the practice tools. Unpacked on a web space with HTTPS, it works without a connection after the first visit.": "Das Paket enthält zusätzlich die Noten, die alle behalten dürfen, mit Notenansicht und Übehilfen. Entpackt auf einem Webspace mit HTTPS funktioniert es nach dem ersten Besuch ohne Verbindung.",
+        "The package also holds the notes that everyone may keep, with the score view and the practice tools. Unpacked on a web space with HTTPS, it works without a connection after the first visit.": "Das Paket enthält zusätzlich die Noten, die alle behalten dürfen, mit Notenansicht und Übehilfen. Entpackt auf einem Webspace mit HTTPS funktioniert es nach dem ersten Besuch ohne Netz.",
         "It lists versions with a copy in stock, never preservation copies, notes, remarks or loans. Whoever has the file or the address of the package can read it.": "Es listet Fassungen mit einem Exemplar im Bestand auf, nie Erhaltungskopien, Notizen, Bemerkungen oder Ausleihen. Wer die Datei oder die Adresse des Pakets hat, kann es lesen.",
         "With shelf marks": "Mit Signaturen",
         "Package with scans (PDF) that everyone may keep": "Paket mit Scans (PDF), die alle behalten dürfen",
@@ -1937,6 +1937,7 @@ OC.L10N.register(
         "Licenses of the software in this page": "Lizenzen der Software in dieser Seite",
         "{duration} min": "{duration} min",
         "Notes and scan": "Noten und Scan",
+        "Sheet music": "Noten",
         "Search title, composer or shelf mark": "Titel, Komposition oder Signatur suchen",
         "Only pieces with notes or a scan": "Nur Stücke mit Noten oder Scan",
         "This catalog has no entries.": "Dieses Werkverzeichnis hat keine Einträge.",
@@ -2744,6 +2745,7 @@ OC.L10N.register(
         "\"%s\" is not a valid Wikidata ID (e.g. Q254).": "„%s“ ist keine gültige Wikidata-ID (z. B. Q254).",
         "The pages of the catalog to take along are missing in this installation of Cantoria. Please install the app again from the App Store.": "Die Seiten des Werkverzeichnisses zum Mitnehmen fehlen in dieser Installation von Cantoria. Bitte installiere die App erneut aus dem App Store.",
         "This catalog needs JavaScript. Please switch it on for this page.": "Dieses Werkverzeichnis braucht JavaScript. Bitte schalte es für diese Seite ein.",
+        "Loading … If this text stays, open the catalog from a web space with https, not from a folder.": "Wird geladen … Bleibt dieser Text stehen, öffne das Werkverzeichnis von einem Webspace mit https, nicht aus einem Ordner.",
         "Made on %1$s with Cantoria %2$s": "Erstellt am %1$s mit Cantoria %2$s",
         "Notes: %1$s, scans: %2$s. Only versions released for publication whose public domain is confirmed.": "Noten: %1$s, Scans: %2$s. Nur Fassungen, die zur Veröffentlichung freigegeben sind und deren Gemeinfreiheit bestätigt ist.",
         "How to use it: put all files of this folder, as they are, on a web space with https and open its address. No PHP, no database and no Nextcloud are needed.": "So geht es: Alle Dateien dieses Ordners unverändert auf einen Webspace mit https legen und dessen Adresse öffnen. PHP, eine Datenbank oder Nextcloud sind nicht nötig.",
@@ -2751,7 +2753,6 @@ OC.L10N.register(
         "Opened from a folder of a computer (a double click on index.html), the browser refuses to read the files. For that, make the catalog as a single file in Cantoria.": "Aus einem Ordner eines Rechners geöffnet (Doppelklick auf index.html), verweigert der Browser das Lesen der Dateien. Dafür gibt es in Cantoria das Werkverzeichnis als einzelne Datei.",
         "The catalog is a copy and cannot be taken back: everyone who gets the address or the files keeps them.": "Das Werkverzeichnis ist eine Kopie und lässt sich nicht zurückholen: Wer die Adresse oder die Dateien bekommt, behält sie.",
         "A new copy replaces the old one on the web space; the devices fetch it the next time they open the page with a network.": "Eine neue Kopie ersetzt die alte auf dem Webspace; die Geräte holen sie, sobald sie die Seite das nächste Mal mit Netz öffnen.",
-        "Left out:": "Nicht enthalten:",
         "Catalog of the sheet music: %s": "Werkverzeichnis der Noten: %s",
         "The file is not accessible for your account in the archive folder.": "Die Datei ist für dein Konto im Archivordner nicht zugänglich.",
         "The file is not a MusicXML score.": "Die Datei ist keine MusicXML-Partitur.",
@@ -3564,6 +3565,10 @@ OC.L10N.register(
         "_This folder is the catalog of the sheet music to take along, with %n entry._::_This folder is the catalog of the sheet music to take along, with %n entries._": [
             "Dieser Ordner ist das Werkverzeichnis der Noten zum Mitnehmen, mit %n Eintrag.",
             "Dieser Ordner ist das Werkverzeichnis der Noten zum Mitnehmen, mit %n Einträgen."
+        ],
+        "_%n file with notes or a scan was left out. Cantoria lists them before the download._::_%n files with notes or scans were left out. Cantoria lists them before the download._": [
+            "%n Datei mit Noten oder Scan ist nicht enthalten. Cantoria nennt sie vor dem Herunterladen.",
+            "%n Dateien mit Noten oder Scans sind nicht enthalten. Cantoria nennt sie vor dem Herunterladen."
         ],
         "_Cantoria keeps this folder up to date. It holds %n score (PDF) released for the print station._::_Cantoria keeps this folder up to date. It holds %n scores (PDF) released for the print station._": [
             "Cantoria hält diesen Ordner aktuell. Er enthält %n für die Druckstation freigegebene Note (PDF).",
