@@ -448,11 +448,12 @@ class SharedLinkService {
 
 	/**
 	 * The authors to name besides the composer and the notices the licenses
-	 * ask for (milestone 0.11).
+	 * ask for (milestone 0.11); also for the pieces of the catalog to take
+	 * along (PortableCatalogService).
 	 *
 	 * @return array{credits: list<array{role: string, name: string}>, notices: list<string>}
 	 */
-	private function attribution(WorkVersion $version, string $today): array {
+	public function attribution(WorkVersion $version, string $today): array {
 		$credits = [];
 		$contributions = array_values(array_filter($this->contributions->findByVersion($version->getId()),
 			fn (Contribution $contribution): bool => in_array($contribution->getRole(), self::CREDITED_ROLES, true)));

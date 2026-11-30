@@ -38,6 +38,7 @@ const USES: { active: (isActive: (module: string) => boolean) => boolean, label:
 	{ active: (on) => on('public_links') && on('offline'), label: () => t('cantoria', 'public links on a device without a network'), way: 'public_device' },
 	{ active: (on) => on('public_links'), label: () => t('cantoria', 'printing from public links'), way: 'public_print' },
 	{ active: (on) => on('public_repertoire'), label: () => t('cantoria', 'public repertoire page'), way: 'public_repertoire' },
+	{ active: (on) => on('portable_catalog'), label: () => t('cantoria', 'notes and scan in the catalog to take along (after the release for publication)'), way: 'portable_catalog' },
 ]
 
 /**

@@ -149,6 +149,7 @@ zusammengeführt. **Geplant** heißt: noch nicht begonnen.
 | 0.19 Üben und Vortragen am Gerät | auf `main`; `usePlayback` und die eigene Startadresse des Home-Bildschirms im Review; offen: Abnahme auf echten Geräten (auch für 0.13 bis 0.15) | PR #14, #16; Reste im PR vom 16. November |
 | 0.20 Einführen und umsteigen | auf `main`; Sicherung als Datenstrom, Abgrenzung zum Orchestra Scores Manager und Versionshinweis im Store im Review; offen: Screenshots aus einer echten Nextcloud, Demo oder Video | PR #14, #16; Reste im PR vom 16. November |
 | Zahlen aus den Noten, Programmheft, Großdruck, geführte Einrichtung, Vergleich mit dem Chorsystem | auf `main` (`0.18.0-dev.2`) | PR #17 bis #20 |
+| Werkverzeichnis zum Mitnehmen (Modul `portable_catalog`): eine HTML-Datei und ein statisches Paket mit Noten | im Review (`0.18.0-dev.3`); offen: Abnahme auf echten Geräten | PR vom 30. November |
 | UX- und Design-Review vom 16. November 2026 | im Review: 26 von 27 Befunden umgesetzt; offen: ein gemeinsames CSS der beiden Notenansichten (D-14) und die Prüfung auf Geräten und mit Screenreader | PR vom 16. November |
 | 1.0 Stabil | geplant; begonnen sind die Lasttests (Sicherung mit 120 000 Zeilen, „Mit mir geteilt“ mit 200 Links) | – |
 
@@ -1001,6 +1002,23 @@ mit 200 Links auf 50 Stücke zählt die Abfragen (Rest von A25).
 - **Kleinigkeiten:** kein Konto im Log von `ReviewService`, HMAC für
   Programmschlüssel und `practiceKey`, unbekannte Gruppen-IDs ablehnen
   (S N20, S N21).
+- **Werkverzeichnis zum Mitnehmen** (Modul `portable_catalog`, in keiner
+  Voreinstellung) – *umgesetzt (30. November 2026).* Ein neuer Weg nach
+  außen für Menschen ohne Konto und für Tage ohne die Nextcloud, an
+  dieselbe Regel gebunden wie ein öffentlicher Link auf einem Gerät
+  (Leitlinie 2). Stufe 1: das Werkverzeichnis als eine HTML-Datei mit
+  Suche, Filtern und Druckansicht, die sich aus einem Ordner öffnet.
+  Stufe 2: ein Paket statischer Dateien für einen beliebigen Webspace,
+  mit Notenansicht und Übehilfen für Fassungen, die zur Veröffentlichung
+  freigegeben und als gemeinfrei bestätigt sind, und einem Service
+  Worker, der das ganze Paket auf dem Gerät hält. Weder PHP noch
+  Datenbank noch Nextcloud am Zielort; die App lädt nichts hoch. Eine
+  ausgegebene Kopie lässt sich nicht zurückholen, deshalb nie Noten unter
+  einer Lizenz, keine Erhaltungskopien, Notizen, Ausleihen oder Konten.
+  Offen: Abnahme auf echten Geräten (iOS-Safari, Android) und mit einem
+  Screenreader, zusammen mit der Geräteabnahme (0.19); ein Auftrag, der
+  das Paket regelmäßig auf einen Webspace legt, bleibt Sache des Chors
+  (`occ cantoria:portable-catalog`).
 
 ### 0.19 Üben und Vortragen am Gerät
 

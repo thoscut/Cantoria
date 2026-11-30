@@ -6,7 +6,7 @@
 import { createAppConfig } from '@nextcloud/vite-config'
 import vue from '@vitejs/plugin-vue'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs'
-import { join, resolve } from 'path'
+import { dirname, join, resolve } from 'path'
 import { build } from 'vite'
 import { shellFiles } from './src/offline/rules.ts'
 
@@ -80,7 +80,7 @@ const offlineWorker = {
  * release script adds the full texts of the GPL, LGPL and OFL to LICENSES/
  * (tools/release/package.sh).
  */
-const thirdPartyLicenses = {
+const thirdPartyLicenses = (target: string, title: string) => ({
 	name: 'cantoria-third-party-licenses',
 	apply: 'build' as const,
 	enforce: 'post' as const,
@@ -118,8 +118,103 @@ const thirdPartyLicenses = {
 				const texts = entry.texts.length > 0 ? entry.texts : ['The package ships no license file; the text of the license named above is in LICENSES/ or at https://spdx.org/licenses/.']
 				return [head.join('\n'), ...texts].join('\n\n')
 			})
-		mkdirSync('js', { recursive: true })
-		writeFileSync(join('js', 'third-party-licenses.txt'), ['Third-party software in the scripts of Cantoria', ...parts].join('\n\n' + '-'.repeat(72) + '\n\n') + '\n')
+		mkdirSync(dirname(target), { recursive: true })
+		writeFileSync(target, [title, ...parts].join('\n\n' + '-'.repeat(72) + '\n\n') + '\n')
+	},
+})
+
+/**
+ * The catalog to take along (module "portable_catalog"): pages that run
+ * without Nextcloud, built after the app into js/portable/, from where the
+ * server puts them into the file or the package it hands out
+ * (PortableCatalogService). Always the production build, without source
+ * maps: the files travel by mail and on sticks.
+ *
+ * - `single.js` and `single.css`: the list as one classic script, for the
+ *   single HTML file that opens from a folder (file://).
+ * - `single-licenses.txt`: the licenses of the code in that script.
+ * - `app/`: the page of a package, with the score view and the tools for
+ *   practising, as modules with a fixed name for the entry
+ *   (`app/cantoria-portable.mjs`, `app/cantoria-portable.css`); the server
+ *   writes the page around them and adds the catalog, notes and scans.
+ * - `sw.js`: the service worker of a package, a classic script; the server
+ *   writes the list of the package's files in front of it.
+ * - `licenses.txt`: the licenses of the code in a package.
+ */
+const PORTABLE = join('js', 'portable')
+const portableDefine = {
+	'process.env.NODE_ENV': JSON.stringify('production'),
+	__VUE_OPTIONS_API__: 'true',
+	__VUE_PROD_DEVTOOLS__: 'false',
+	__VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+}
+const portableCatalog = {
+	name: 'cantoria-portable-catalog',
+	apply: 'build' as const,
+	async closeBundle() {
+		await build({
+			configFile: false,
+			logLevel: 'warn',
+			mode: 'production',
+			plugins: [vue(), thirdPartyLicenses(join(PORTABLE, 'single-licenses.txt'), 'Third-party software in this page')],
+			define: portableDefine,
+			build: {
+				outDir: PORTABLE,
+				emptyOutDir: true,
+				copyPublicDir: false,
+				minify: true,
+				sourcemap: false,
+				lib: {
+					entry: resolve(join('src', 'portable', 'single.ts')),
+					formats: ['iife'],
+					name: 'cantoriaPortable',
+					fileName: () => 'single.js',
+					cssFileName: 'single',
+				},
+			},
+		})
+		await build({
+			configFile: false,
+			logLevel: 'warn',
+			mode: 'production',
+			// relative addresses: a package works in any folder of a web space
+			base: './',
+			plugins: [vue(), thirdPartyLicenses(join(PORTABLE, 'licenses.txt'), 'Third-party software in this package')],
+			define: portableDefine,
+			build: {
+				outDir: join(PORTABLE, 'app'),
+				emptyOutDir: true,
+				copyPublicDir: false,
+				minify: true,
+				sourcemap: false,
+				cssCodeSplit: false,
+				lib: {
+					entry: resolve(join('src', 'portable', 'package.ts')),
+					formats: ['es'],
+					fileName: () => 'cantoria-portable.mjs',
+					cssFileName: 'cantoria-portable',
+				},
+				rollupOptions: { output: { chunkFileNames: '[name]-[hash].mjs' } },
+			},
+		})
+		await build({
+			configFile: false,
+			logLevel: 'warn',
+			mode: 'production',
+			build: {
+				outDir: PORTABLE,
+				emptyOutDir: false,
+				copyPublicDir: false,
+				minify: true,
+				sourcemap: false,
+				lib: {
+					entry: resolve(join('src', 'portable', 'worker.ts')),
+					formats: ['iife'],
+					name: 'cantoriaPortableWorker',
+					fileName: () => 'sw.js',
+				},
+			},
+		})
 	},
 }
 
@@ -145,7 +240,7 @@ export default process.env.VITEST
 			extractLicenseInformation: true,
 			thirdPartyLicense: false,
 			config: {
-				plugins: [offlineWorker, thirdPartyLicenses],
+				plugins: [offlineWorker, portableCatalog, thirdPartyLicenses(join('js', 'third-party-licenses.txt'), 'Third-party software in the scripts of Cantoria')],
 				// the list of the built files, for the service worker (.vite/manifest.json)
 				build: { manifest: true },
 			},

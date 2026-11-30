@@ -55,6 +55,7 @@ final class ModulesTest extends TestCase {
 		Modules::AGENT_API => 'an access path for tools, not a function for people',
 		Modules::PRINT_MIRROR => 'writes files into the folder of a print station',
 		Modules::CHOIR_HANDOVER => 'writes files into a folder for a choir system',
+		Modules::PORTABLE_CATALOG => 'hands out a copy of the catalog that cannot be taken back',
 	];
 
 	/**
@@ -103,7 +104,8 @@ final class ModulesTest extends TestCase {
 	 * "complete": the choir decides, then the administration switches it on.
 	 */
 	public function testSharingBeyondTheRolesIsSwitchedOnlyByItself(): void {
-		$sharing = [Modules::MEMBER_LINKS, Modules::MEMBER_PRACTICE_AUDIO, Modules::PUBLIC_LINKS, Modules::PUBLIC_REPERTOIRE, Modules::OFFLINE];
+		$sharing = [Modules::MEMBER_LINKS, Modules::MEMBER_PRACTICE_AUDIO, Modules::PUBLIC_LINKS, Modules::PUBLIC_REPERTOIRE, Modules::OFFLINE,
+			Modules::PORTABLE_CATALOG];
 		self::assertSame([Modules::AGENT_API, ...$sharing, Modules::CONCERT_FOLDER, Modules::PRINT_MIRROR, Modules::CHOIR_HANDOVER], Modules::OUTSIDE_PRESETS);
 		foreach ($sharing as $key) {
 			self::assertSame('sharing', Modules::MODULES[$key]['group'], $key);

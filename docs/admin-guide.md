@@ -1042,6 +1042,7 @@ writes files into a folder others can open (see section 16).
 | Practice audio for choir members | Links for choir members, Practice audio files | off (in no preset) | Choir members make no practice files; the server refuses every request. |
 | Public links | Excerpt links, Playback, Publication | off (in no preset) | Every public link answers the same 404 page; no new public links. Existing links are kept and expire as before. |
 | Public repertoire page | Rights confirmation and licenses | off (in no preset) | `/apps/cantoria/repertoire` answers 404; the work fields for the page are hidden. |
+| Catalog to take along | Rights confirmation and licenses | off (in no preset) | No section "Catalog to take along" in the archive management; its routes answer 404 and the command refuses. Files and packages handed out before stay where they are. |
 | Practising without a network | – | off (in no preset) | Nothing can be kept on a device from "Shared with me", a public link or the concert folder; the next visit with a network removes what was kept there. Works only together with **Links for choir members**, **Public links** or **Concert folder**. |
 | Interface for agents | – | off (in no preset) | The API for agents (`/ocs/v2.php/apps/cantoria/api/v1/…`) answers 404; the MCP server reports the interface as switched off. Nothing else changes. |
 
@@ -1274,6 +1275,36 @@ network and the same lock after 30 days. The folder only reads. Another
 account in the same browser, a visit without the role or signing out (as
 for choir members, above) removes what was kept; with **Practising without
 a network** off, the next visit removes everything.
+
+**Catalog to take along** (module `portable_catalog`, `occ cantoria:modules
+enable portable_catalog`, in no preset): for people who have no account, or
+for a choir whose Nextcloud is not always reachable. The catalog librarian
+or an administrator downloads the catalog in the archive management, as one
+HTML file with a search or as a package (ZIP) for a web space. Neither
+needs PHP, a database or Nextcloud where it is used.
+
+- **The single file** lists every version with a copy in stock and opens
+  with a double click, from a stick or from a mail. It holds no notes.
+- **The package** also holds the notes, and on request the scans, of the
+  versions that are released for publication and confirmed public domain,
+  with the score view and the practice tools. Unpack it on any web space
+  with HTTPS (a simple hosting package, a NAS, a static site host) and
+  give out the address. After the first visit with a network the browser
+  keeps the whole package; from then on it opens without one. A package
+  opened from a folder does not work: browsers refuse that.
+- **To renew it,** download a new package and replace the files on the web
+  space. The devices fetch the new copy the next time they open the page
+  with a network.
+
+What to weigh: a file or package has no login and cannot be taken back.
+Whoever gets it keeps it, so it holds only what everyone may keep: the
+list (without preservation copies, notes, remarks, loans and accounts) and
+public-domain notes. Works under a license are in the list, never as
+notes. The shelf marks can be left out. Every download is in the audit
+log. The command `occ cantoria:portable-catalog <user> <target>
+[--package] [--scans] [--no-shelfmarks]` writes the same file, for example
+from a nightly job that copies it to the web space; the app itself uploads
+nothing.
 
 **Common problems:**
 

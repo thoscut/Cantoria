@@ -1127,6 +1127,7 @@ können (siehe Abschnitt 16).
 | Übe-Audio für Chormitglieder | Links für Chormitglieder, Übe-Audio-Dateien | aus (in keiner Voreinstellung) | Chormitglieder erstellen keine Übe-Dateien; der Server lehnt jede Anfrage ab. |
 | Öffentliche Links | Ausschnitt-Links, Wiedergabe, Veröffentlichung | aus (in keiner Voreinstellung) | Jeder öffentliche Link antwortet mit derselben 404-Seite; keine neuen öffentlichen Links. Vorhandene Links bleiben erhalten und laufen ab wie bisher. |
 | Öffentliche Repertoireseite | Rechtebestätigung und Lizenzen | aus (in keiner Voreinstellung) | `/apps/cantoria/repertoire` antwortet mit 404; die Werkfelder für die Seite sind ausgeblendet. |
+| Werkverzeichnis zum Mitnehmen | Rechtebestätigung und Lizenzen | aus (in keiner Voreinstellung) | Kein Abschnitt „Werkverzeichnis zum Mitnehmen“ in der Archivverwaltung; seine Routen antworten mit 404, und der Befehl lehnt ab. Schon ausgegebene Dateien und Pakete bleiben, wo sie sind. |
 | Üben ohne Netz | – | aus (in keiner Voreinstellung) | Aus „Mit mir geteilt“, von öffentlichen Links und aus der Konzertmappe lässt sich nichts auf einem Gerät behalten; der nächste Besuch mit Netz entfernt, was dort lag. Wirkt nur zusammen mit **Links für Chormitglieder**, **Öffentliche Links** oder **Konzertmappe**. |
 | Schnittstelle für Agenten | – | aus (in keiner Voreinstellung) | Die API für Agenten (`/ocs/v2.php/apps/cantoria/api/v1/…`) antwortet mit 404; der MCP-Server meldet die Schnittstelle als abgeschaltet. Sonst ändert sich nichts. |
 
@@ -1378,6 +1379,40 @@ Mappe liest nur. Ein anderes Konto im selben Browser, ein Besuch ohne die
 Rolle oder das Abmelden (wie bei Chormitgliedern, oben) entfernt, was auf
 dem Gerät war; ist **Üben ohne Netz** aus, entfernt der nächste Besuch
 alles.
+
+**Werkverzeichnis zum Mitnehmen** (Modul `portable_catalog`, `occ
+cantoria:modules enable portable_catalog`, in keiner Voreinstellung): für
+Menschen ohne Konto oder für einen Chor, dessen Nextcloud nicht immer
+erreichbar ist. Die Archivverwaltung oder die Administration lädt das
+Werkverzeichnis in der Archivverwaltung herunter, als eine HTML-Datei mit
+Suche oder als Paket (ZIP) für einen Webspace. Beide brauchen dort, wo sie
+genutzt werden, weder PHP noch eine Datenbank noch Nextcloud.
+
+- **Die einzelne Datei** listet jede Fassung mit einem Exemplar im Bestand
+  auf und öffnet sich mit einem Doppelklick, von einem Stick oder aus einer
+  E-Mail. Sie enthält keine Noten.
+- **Das Paket** enthält zusätzlich die Noten und auf Wunsch die Scans der
+  Fassungen, die zur Veröffentlichung freigegeben und als gemeinfrei
+  bestätigt sind, mit Notenansicht und Übehilfen. Entpacke es auf einem
+  beliebigen Webspace mit HTTPS (ein einfaches Hosting-Paket, ein NAS, ein
+  Anbieter für statische Seiten) und gib die Adresse weiter. Nach dem
+  ersten Besuch mit Netz behält der Browser das ganze Paket; von da an
+  öffnet es sich ohne Netz. Ein Paket, das aus einem Ordner geöffnet wird,
+  funktioniert nicht: Das verweigern die Browser.
+- **Zum Erneuern** lädst du ein neues Paket herunter und ersetzt die
+  Dateien auf dem Webspace. Die Geräte holen die neue Kopie, sobald sie
+  die Seite das nächste Mal mit Netz öffnen.
+
+Abzuwägen ist: Eine Datei oder ein Paket hat keine Anmeldung und lässt sich
+nicht zurückholen. Wer es bekommt, behält es. Deshalb enthält es nur, was
+alle behalten dürfen: die Liste (ohne Erhaltungskopien, Notizen,
+Bemerkungen, Ausleihen und Konten) und gemeinfreie Noten. Werke unter
+einer Lizenz stehen in der Liste, nie als Noten. Die Signaturen lassen sich
+weglassen. Jeder Download steht im Protokoll. Der Befehl `occ
+cantoria:portable-catalog <user> <target> [--package] [--scans]
+[--no-shelfmarks]` schreibt dieselbe Datei, zum Beispiel aus einem
+nächtlichen Auftrag, der sie auf den Webspace kopiert; die App selbst lädt
+nichts hoch.
 
 **Häufige Probleme:**
 

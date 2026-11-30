@@ -107,11 +107,13 @@ class RightsPolicy {
 	];
 	/**
 	 * Ways out of the archive that only confirmed public domain opens, never
-	 * a license: a public link kept on a device or printed, and the public
-	 * repertoire page. The dialog for confirming the rights reads them from
-	 * the server (MetaService, src/rightsHints.ts).
+	 * a license: a public link kept on a device or printed, the public
+	 * repertoire page, and the notes and scans in the catalog to take along
+	 * (PortableCatalogService: what a public link may keep on a device). The
+	 * dialog for confirming the rights reads them from the server
+	 * (MetaService, src/rightsHints.ts).
 	 */
-	public const FREE_ONLY_WAYS = ['public_device', 'public_print', 'public_repertoire'];
+	public const FREE_ONLY_WAYS = ['public_device', 'public_print', 'public_repertoire', 'portable_catalog'];
 
 	/** @var array<int, list<License>>|null licenses by version while remembering() runs */
 	private ?array $remembered = null;

@@ -55,6 +55,7 @@ import type {
 	PersonImportReport,
 	PersonalView,
 	PracticeAudioInput,
+	PortablePlan,
 	ProgrammeShareOptions,
 	ProgrammeShareResult,
 	Proposal,
@@ -388,6 +389,36 @@ export async function runFileSync(): Promise<FileSyncReport> {
 export async function fetchFileSyncStatus(): Promise<FileSyncStatus> {
 	const { data } = await axios.get<FileSyncStatus>(apiUrl('/file-sync'))
 	return data
+}
+
+/**
+ * What a catalog to take along would hold now (module "portable_catalog");
+ * nothing is made.
+ *
+ * @param scans - also count the scans that everyone may keep
+ */
+export async function fetchPortablePlan(scans: boolean): Promise<PortablePlan> {
+	const { data } = await axios.get<PortablePlan>(apiUrl('/portable-catalog'), { params: { scans: scans ? 1 : 0 } })
+	return data
+}
+
+/**
+ * Download URL of the catalog to take along as one HTML file.
+ *
+ * @param shelfmarks - with the shelf marks of the copies
+ */
+export function portableFileUrl(shelfmarks: boolean): string {
+	return apiUrl('/portable-catalog/file') + '?shelfmarks=' + (shelfmarks ? '1' : '0')
+}
+
+/**
+ * Download URL of the catalog to take along as a package for a web space.
+ *
+ * @param scans - with the scans that everyone may keep
+ * @param shelfmarks - with the shelf marks of the copies
+ */
+export function portablePackageUrl(scans: boolean, shelfmarks: boolean): string {
+	return apiUrl('/portable-catalog/package') + '?scans=' + (scans ? '1' : '0') + '&shelfmarks=' + (shelfmarks ? '1' : '0')
 }
 
 /**

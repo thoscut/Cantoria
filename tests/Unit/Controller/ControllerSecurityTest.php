@@ -23,6 +23,7 @@ use OCA\Cantoria\Controller\MaintenanceController;
 use OCA\Cantoria\Controller\MemberController;
 use OCA\Cantoria\Controller\OfflineController;
 use OCA\Cantoria\Controller\PageController;
+use OCA\Cantoria\Controller\PortableCatalogController;
 use OCA\Cantoria\Controller\PracticeAudioController;
 use OCA\Cantoria\Controller\PrintMirrorController;
 use OCA\Cantoria\Controller\PublicLinkController;
@@ -76,6 +77,7 @@ use OCA\Cantoria\Service\LinkService;
 use OCA\Cantoria\Service\MetaService;
 use OCA\Cantoria\Service\Modules;
 use OCA\Cantoria\Service\NotificationService;
+use OCA\Cantoria\Service\PortableCatalogService;
 use OCA\Cantoria\Service\PracticeAudioService;
 use OCA\Cantoria\Service\PrintMirrorService;
 use OCA\Cantoria\Service\ProgrammeSheets;
@@ -164,6 +166,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(AnnualSnapshotController::class)]
 #[CoversClass(StateController::class)]
 #[CoversClass(SongbookController::class)]
+#[CoversClass(PortableCatalogController::class)]
 final class ControllerSecurityTest extends TestCase {
 	use ModuleSwitches;
 
@@ -228,6 +231,8 @@ final class ControllerSecurityTest extends TestCase {
 		'ConcertFolderController::page',
 		// The manifests for the home screen (milestone 0.19), fetched by the browser itself; no data.
 		'ConcertFolderController::manifest', 'OfflineController::linkManifest',
+		// The catalog to take along (module "portable_catalog"): two downloads that only read and write the audit log.
+		'PortableCatalogController::file', 'PortableCatalogController::package',
 	];
 
 	/** Expensive endpoints: limited per user (the statistics aggregate the whole archive) */
@@ -253,6 +258,8 @@ final class ControllerSecurityTest extends TestCase {
 		'FolderBookController::createFolder', 'FolderBookController::updateFolder', 'FolderBookController::issue',
 		'FolderBookController::takeBack', 'PrintMirrorController::preview', 'PrintMirrorController::sync',
 		'HandoverController::preview', 'HandoverController::sync',
+		// the catalog to take along reads the whole catalog and, for a package, the files of the archive folder
+		'PortableCatalogController::plan', 'PortableCatalogController::file', 'PortableCatalogController::package',
 		// reads an export of the choir system and may write proposals
 		'ChoirSystemController::compare',
 		// reads every archive file for the checksums, or two complete backups
@@ -1002,6 +1009,34 @@ final class ControllerSecurityTest extends TestCase {
 		// An administrator may give the role to any group
 		self::assertSame(Http::STATUS_OK, $controller('root')->update([Roles::LIBRARIAN => ['archive', 'settings-team']])->getStatus());
 		self::assertSame(['archive', 'settings-team'], $stored[Roles::LIBRARIAN]);
+	}
+
+	private function portableCatalogController(?string $uid): PortableCatalogController {
+		$service = new PortableCatalogService($this->createStub(WorkMapper::class), $this->createStub(WorkVersionMapper::class),
+			$this->createStub(CopyMapper::class), $this->createStub(ArchiveFileMapper::class), $this->createStub(RightsPolicy::class),
+			$this->createStub(RightsService::class), $this->createStub(SharedLinkService::class), $this->createStub(ScoreService::class),
+			$this->createStub(\OCA\Cantoria\Service\PageKeys::class), $this->createStub(AppSettings::class), $this->createStub(AuditLog::class),
+			$this->rolesByName(), $this->createStub(IAppManager::class), $this->createStub(\OCP\ITempManager::class),
+			$this->createStub(IUserManager::class), $this->createStub(IFactory::class), $this->createStub(ITimeFactory::class),
+			$this->createStub(\OCP\Defaults::class));
+		return new PortableCatalogController($this->createStub(IRequest::class), $uid, $service, $this->l10n(),
+			$this->createStub(LoggerInterface::class));
+	}
+
+	public function testTheCatalogToTakeAlongIsMadeByTheCatalogLibrarianAndAdministrators(): void {
+		foreach (['plan', 'file', 'package'] as $method) {
+			self::assertSame([Modules::PORTABLE_CATALOG], ModuleMiddleware::required(PortableCatalogController::class, $method), $method);
+			self::assertSame('GET', self::routes()['PortableCatalogController::' . $method]['verb'], $method . ' only reads');
+		}
+		foreach (['operations', 'conductor', 'reader', 'contributor', 'member'] as $uid) {
+			$controller = $this->portableCatalogController($uid);
+			self::assertSame(Http::STATUS_FORBIDDEN, $controller->plan()->getStatus(), $uid . ' sees no plan');
+			self::assertSame(Http::STATUS_FORBIDDEN, $controller->file()->getStatus(), $uid . ' gets no file');
+			self::assertSame(Http::STATUS_FORBIDDEN, $controller->package(1)->getStatus(), $uid . ' gets no package');
+		}
+		$nobody = $this->portableCatalogController(null);
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $nobody->file()->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $nobody->package()->getStatus());
 	}
 
 	#[CoversNothing]

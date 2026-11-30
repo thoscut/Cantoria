@@ -53,6 +53,8 @@ class Modules {
 	public const PUBLIC_REPERTOIRE = 'public_repertoire';
 	/** Pieces shared with choir members kept on their device, for practising without a network (milestone 0.15) */
 	public const OFFLINE = 'offline';
+	/** The catalog to take along: one HTML file or a package for a web space, without Nextcloud and without a network */
+	public const PORTABLE_CATALOG = 'portable_catalog';
 	/** The concert folder of the conductor, also without a network (milestone 0.15) */
 	public const CONCERT_FOLDER = 'concert_folder';
 	/** The mirror folder of the print station (milestone 0.7): writes files outside the archive folder */
@@ -68,13 +70,14 @@ class Modules {
 	 * not a function for people: the administration switches it on on
 	 * purpose, and a preset chosen later neither opens nor closes it. The
 	 * same holds for every function that opens the archive beyond its roles
-	 * (choir members, the public) and for the mirror folder of the print
+	 * (choir members, the public; the catalog to take along is a copy that
+	 * cannot be taken back) and for the mirror folder of the print
 	 * station and the hand-over folder for a choir system, which write files
 	 * (an exception to guideline 4): the choir decides on it, then the
 	 * administration switches it on.
 	 */
 	public const OUTSIDE_PRESETS = [self::AGENT_API, self::MEMBER_LINKS, self::MEMBER_PRACTICE_AUDIO, self::PUBLIC_LINKS, self::PUBLIC_REPERTOIRE,
-		self::OFFLINE, self::CONCERT_FOLDER, self::PRINT_MIRROR, self::CHOIR_HANDOVER];
+		self::OFFLINE, self::PORTABLE_CATALOG, self::CONCERT_FOLDER, self::PRINT_MIRROR, self::CHOIR_HANDOVER];
 	/** The action "Open in Cantoria" in the Files app */
 	public const FILES_INTEGRATION = 'files_integration';
 	/** Copies in the search of Nextcloud (milestone 0.8) */
@@ -352,6 +355,9 @@ class Modules {
 		self::PUBLIC_REPERTOIRE => ['group' => 'sharing', 'requires' => ['rights'], 'simple' => false, 'standard' => false, 'planned' => false,
 			'label' => 'Public repertoire page',
 			'description' => 'A public page with the works the catalog librarian chooses among those with a version confirmed as public domain: title, composer and lyricist, life dates, scoring and links to CPDL and IMSLP. Not part of any preset.'],
+		self::PORTABLE_CATALOG => ['group' => 'sharing', 'requires' => ['rights'], 'simple' => false, 'standard' => false, 'planned' => false,
+			'label' => 'Catalog to take along',
+			'description' => 'The catalog as one HTML file or as a package for a web space, to use without Nextcloud and without a network. A package also holds notes and scans confirmed as public domain. Not part of any preset.'],
 		'notify_print_mirror_failed' => ['group' => 'notifications', 'requires' => ['notifications', 'print_mirror'], 'simple' => true, 'standard' => true, 'planned' => false,
 			'label' => 'Print station sync failed',
 			'description' => 'To the catalog librarian and the administrators: the sync of the mirror folder for the print station failed.'],

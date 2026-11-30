@@ -34,6 +34,7 @@ import FileSyncReportView from './FileSyncReport.vue'
 import ImportReport from './ImportReport.vue'
 import PerformanceImport from './PerformanceImport.vue'
 import PersonImport from './PersonImport.vue'
+import PortableCatalogExport from './PortableCatalogExport.vue'
 import { adminSettingsUrl, errorMessage, exportUrl, fetchFileSyncStatus, importTemplateUrl, runFileSync, runImport, storeBackup, storeExport } from '../api.ts'
 import { ADMIN_GUIDE, adminGuideUrl } from '../docs.ts'
 import { formatDateTime } from '../format.ts'
@@ -42,6 +43,7 @@ import { showError } from '../toasts.ts'
 import {
 	archiveDialogOpen,
 	canChangeSettings,
+	canMakePortableCatalog,
 	entries,
 	entriesStatus,
 	hasArchiveFolder,
@@ -415,6 +417,14 @@ function onUpdateOpen(open: boolean): void {
 					{{ n('cantoria', 'The file leaves out %n internal preservation copy; it is not the whole catalog. The complete catalog is in the backup folder.', 'The file leaves out %n internal preservation copies; it is not the whole catalog. The complete catalog is in the backup folder.', storedOmitted) }}
 				</template>
 			</NcNoteCard>
+		</section>
+
+		<!-- Catalog to take along -->
+		<section v-if="canMakePortableCatalog" class="archive-management__section" aria-labelledby="archive-portable">
+			<h3 id="archive-portable">
+				{{ t('cantoria', 'Catalog to take along') }}
+			</h3>
+			<PortableCatalogExport />
 		</section>
 
 		<!-- Backup -->

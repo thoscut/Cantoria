@@ -968,6 +968,26 @@ export interface RunState {
 	by: string | null
 }
 
+/** A file that stays out of the catalog to take along, with the reason in the language of the account */
+export interface PortableSkip {
+	title: string
+	shelfmark: string
+	file: string
+	reason: string
+}
+
+/** What a catalog to take along would hold now (module "portable_catalog") */
+export interface PortablePlan {
+	entries: number
+	scores: number
+	scans: number
+	/** size of the notes and scans together */
+	bytes: number
+	skipped: PortableSkip[]
+	/** the built page is part of this installation */
+	ready: boolean
+}
+
 /** The file sync in progress and the counts of the last one */
 export interface FileSyncStatus {
 	running: RunState | null
