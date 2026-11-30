@@ -221,6 +221,14 @@ The short version for the app store; the details follow below and, in
   with the shelf mark, CSV, all rows, the whole list and not the plan of one
   date, with Singste as an example.
 
+### Fixed
+
+- **Accessibility, found by axe-core in the store pictures:** the bar with
+  play, size and settings of the score views stays above the fields that
+  scroll under it (the focus voice covered part of it); a link to a guide
+  that stands alone is at least 24 px high; the button that shows a scan no
+  longer points screen readers to a frame that does not exist yet.
+
 ## [0.17.0] - 2026-11-04
 
 Prepared as the first version for the app store, but never tagged or

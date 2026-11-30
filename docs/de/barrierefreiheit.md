@@ -22,7 +22,7 @@ weit jeder Teil geprüft ist:
 | Werkverzeichnis, Rechte, Konzerte, Teilen und Einstellungen (bis Meilenstein 0.12) | in Nextcloud 33 mit axe-core, reiner Tastaturbedienung, 320 px Breite, 200 % Zoom und vergrößerten Textabständen, im hellen und im dunklen Design |
 | Üben in der Notenansicht: Anfangstöne, Metronom, Transponieren, Mischpult, Text, Tonhöhen-Anzeige, gemerkte Stellen, Selbst aufnehmen (0.13, 0.14) | gebaut und getestet im Testaufbau; noch nicht in einem echten Nextcloud und nicht mit einem Screenreader geprüft |
 | Üben ohne Netz und die Konzertmappe (0.15, 0.16) | im Testaufbau und in der Nachbildung von Handys und Tablets im Browser; noch nicht auf echten Geräten |
-| Die Seite für Chormitglieder, ein Programm teilen, die Wahl für den Chor in den Einstellungen (0.19) | von Hand im Testaufbau bei 360 bis 1280 px und mit der Tastatur; noch nicht in einem echten Nextcloud. Kontrastmodus von Windows und Druck sind noch nicht mit Protokoll geprüft; [tools/screenshots](../../tools/screenshots/README.md) kann beides jetzt mit axe-core aufnehmen, ist für diese Version aber noch nicht gelaufen |
+| Die Seite für Chormitglieder, ein Programm teilen, die Wahl für den Chor in den Einstellungen (0.19) | von Hand im Testaufbau bei 360 bis 1280 px und mit der Tastatur; noch nicht in einem echten Nextcloud. Am 30. November 2026 (Version 0.18.0) hat [tools/screenshots](../../tools/screenshots/README.md) alle seine Ansichten in Nextcloud 33 mit axe-core geprüft, darunter diese Seite, die Konzertmappe, Handys, den Kontrastmodus von Windows und den Druck: kein Verstoß in der App; die übrigen liegen in der Dateien-App und der Suche von Nextcloud |
 
 Was die App tut:
 

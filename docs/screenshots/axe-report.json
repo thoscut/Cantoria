@@ -1,0 +1,176 @@
+{
+	"catalog.png": [],
+	"catalog-dark.png": [],
+	"copy-rights.png": [],
+	"score-voice-focus.png": [],
+	"practice-audio.png": [],
+	"start-page-due.png": [],
+	"concert-planning.png": [],
+	"statistics.png": [],
+	"dashboard-widget.png": [],
+	"score-dark.png": [],
+	"copy-overview.png": [],
+	"rights-panel.png": [],
+	"score-excerpt.png": [],
+	"practice-audio-dialog.png": [],
+	"task-question.png": [],
+	"concert-warnings.png": [],
+	"accession-form.png": [],
+	"notifications.png": [],
+	"backup-restore.png": [],
+	"import-report.png": [],
+	"file-sync-report.png": [],
+	"settings-roles.png": [],
+	"admin-settings.png": [],
+	"protection-terms.png": [],
+	"merge-proposals.png": [],
+	"annual-report.png": [],
+	"calendar-dialog.png": [],
+	"review-points.png": [],
+	"files-action.png": [
+		{
+			"rule": "label",
+			"impact": "critical",
+			"help": "Form elements must have labels",
+			"targets": [
+				"input[multiple=\"multiple\"]"
+			]
+		},
+		{
+			"rule": "target-size",
+			"impact": "serious",
+			"help": "All touch targets must be 24px large, or leave sufficient space",
+			"targets": [
+				".files-list__row-actions-992510185 > .action-items.action-item--tertiary[data-v-5f3391ea=\"\"] > .action-item--single.files-list__row-action-sharing-status[aria-label=\"Sharing options\"]",
+				"#trigger-menu-vqzsx"
+			]
+		}
+	],
+	"share-dialog.png": [],
+	"shared-with-me.png": [],
+	"public-repertoire.png": [],
+	"folder-book.png": [],
+	"folder-take-back.png": [],
+	"print-mirror-preview.png": [],
+	"settings-print-mirror.png": [],
+	"unified-search.png": [
+		{
+			"rule": "aria-input-field-name",
+			"impact": "serious",
+			"help": "ARIA input fields must have an accessible name",
+			"targets": [
+				".tiptap"
+			]
+		},
+		{
+			"rule": "label",
+			"impact": "critical",
+			"help": "Form elements must have labels",
+			"targets": [
+				"input[data-cy-upload-picker-input=\"\"]"
+			]
+		}
+	],
+	"protection-special-case.png": [],
+	"rights-notice.png": [],
+	"shelfmark-gaps.png": [],
+	"annual-snapshots.png": [],
+	"revisions.png": [],
+	"de/catalog.png": [],
+	"de/start-page.png": [],
+	"de/rights-confirm.png": [],
+	"de/score-voice.png": [],
+	"de/practice-audio.png": [],
+	"de/valid-version.png": [],
+	"de/question-answer.png": [],
+	"de/concert.png": [],
+	"practice-tools.png": [],
+	"concert-folder.png": [],
+	"stage-view.png": [],
+	"keep-offline.png": [],
+	"programme-share.png": [],
+	"phone-shared-with-me.png": [],
+	"phone-concert-folder.png": [],
+	"phone-landscape-stage.png": [],
+	"catalog-contrast.png": [],
+	"phone-catalog-contrast.png": [],
+	"score-contrast.png": [],
+	"score-print.png": [],
+	"concert-print.png": [],
+	"choir-handover.png": [],
+	"setup-scenarios.png": [],
+	"import-template.png": [],
+	"shared-with-me-programmes.png": [],
+	"programme-share-message.png": [],
+	"de/choir-handover.png": [],
+	"de/setup-scenarios.png": [],
+	"de/import-template.png": [],
+	"de/shared-with-me-programmes.png": [],
+	"de/programme-share-message.png": [],
+	"de/copy-overview.png": [],
+	"de/rights-panel.png": [],
+	"de/task-question.png": [],
+	"de/accession-form.png": [],
+	"de/notifications.png": [],
+	"de/backup-restore.png": [],
+	"de/import-report.png": [],
+	"de/file-sync-report.png": [],
+	"de/settings-roles.png": [],
+	"de/admin-settings.png": [],
+	"de/protection-terms.png": [],
+	"de/merge-proposals.png": [],
+	"de/statistics.png": [],
+	"de/annual-report.png": [],
+	"de/calendar-dialog.png": [],
+	"de/dashboard-widget.png": [],
+	"de/review-points.png": [],
+	"de/files-action.png": [
+		{
+			"rule": "label",
+			"impact": "critical",
+			"help": "Form elements must have labels",
+			"targets": [
+				"input[multiple=\"multiple\"]"
+			]
+		},
+		{
+			"rule": "target-size",
+			"impact": "serious",
+			"help": "All touch targets must be 24px large, or leave sufficient space",
+			"targets": [
+				".files-list__row-actions-992510185 > .action-items.action-item--tertiary[data-v-5f3391ea=\"\"] > .action-item--single.files-list__row-action-sharing-status[aria-label=\"Freigabeoptionen\"]",
+				"#trigger-menu-jovbm"
+			]
+		}
+	],
+	"de/share-dialog.png": [],
+	"de/shared-with-me.png": [],
+	"de/public-repertoire.png": [],
+	"de/folder-book.png": [],
+	"de/folder-take-back.png": [],
+	"de/print-mirror-preview.png": [],
+	"de/settings-print-mirror.png": [],
+	"de/unified-search.png": [
+		{
+			"rule": "aria-input-field-name",
+			"impact": "serious",
+			"help": "ARIA input fields must have an accessible name",
+			"targets": [
+				".tiptap"
+			]
+		},
+		{
+			"rule": "label",
+			"impact": "critical",
+			"help": "Form elements must have labels",
+			"targets": [
+				"input[data-cy-upload-picker-input=\"\"]"
+			]
+		}
+	],
+	"de/protection-special-case.png": [],
+	"de/rights-notice.png": [],
+	"de/shelfmark-gaps.png": [],
+	"de/annual-snapshots.png": [],
+	"de/revisions.png": []
+}

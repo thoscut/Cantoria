@@ -1,9 +1,8 @@
 # Screenshots
 
 Pictures for the README, the guides and the Nextcloud App Store. They were
-taken in Nextcloud 33 with app version 0.7.0-dev.8 (the three pictures of
-sharing a whole piece, `share-dialog.png`, `shared-with-me.png` and
-`public-link.png`, with 0.7.0-dev.11) and the public demo data from [`tools/demo`](../../tools/demo/README.md): the invented choir
+taken on 30 November 2026 in Nextcloud 33 with app version 0.18.0 and
+the public demo data from [`tools/demo`](../../tools/demo/README.md): the invented choir
 "Demochor", CC0. The accounts and groups have neutral names ("Demo
 Librarian", "Demo Conductor", "Demo Choir Member", "Music librarians"); the
 folder book names an invented person. The only real persons shown are
