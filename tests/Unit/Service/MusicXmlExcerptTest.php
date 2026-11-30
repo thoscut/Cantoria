@@ -384,6 +384,27 @@ final class MusicXmlExcerptTest extends TestCase {
 		}
 	}
 
+	public function testElementsOfAnotherNamespaceDoNotLeaveTheServer(): void {
+		// a score file opened by itself in a browser would run a script of XHTML or SVG inside it
+		$xml = '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0" xmlns:xlink="http://www.w3.org/1999/xlink">'
+			. '<work><opus xlink:href="opus.musicxml"/><work-title>Abendlied</work-title></work>'
+			. '<part-list><score-part id="P1"><part-name>Chor</part-name></score-part></part-list>'
+			. '<part id="P1"><measure number="1">' . self::START
+			. '<h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(document.domain)</h:script>'
+			. '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><text>x</text></svg>'
+			. '<note xmlns:e="https://example.org/ns" e:onclick="alert(2)" xml:lang="de"><rest/><duration>4</duration></note>'
+			. self::NOTE . '</measure><measure number="2">' . self::NOTE . '</measure></part></score-partwise>';
+		foreach (['excerpt' => MusicXmlExcerpt::cut($xml, '1', '2'), 'whole piece' => MusicXmlExcerpt::whole($xml)] as $case => $result) {
+			foreach (['script', 'alert', 'svg', 'onload', 'onclick'] as $text) {
+				self::assertStringNotContainsString($text, $result, $case . ': ' . $text);
+			}
+			// the music and the attributes MusicXML itself knows stay
+			self::assertStringContainsString('xml:lang="de"', $result, $case);
+			self::assertSame(2, self::xpath($result)->query('//measure')->length, $case);
+		}
+		self::assertStringContainsString('xlink:href="opus.musicxml"', MusicXmlExcerpt::whole($xml));
+	}
+
 	public function testTheWholePieceIsCheckedLikeAnExcerpt(): void {
 		$subset = '<?xml version="1.0"?><!DOCTYPE score-partwise [<!ENTITY x "y">]>' . substr(self::score([self::NOTE]), strlen('<?xml version="1.0" encoding="UTF-8"?>'));
 		foreach ([$subset => 'This file is not a MusicXML score.', '<html/>' => 'This file is not a MusicXML score.',

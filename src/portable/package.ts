@@ -65,8 +65,19 @@ async function keepOnDevice(): Promise<void> {
 		if (!hadWorker) {
 			status.value = t('cantoria', 'Keeping the catalog on this device …')
 		}
-		await navigator.serviceWorker.register(WORKER_FILE)
-		await navigator.serviceWorker.ready
+		const registration = await navigator.serviceWorker.register(WORKER_FILE)
+		// a worker that cannot keep every file gives up without an error here: "ready" would wait for ever
+		const coming = registration.active === null ? registration.installing ?? registration.waiting : null
+		await Promise.race([
+			navigator.serviceWorker.ready,
+			new Promise((resolve, reject) => {
+				coming?.addEventListener('statechange', () => {
+					if (coming.state === 'redundant') {
+						reject(new Error('the worker could not keep every file of the package'))
+					}
+				})
+			}),
+		])
 		if (!newer.value) {
 			status.value = t('cantoria', 'Kept on this device: the catalog opens without a network.')
 		}

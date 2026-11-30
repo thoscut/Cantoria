@@ -39,9 +39,9 @@ vi.mock('../api.ts', () => ({
 /** A button of Nextcloud: a link when it has an address */
 const NcButton = defineComponent({
 	name: 'NcButton',
-	props: { href: String, disabled: Boolean },
+	props: { href: String },
 	setup(props, { slots }) {
-		return () => h('a', { class: 'button', href: props.disabled ? undefined : props.href, 'aria-disabled': props.disabled ? 'true' : undefined }, slots.default?.())
+		return () => h('a', { class: 'button', href: props.href }, slots.default?.())
 	},
 })
 
@@ -122,7 +122,7 @@ describe('PortableCatalogExport', () => {
 		server.plan = { ...PLAN, ready: false }
 		const missing = await mountSection()
 		expect(missing.find('.note--warning').text()).toContain('npm run build')
-		expect(missing.findAll('a.button').map((link) => link.attributes('href'))).toEqual([undefined, undefined])
+		expect(missing.findAll('a.button')).toHaveLength(0)
 
 		server.fails = true
 		const refused = await mountSection()

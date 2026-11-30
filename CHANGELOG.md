@@ -10,19 +10,27 @@ All notable changes to this app are documented in this file. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-30
+
+The first version for the Nextcloud app store.
+
 ### Since 0.16 at a glance
 
-The short version for the app store; the details follow below and under
-0.17.0.
+The short version for the app store; the details follow below and, in
+`CHANGELOG.md` of the repository, under 0.17.0.
 
 - **Runs on PostgreSQL** as well as MySQL and MariaDB, and so also in
   Nextcloud All-in-One.
 - **Easier to set up:** a guided setup leads through the first
-  configuration one page at a time, and four scenarios in plain words
-  (keep an archive, plan concerts, support singers, show the repertoire
-  publicly) choose what Cantoria does for your choir.
-- **Bring your catalog along:** import from Excel (.xlsx) and OpenDocument
-  (.ods) as well as CSV, with a template to fill in.
+  configuration one page at a time, four scenarios in plain words (keep
+  an archive, plan concerts, support singers, show the repertoire
+  publicly) choose what Cantoria does for your choir, and the catalog
+  comes along from Excel (.xlsx), OpenDocument (.ods) or CSV, with a
+  template to fill in.
+- **The catalog to take along:** for people without an account, the
+  catalog as one file to search that opens without Nextcloud, or as a
+  folder for any web space that also holds the public-domain notes to
+  view and practise, without a network after the first visit.
 - **Share a whole programme with the choir** in one step, with a message
   to copy; links can be extended, also up to 30 days after they ended.
 - **For the choir members:** "Shared with me" lists the pieces of a
@@ -53,9 +61,9 @@ The short version for the app store; the details follow below and under
   released for publication and confirmed public domain, with the score
   view, playback and the practice tools; a service worker keeps the whole
   package on the device, so it works without a network after the first
-  visit. A copy handed out cannot be taken back, so it never holds notes
-  under a license, preservation copies, notes, remarks, loans, accounts or
-  ids; the section shows beforehand what a package would hold and what
+  visit. A copy handed out cannot be taken back, so it never holds sheet
+  music under a license, preservation copies, internal notes, remarks,
+  loans, accounts or ids; the section shows beforehand what a package would hold and what
   stays out with the reason, and every download is in the audit log. New
   routes `GET /api/portable-catalog`, `…/file` and `…/package`, new
   command `occ cantoria:portable-catalog`. The build writes the pages
@@ -177,7 +185,6 @@ The short version for the app store; the details follow below and under
   folder or unsaved role groups asks first.
 - The mixer shows the voice group of each voice; the note with a shared
   piece is a slip beside the notes.
-- The version on `main` is 0.18.0-dev.3 for the new tables and routes.
 - **"Shared with me" with many links** reads the authors of a piece in one
   query and the licenses of a version once per request; a load test with
   200 links counts the queries.
@@ -216,7 +223,8 @@ The short version for the app store; the details follow below and under
 
 ## [0.17.0] - 2026-11-04
 
-The first version for the Nextcloud app store.
+Prepared as the first version for the app store, but never tagged or
+published; its changes reach the app store with 0.18.0.
 
 ### Added
 

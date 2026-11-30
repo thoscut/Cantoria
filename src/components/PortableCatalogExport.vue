@@ -101,14 +101,14 @@ function skippedName(skipped: { title: string, shelfmark: string, file: string }
 				</li>
 			</ul>
 		</details>
-		<div class="portable-export__actions">
-			<NcButton :href="portableFileUrl(withShelfmarks)" :disabled="plan !== null && !plan.ready" download>
+		<div v-if="!plan || plan.ready" class="portable-export__actions">
+			<NcButton :href="portableFileUrl(withShelfmarks)" download>
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiDownload" />
 				</template>
 				{{ t('cantoria', 'Download catalog (one HTML file)') }}
 			</NcButton>
-			<NcButton :href="portablePackageUrl(withScans, withShelfmarks)" :disabled="plan !== null && !plan.ready" download>
+			<NcButton :href="portablePackageUrl(withScans, withShelfmarks)" download>
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiDownload" />
 				</template>

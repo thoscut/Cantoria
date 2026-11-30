@@ -6,7 +6,7 @@
 
 ## Supported versions
 
-The app is in its 0.x series; 0.17.0 is its first release. Security fixes
+The app is in its 0.x series; 0.18.0 is its first release. Security fixes
 go into the `main` branch and into the next release; only the latest
 release receives fixes. Please update to it
 before you report an issue.
@@ -413,9 +413,10 @@ public links stop working at once.
   holds only what everyone may keep.
 - The list has one entry per version with a copy in stock: title, people,
   scoring, language, key, duration and, if wanted, shelf marks. Internal
-  preservation copies, notes, remarks, loans, rights and licenses,
-  accounts and ids of the catalog never leave the server this way.
-- Notes and scans go into a package under the rule of a public link kept
+  preservation copies, internal notes, remarks, loans, rights and licenses,
+  accounts and ids of the catalog never leave the server this way; the
+  `README.txt` of a package says only how many files stayed out.
+- Sheet music and scans go into a package under the rule of a public link kept
   on a device: released for publication and public domain confirmed
   without an open conflict. A license never opens this way, as a license
   ends and a copy handed out does not.

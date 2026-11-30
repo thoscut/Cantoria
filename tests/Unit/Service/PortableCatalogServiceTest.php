@@ -114,9 +114,9 @@ final class PortableCatalogServiceTest extends TestCase {
 			file_put_contents($path . '/js/portable/single-licenses.txt', "MIT License\n</script>");
 			file_put_contents($path . '/js/portable/licenses.txt', 'LGPL and others');
 			file_put_contents($path . '/js/portable/sw.js', '/* worker */');
-			file_put_contents($path . '/js/portable/app/cantoria-portable.mjs', 'export{}');
+			file_put_contents($path . '/js/portable/app/cantoria-portable.js', 'export{}');
 			file_put_contents($path . '/js/portable/app/cantoria-portable.css', 'body{}');
-			file_put_contents($path . '/js/portable/app/verovio-abc.mjs', 'export{}');
+			file_put_contents($path . '/js/portable/app/verovio-abc.js', 'export{}');
 		}
 		file_put_contents($path . '/l10n/de.json', json_encode(['translations' => ['Title' => 'Titel', 'Tag' => '</script>'], 'pluralForm' => 'x']));
 		file_put_contents($path . '/img/app-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
@@ -362,7 +362,7 @@ final class PortableCatalogServiceTest extends TestCase {
 		$key = (new PageKeys(new FakeCrypto()))->practice(self::version(11));
 		$names = array_keys($files);
 		sort($names);
-		self::assertSame(['LICENSES/AGPL-3.0-or-later.txt', 'README.txt', 'app/cantoria-portable.css', 'app/cantoria-portable.mjs', 'app/verovio-abc.mjs',
+		self::assertSame(['LICENSES/AGPL-3.0-or-later.txt', 'README.txt', 'app/cantoria-portable.css', 'app/cantoria-portable.js', 'app/verovio-abc.js',
 			'data/catalog.json', 'data/l10n.json', 'icon.svg', 'index.html', 'licenses.txt', 'manifest.webmanifest',
 			'scans/' . $key . '.pdf', 'scores/' . $key . '.musicxml', 'sw.js'], $names);
 		// cleaned as the score of a link: no encoder, no comment
@@ -382,7 +382,11 @@ final class PortableCatalogServiceTest extends TestCase {
 		], $package['skipped']);
 		// never a file of a preservation copy, not even named
 		self::assertStringNotContainsString('erhaltung', implode("\n", $files));
-		self::assertStringContainsString('- 1-22 Geschütztes Stück (geschuetzt.musicxml): ' . self::NOT_RELEASED, $files['README.txt']);
+		// the folder goes onto a web space: its README says how many files stayed out, never which or why
+		self::assertStringContainsString('files with notes or scans were left out', $files['README.txt']);
+		foreach (['1-22', 'Geschütztes Stück', 'geschuetzt.musicxml', self::NOT_RELEASED] as $internal) {
+			self::assertStringNotContainsString($internal, $files['README.txt']);
+		}
 		self::assertSame('3 entries, 1 scores, 1 scans', $this->audited[0][8]);
 		self::assertSame('portable_package_made', $this->audited[0][4]);
 	}
@@ -403,7 +407,7 @@ final class PortableCatalogServiceTest extends TestCase {
 		self::assertSame([], array_values(array_filter(array_keys($files), fn (string $name): bool => str_starts_with($name, 'scans/'))));
 		// the page of a package loads only from the package
 		self::assertStringContainsString("script-src 'self' 'wasm-unsafe-eval'", $files['index.html']);
-		self::assertStringContainsString('<script type="module" src="app/cantoria-portable.mjs"></script>', $files['index.html']);
+		self::assertStringContainsString('<script type="module" src="app/cantoria-portable.js"></script>', $files['index.html']);
 		self::assertStringNotContainsString('://', $files['index.html']);
 		$manifest = json_decode($files['manifest.webmanifest'], true);
 		self::assertIsArray($manifest);

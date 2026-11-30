@@ -2947,7 +2947,8 @@ The package (`cantoria-catalog-<date>-<time>.zip`) holds `index.html`,
 `data/catalog.json` (format 1, see `src/portable/data.ts`) and
 `data/l10n.json`, `scores/<key>.musicxml`, `scans/<key>.pdf`,
 `manifest.webmanifest`, `icon.svg`, `licenses.txt`, `LICENSES/`,
-`README.txt` (how to use it and what was left out) and `sw.js`. The service
+`README.txt` (how to use it and how many files were left out, never
+which or why) and `sw.js`. The service
 worker keeps every file of the package when it is installed, answers from
 the device first and replaces an older copy as a whole when the package on
 the web space has a new time stamp. It needs HTTPS (or `localhost`);

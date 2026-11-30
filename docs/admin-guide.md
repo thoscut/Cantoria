@@ -103,11 +103,8 @@ tools. Steps 5 and 6 need the catalog role. To try the app first, use the
 
 ### From the App Store
 
-> [!NOTE]
-> The app is not yet published in the Nextcloud App Store. Once it is, this
-> is the only way on managed instances without shell access.
-
-Apps → search "Cantoria" → **Download and enable**.
+Apps → search "Cantoria" → **Download and enable** (from version 0.18.0).
+This is the only way on managed instances without shell access.
 
 ### From a release archive
 
@@ -733,9 +730,12 @@ vulnerability.
 
 ## 9. Managed hosting
 
-On instances without shell access everything is done in the web interface:
-installation from the App Store, settings (Administration → Cantoria),
-imports and restore.
+On instances without shell access the daily work is done in the web
+interface: installation from the App Store, settings (Administration →
+Cantoria), imports and restore. A few things need `occ` and are not
+available there: the report and the erasure for a person (section 10), a
+retention period of the audit log other than ten years, and the catalog to
+take along for an administrator without the librarian role (section 14).
 
 - **Check the database first.** The app runs on MySQL, MariaDB and
   PostgreSQL, which covers most managed offers and Nextcloud All-in-One;
@@ -1279,8 +1279,10 @@ a network** off, the next visit removes everything.
 **Catalog to take along** (module `portable_catalog`, `occ cantoria:modules
 enable portable_catalog`, in no preset): for people who have no account, or
 for a choir whose Nextcloud is not always reachable. The catalog librarian
-or an administrator downloads the catalog in the archive management, as one
-HTML file with a search or as a package (ZIP) for a web space. Neither
+downloads the catalog in the archive management, as one HTML file with a
+search or as a package (ZIP) for a web space. (An administrator without
+the librarian role does not see the archive management and uses the
+command below.) Neither
 needs PHP, a database or Nextcloud where it is used.
 
 - **The single file** lists every version with a copy in stock and opens
@@ -1298,9 +1300,11 @@ needs PHP, a database or Nextcloud where it is used.
 
 What to weigh: a file or package has no login and cannot be taken back.
 Whoever gets it keeps it, so it holds only what everyone may keep: the
-list (without preservation copies, notes, remarks, loans and accounts) and
-public-domain notes. Works under a license are in the list, never as
-notes. The shelf marks can be left out. Every download is in the audit
+list (without preservation copies, internal notes, remarks, loans and
+accounts) and public-domain sheet music. Works under a license are in the
+list, never as sheet music. A package with many scans is made in one
+request and downloaded completely by every device on its first visit, so
+add scans deliberately. The shelf marks can be left out. Every download is in the audit
 log. The command `occ cantoria:portable-catalog <user> <target>
 [--package] [--scans] [--no-shelfmarks]` writes the same file, for example
 from a nightly job that copies it to the web space; the app itself uploads
