@@ -116,6 +116,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 			<p v-if="description" class="group-select__description" aria-hidden="true">
 				{{ description }}
 			</p>
+			<!-- more about the role, e.g. what it may do -->
+			<slot />
 		</div>
 		<div class="group-select__field">
 			<NcSelect :model-value="selected"

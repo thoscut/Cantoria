@@ -169,6 +169,26 @@ Concerts and song lists are planned by the conductor and the catalog role
 together. Practice files are made by the catalog role and the conductor; only
 these two may view internal preservation copies, and nobody plays them.
 
+### Who gets which role
+
+Choose the role by the office, not by the person, and give each office only
+what it needs. One account can be in several groups; the roles add up.
+
+| Office in the choir | Role | Note |
+|---|---|---|
+| Music librarian, keeps the archive | Catalog | The catalog role may also do everything of Operations. |
+| Helper who hands out and collects the folders | Operations | Changes copies only, never works or rights. |
+| Conductor and deputy | Conductor | Add Catalog only if they also keep the archive. |
+| Board | Read only | Sees everything, changes nothing. To change the settings, give the group the settings page ([below](#giving-the-settings-to-a-group)). |
+| Auditors | Read only | The audit log shows who changed what and when. |
+| Section leaders | Choir members, or Read only | Read only if they should see the whole catalog. |
+| Singers | Choir members | Needs the module "Links for choir members". |
+| Helpers who transcribe scores | Proposals | Every change waits for the catalog role. |
+| Nextcloud administration | none, or the role of their office | Admins without a role read the catalog and change the settings. |
+
+In the settings, **What this role may do** below each role shows the same
+in short.
+
 > [!IMPORTANT]
 > Accounts without any role do not see the app; the server refuses every
 > request. Admins without a role read the catalog, the lists and the

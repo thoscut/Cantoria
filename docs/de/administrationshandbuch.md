@@ -187,6 +187,27 @@ gemeinsam. Übe-Dateien erstellen die Rolle „Bestand“ und die Chorleitung;
 nur diese beiden dürfen interne Erhaltungskopien ansehen, und niemand spielt
 sie ab.
 
+### Wer bekommt welche Rolle
+
+Wähle die Rolle nach dem Amt, nicht nach der Person, und gib jedem Amt nur,
+was es braucht. Ein Konto kann in mehreren Gruppen sein; die Rollen
+addieren sich.
+
+| Amt im Chor | Rolle | Hinweis |
+|---|---|---|
+| Notenarchiv, pflegt das Archiv | Bestand | Die Rolle „Bestand“ darf auch alles vom „Betrieb“. |
+| Hilfe, die die Mappen ausgibt und einsammelt | Betrieb | Ändert nur Exemplare, nie Werke oder Rechte. |
+| Chorleitung und Vertretung | Chorleitung | „Bestand“ nur dazu, wenn sie auch das Archiv pflegen. |
+| Vorstand | Lesen | Sieht alles, ändert nichts. Für die Einstellungen der Gruppe die Einstellungsseite übertragen ([unten](#die-einstellungen-einer-gruppe-übertragen)). |
+| Revision | Lesen | Das Protokoll zeigt, wer was wann geändert hat. |
+| Stimmführung | Chormitglieder oder Lesen | „Lesen“, wenn sie das ganze Werkverzeichnis sehen soll. |
+| Sängerinnen und Sänger | Chormitglieder | Braucht das Modul „Links für Chormitglieder“. |
+| Hilfe beim Übertragen von Noten | Vorschläge | Jede Änderung wartet auf die Rolle „Bestand“. |
+| Nextcloud-Administration | keine oder die Rolle ihres Amts | Die Administration ohne Rolle liest das Werkverzeichnis und ändert die Einstellungen. |
+
+In den Einstellungen zeigt **Was diese Rolle darf** unter jeder Rolle
+dasselbe in Kurzform.
+
 > [!IMPORTANT]
 > Konten ohne Rolle sehen die App nicht; der Server lehnt jede Anfrage ab.
 > Die Administration ohne Rolle liest das Werkverzeichnis, die Listen und

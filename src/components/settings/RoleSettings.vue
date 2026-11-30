@@ -45,7 +45,7 @@ const saving = ref(false)
 
 /** Role keys with their translated labels, in the order of the server. */
 const roles = computed(() => Object.entries(props.settings.roleLabels)
-	.map(([key, label]) => ({ key, label: translateLabel(label), description: roleDescription(key) })))
+	.map(([key, label]) => ({ key, label: translateLabel(label), description: roleDescription(key), details: roleDetails(key) })))
 
 /** The groups of roles on the form; a role of no group goes to the further roles */
 const ROLE_SECTIONS: { key: string, legend: string, roles: string[] }[] = [
@@ -81,6 +81,64 @@ function roleDescription(role: string): string {
 		return t('cantoria', 'Sees only the pieces and excerpts shared with choir members, while the module "Links for choir members" is on; no access to the catalog.')
 	default:
 		return ''
+	}
+}
+
+/**
+ * Who typically holds a role and what it may and may not do, for the
+ * explanation that opens below the role. Kept short; the administration
+ * guide has the full table.
+ *
+ * @param role - role key
+ */
+function roleDetails(role: string): { holder: string, may: string[], mayNot: string[] } | null {
+	switch (role) {
+	case 'librarian':
+		return {
+			holder: t('cantoria', 'Typically the person who keeps the music archive.'),
+			may: [
+				t('cantoria', 'Edit works, versions and rights; record licenses and releases'),
+				t('cantoria', 'Import the catalog, run the file sync, make exports and backups'),
+				t('cantoria', 'Accept proposals, close tasks, make practice audio files'),
+			],
+			mayNot: [t('cantoria', 'Change the settings of the app, unless the administration gave them to the group')],
+		}
+	case 'operations':
+		return {
+			holder: t('cantoria', 'Typically the person who hands out and collects the choir folders.'),
+			may: [t('cantoria', 'Change the status, kind and number of copies'), t('cantoria', 'Take the inventory')],
+			mayNot: [t('cantoria', 'Change works, versions or rights')],
+		}
+	case 'conductor':
+		return {
+			holder: t('cantoria', 'The conductor and the deputy.'),
+			may: [
+				t('cantoria', 'Choose the version that is valid for the choir'),
+				t('cantoria', 'Plan concerts and song lists, answer questions'),
+				t('cantoria', 'Review transcriptions, make practice audio files, use the concert folder'),
+			],
+			mayNot: [t('cantoria', 'Change rights and licenses')],
+		}
+	case 'contributor':
+		return {
+			holder: t('cantoria', 'Helpers or tools that transcribe scores.'),
+			may: [t('cantoria', 'Propose changes and ask questions')],
+			mayNot: [t('cantoria', 'Change anything directly: the music librarians accept or reject every proposal')],
+		}
+	case 'reader':
+		return {
+			holder: t('cantoria', 'Typically the board and the auditors.'),
+			may: [t('cantoria', 'Read the whole catalog, the lists and the audit log')],
+			mayNot: [t('cantoria', 'Change anything')],
+		}
+	case 'member':
+		return {
+			holder: t('cantoria', 'The singers.'),
+			may: [t('cantoria', 'View and play the pieces and excerpts shared with choir members, on the page "Shared with me"')],
+			mayNot: [t('cantoria', 'See the catalog or anything not shared with them')],
+		}
+	default:
+		return null
 	}
 }
 
@@ -159,7 +217,28 @@ defineExpose({ dirty, save })
 				:description="role.description"
 				:names="settings.groupNames"
 				:disabled="saving"
-				@update:model-value="draft[role.key] = $event" />
+				@update:model-value="draft[role.key] = $event">
+				<details v-if="role.details" class="settings-roles__details">
+					<summary>{{ t('cantoria', 'What this role may do') }}</summary>
+					<p>{{ role.details.holder }}</p>
+					<p class="settings-roles__may">
+						{{ t('cantoria', 'May') }}
+					</p>
+					<ul>
+						<li v-for="item in role.details.may" :key="item">
+							{{ item }}
+						</li>
+					</ul>
+					<p class="settings-roles__may">
+						{{ t('cantoria', 'May not') }}
+					</p>
+					<ul>
+						<li v-for="item in role.details.mayNot" :key="item">
+							{{ item }}
+						</li>
+					</ul>
+				</details>
+			</GroupSelect>
 		</fieldset>
 
 		<!-- What saving does, before saving -->
@@ -205,6 +284,37 @@ defineExpose({ dirty, save })
 	margin: 0;
 	padding: 0;
 	border: none;
+}
+
+.settings-roles__details {
+	margin-top: var(--default-grid-baseline);
+}
+
+.settings-roles__details summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--default-clickable-area);
+	cursor: pointer;
+	text-decoration: underline;
+}
+
+.settings-roles__details summary:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+.settings-roles__details p {
+	margin: var(--default-grid-baseline) 0 0;
+}
+
+.settings-roles__may {
+	font-weight: bold;
+}
+
+.settings-roles__details ul {
+	margin: 0;
+	padding-inline-start: 1.5em;
+	list-style: disc;
 }
 
 .settings-roles__legend {
