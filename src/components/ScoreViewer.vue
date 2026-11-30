@@ -1794,7 +1794,9 @@ onBeforeUnmount(() => {
    modal); the lyrics and the pitch display take a line of their own */
 .score-viewer__playbar {
 	position: sticky;
-	z-index: 1;
+	/* above the fields that scroll under it (the select of the focus voice draws
+	   its own layer), below popovers and dialogs */
+	z-index: 10;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;

@@ -32,6 +32,10 @@ defineProps<{
 
 <style scoped>
 .guide-link {
+	/* a target of at least 24 px also where the link stands alone (WCAG 2.5.8) */
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
 	text-decoration: underline;
 	overflow-wrap: anywhere;
 }
