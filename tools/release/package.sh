@@ -233,6 +233,16 @@ fi
 	printf '\n%s\n\n' "$(printf -- '-%.0s' $(seq 72))"
 	sed '1,/^$/d' tools/release/verovio-notices.txt
 } >> "$STAGE/$APP_ID/js/third-party-licenses.txt"
+# The package of the catalog to take along (module "portable_catalog")
+# carries the Verovio module too, and its own list of bundled packages
+if [ ! -s "$STAGE/$APP_ID/js/portable/licenses.txt" ] || [ ! -s "$STAGE/$APP_ID/js/portable/single-licenses.txt" ]; then
+	echo "js/portable/licenses.txt or single-licenses.txt is missing; the build writes them (vite.config.ts)" >&2
+	exit 1
+fi
+{
+	printf '\n%s\n\n' "$(printf -- '-%.0s' $(seq 72))"
+	sed '1,/^$/d' tools/release/verovio-notices.txt
+} >> "$STAGE/$APP_ID/js/portable/licenses.txt"
 VEROVIO_LICENSE=("$STAGE/$APP_ID"/js/verovio-module-*.chunk.mjs.license)
 if [ "${#VEROVIO_LICENSE[@]}" != 1 ] || [ ! -f "${VEROVIO_LICENSE[0]}" ]; then
 	echo "expected one js/verovio-module-*.chunk.mjs.license in the build" >&2

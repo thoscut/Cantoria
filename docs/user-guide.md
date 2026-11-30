@@ -1540,6 +1540,28 @@ version is confirmed public domain any more.
 
 ![The public repertoire page in Nextcloud's public layout: three works in the public domain, each with composer and lyricist and their life dates, the scoring and a link to the score library CPDL or IMSLP.](screenshots/public-repertoire.png)
 
+### Catalog to take along
+
+For singers without an account, or for days without the Nextcloud, you can
+hand out the catalog as a page that needs no server (module **Catalog to
+take along**; an administrator switches it on):
+
+1. Open **Archive management** and go to **Catalog to take along**.
+2. Choose whether the shelf marks are listed and whether a package also
+   holds the scans. The section counts the entries, the pieces with notes
+   and the size, and lists every file that stays out with the reason.
+3. **Download catalog (one HTML file)** gives a list to search that opens
+   with a double click, from a stick or a mail. **Download package with
+   notes (ZIP)** gives a folder for a web space: there the pieces that
+   everyone may keep also open in the score view with the practice tools,
+   and after the first visit the page works without a network.
+
+Notes and scans go into a package only for versions that are **Released
+for publication** and confirmed public domain; all other works are in the
+list without notes. The catalog shows the day it was made and does not
+change afterwards: hand out a new copy when the catalog has changed. A
+copy handed out cannot be taken back.
+
 ### Deciding proposals in the inbox
 
 Tools and transcription rounds do not change the catalog. Their proposals

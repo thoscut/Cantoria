@@ -38,6 +38,7 @@ Each page loads only what it needs; `vite.config.ts` lists them.
 | `src/files.ts` | the action "Open in Cantoria" in the Files app (no Vue, no score viewer) |
 | `src/adminSettings.ts` | Administration → Cantoria |
 | `src/member.ts` | "Shared with me" for choir members: excerpts only, no catalog |
+| `src/portable` | the catalog to take along: a page without Nextcloud (`single.ts` for the one HTML file, `package.ts` and `worker.ts` for a package), built into `js/portable` and put together by `PortableCatalogService` |
 | `src/public.ts` | the page of a public link: one excerpt, no further requests |
 | `src/concertFolder.ts` | the concert folder, also without a network |
 

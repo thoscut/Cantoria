@@ -42,6 +42,24 @@ The short version for the app store; the details follow below and under
 
 ### Added
 
+- **Catalog to take along** (module `portable_catalog`, off and part of no
+  preset, requires the rights module). The catalog librarian or an
+  administrator downloads the catalog in the archive management as a page
+  that needs no Nextcloud, no PHP and no network. *One HTML file* lists
+  every version with a copy in stock, with search, filters by scoring and
+  language, sorting and a print view, and opens from a folder, a stick or
+  a mail. *A package (ZIP)* of static files for any web space with HTTPS
+  also holds the notes, and on request the scans, of the versions that are
+  released for publication and confirmed public domain, with the score
+  view, playback and the practice tools; a service worker keeps the whole
+  package on the device, so it works without a network after the first
+  visit. A copy handed out cannot be taken back, so it never holds notes
+  under a license, preservation copies, notes, remarks, loans, accounts or
+  ids; the section shows beforehand what a package would hold and what
+  stays out with the reason, and every download is in the audit log. New
+  routes `GET /api/portable-catalog`, `…/file` and `…/package`, new
+  command `occ cantoria:portable-catalog`. The build writes the pages
+  into `js/portable`.
 - **Guided setup.** On a new instance the settings page opens a dialog that
   leads through the first configuration one page at a time: a welcome with
   what is needed, then five steps (archive folder, functions for the choir,
@@ -159,7 +177,7 @@ The short version for the app store; the details follow below and under
   folder or unsaved role groups asks first.
 - The mixer shows the voice group of each voice; the note with a shared
   piece is a slip beside the notes.
-- The version on `main` is 0.18.0-dev.2 for the new table and routes.
+- The version on `main` is 0.18.0-dev.3 for the new tables and routes.
 - **"Shared with me" with many links** reads the authors of a piece in one
   query and the licenses of a version once per request; a load test with
   200 links counts the queries.

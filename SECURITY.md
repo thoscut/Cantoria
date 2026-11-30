@@ -78,6 +78,7 @@ below explain the reasons.
 | A rights notice in a MusicXML file never sets a rights status | `RightsNoticeServiceTest::testANoticeBecomesAtMostAProposal`, `testTheDoctypeOfMusicXmlIsAcceptedButNoInternalSubset`; `archive_extras_test` |
 | The print station never writes into the archive folder and replaces only files it wrote itself | `print_mirror_test`; CS `testThePrintStationIsSyncedByTheCatalogLibrarianAndAdministrators` |
 | The hand-over to a choir system never writes into the archive folder or the folder of the print station and hands over only what choir members may have; MusicXML only cleaned and with a license for digital score files, recordings only with a license for passing them on | `handover_test`; CS `testTheHandOverIsSyncedByTheCatalogLibrarianAndAdministrators`; `HandoverContentTest::testMusicXmlGoesInCleaned`, `testAFileThatIsNoScoreStaysOut`; `RightsPolicyTest::testTheHandOverNeedsUsesForDigitalScoresAndRecordings` |
+| The catalog to take along holds only versions in stock and no internal field; notes and scans only with the release for publication and confirmed public domain; no text of the catalog becomes markup or script in the page; only the catalog librarian and administrators make it, and every download is in the audit log | `PortableCatalogServiceTest::testTheFileListsWhatIsInStockAndNothingInternal`, `testNoTextOfTheCatalogBreaksOutOfThePage`, `testAPackageHoldsOnlyNotesAndScansEveryoneMayKeep`, `testOnlyTheCatalogLibrarianAndAdministratorsMakeIt`; CS `testTheCatalogToTakeAlongIsMadeByTheCatalogLibrarianAndAdministrators`; `portable.test.ts` |
 | Backups and annual snapshots lie outside the archive folder, in a folder that only the account that set the archive folder can open; a shared folder stops the backup | `workflow_test` ("the backup lies in the backup folder"), `archive_extras_test` ("the snapshot lies outside the archive folder"), `notifications_test`; `AppSettingsTest::testAFolderOfTheAccountThatIsSharedIsNotTakenOver`, `testTheStoredFolderStopsTheBackupOnceItIsShared` |
 | Every download of the complete backup is in the audit log | `FullBackupDownloadTest::testEveryDownloadIsRecorded`, `testARefusedDownloadIsNotRecorded` |
 | The database holds link tokens only as hash and encrypted; tokens of links for choir members and public links only for their creator and the catalog librarian, no account names in link lists | `LinkTokensTest::testTheTableHoldsTheHashAndTheEncryptedTokenOnly`, `testTheTokenIsReadBackOnlyWithTheSecretOfTheInstance`, `testOnlyTheCreatorAndTheLibrarianSeeTokensThatOpenALinkToOthers` |
@@ -402,6 +403,30 @@ public links stop working at once.
     of the concert folder, and the same button at their top while pieces
     are kept, delete at once what the page kept and the
     passages and settings ("Shared with me": everything of the app).
+
+### Catalog to take along
+
+- The module `portable_catalog` (off, part of no preset) lets the catalog
+  librarian and administrators download the catalog as one HTML file or as
+  a package of static files for a web space. Such a copy has no login, no
+  expiry and cannot be revoked: whoever holds it keeps it. It therefore
+  holds only what everyone may keep.
+- The list has one entry per version with a copy in stock: title, people,
+  scoring, language, key, duration and, if wanted, shelf marks. Internal
+  preservation copies, notes, remarks, loans, rights and licenses,
+  accounts and ids of the catalog never leave the server this way.
+- Notes and scans go into a package under the rule of a public link kept
+  on a device: released for publication and public domain confirmed
+  without an open conflict. A license never opens this way, as a license
+  ends and a copy handed out does not.
+- The data is embedded as JSON in an inert `script` element with `<`
+  escaped, and read as text; the page of the single file carries a
+  Content-Security-Policy that allows only its own script by hash and no
+  network address, so the file loads and sends nothing. The package makes
+  requests only to its own folder; its service worker answers only for
+  that folder and deletes only caches of the same package.
+- Every download is in the audit log with the file name and the counts.
+  The app uploads nothing: a person puts the package on the web space.
 
 ### Interface for agents
 

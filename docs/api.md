@@ -43,6 +43,9 @@ Request bodies are checked strictly: unknown fields are refused with 400
 | `POST /api/print-mirror/sync` | 10 in 10 minutes |
 | `GET /api/choir-handover/preview` | 30 in 10 minutes |
 | `POST /api/choir-handover/sync` | 10 in 10 minutes |
+| `GET /api/portable-catalog` | 30 in 10 minutes |
+| `GET /api/portable-catalog/file` | 10 in 10 minutes |
+| `GET /api/portable-catalog/package` | 5 in 10 minutes |
 | `POST /api/annual-snapshots` | 5 in 60 minutes |
 | `GET /api/annual-snapshots/compare` | 30 in 10 minutes |
 | `PUT /api/states/{id}/current` | 60 in 10 minutes |
@@ -112,7 +115,7 @@ the archive roles"), while `member_links` is active; otherwise 403.
   "archive": { "id": 123, "path": "/Notenarchiv", "user": "admin" },
   "archiveAccessible": true,
   "modules": { "rights": true, "concerts": true, "statistics": false, "agent_api": false, "...": "..." },
-  "freeOnlyWays": ["public_device", "public_print", "public_repertoire"],
+  "freeOnlyWays": ["public_device", "public_print", "public_repertoire", "portable_catalog"],
   "personalView": { "navigation": ["statistics"], "cards": ["proposals"] },
   "siteName": "Liederkranz Musterstadt"
 }
@@ -121,7 +124,8 @@ the archive roles"), while `member_links` is active; otherwise 403.
 `modules` tells which modules are active (see "Modules and the personal
 view" at the end); `freeOnlyWays` the ways out that only confirmed public
 domain opens, never a license (`RightsPolicy::FREE_ONLY_WAYS`: a public
-link on a device and printed, the public repertoire page), for the dialog
+link on a device and printed, the public repertoire page, notes and scan
+in the catalog to take along), for the dialog
 that confirms the rights; `personalView` what the account has hidden; `siteName`
 is the name of the Nextcloud (Theming) for the header of printouts.
 `canChangeSettings` is true for admins and for members of the groups the
@@ -1404,6 +1408,7 @@ audio and preservation copies applies whatever is switched on.
 | `member_practice_audio` | `member_links`, `practice_audio` | off, and part of no preset |
 | `public_links` | `excerpt_links`, `playback`, `publication` | off, and part of no preset |
 | `public_repertoire` | `rights` | off, and part of no preset |
+| `portable_catalog` | `rights` | off, and part of no preset |
 | `offline` | – (it acts with `member_links` and `public_links`) | off, and part of no preset |
 | `concert_folder` | `concerts`, `score_viewer` | off, and part of no preset |
 | `agent_api` | – | off, and part of no preset (the API for agents, [api-v1.md](api-v1.md)) |
@@ -1427,8 +1432,8 @@ question from a singer). Points are only set to `corrected` while
 
 Presets: `simple` (core, `score_viewer`, `playback`, `notifications` with all
 `notify_*` switches), `standard` (the column above), `complete` (everything
-except `agent_api`, the five modules of the group `sharing`,
-`concert_folder`, `print_mirror` and `choir_handover`). A preset sets every switch except these nine
+except `agent_api`, the six modules of the group `sharing`,
+`concert_folder`, `print_mirror` and `choir_handover`). A preset sets every switch except these ten
 (`Modules::OUTSIDE_PRESETS`), which only their own switch changes.
 
 ### Switched-off routes
@@ -1472,6 +1477,7 @@ other check of the app. The routes and their modules:
 | `folder_book` | `/api/folder-book…`, `GET`/`PUT /api/settings/folder-book` |
 | `print_mirror` | `/api/print-mirror…`, `/api/settings/print-mirror…` (and `print_station`) |
 | `choir_handover` | `/api/choir-handover…`, `/api/settings/choir-handover…` (and `portal`) |
+| `portable_catalog` | `/api/portable-catalog…` |
 | `annual_snapshot` | `/api/annual-snapshots…` |
 | `statistics` | `/api/statistics…` |
 | `agent_api` | every route of the API for agents, `/ocs/v2.php/apps/cantoria/api/v1/…` (404 with the message in the OCS meta); each also needs the module of its function |
@@ -2882,6 +2888,76 @@ field cannot be proposed through `POST /api/proposals`.
   "removeThere": [{ "versionId": 3, "shelfmark": "1-1", "title": "Locus iste", "reason": "…" }],
   "unknown": ["Warm-up"], "unknownCount": 3 }
 ```
+## Catalog to take along (module `portable_catalog`)
+
+The catalog as a page that needs no Nextcloud, no PHP and no network: one
+HTML file with a search, or a package (ZIP) of static files for any web
+space that also holds notes and scans. Both are made on request, by the
+catalog librarian or an administrator, from the catalog as it is; nothing
+is stored on the server. Part of no preset, requires `rights`.
+
+| Method and path | Parameters | Role |
+|---|---|---|
+| `GET /api/portable-catalog` | `scans` (0 or 1) | librarian, admins |
+| `GET /api/portable-catalog/file` | `shelfmarks` (1 or 0) | librarian, admins |
+| `GET /api/portable-catalog/package` | `scans` (0 or 1), `shelfmarks` (1 or 0) | librarian, admins |
+
+`GET /api/portable-catalog` makes nothing and answers
+`{ entries, scores, scans, bytes, skipped: [{ title, shelfmark, file, reason }], ready }`:
+how many entries the list would have, how many scores and scans a package
+would hold with their size together, every file left out with the reason
+in the language of the account, and whether the built page is part of the
+installation (`js/portable`). The two downloads are plain links (no CSRF
+token), answer with `Cache-Control: no-store` and a refusal as JSON, and
+write one entry each in the audit log (object type `export`, actions
+`portable_catalog_made` and `portable_package_made`, with the file name
+and the counts).
+
+What goes in (`PortableCatalogService`):
+
+- **The list:** one entry per version with at least one copy in stock
+  (status `active` or `lent`), never an internal preservation copy and
+  never a merged work: title, composer, kind of the version, arranger,
+  scoring, language, key, duration and, unless `shelfmarks=0`, the shelf
+  marks of the copies. No notes, remarks, loans, rights status, license,
+  account or id of the catalog. The key of an entry is the practice key
+  of its version (`PageKeys::practice`), the same in every export.
+- **Notes and scans (package only):** a copy handed out cannot be taken
+  back, so the rule is the one of a public link kept on a device
+  (`RightsPolicy::deviceDenial` for the public circle): publication
+  status "Released for publication" and public domain confirmed without
+  an open conflict; never a license. The MusicXML is checked like a score
+  and cleaned like the score of a link (`MusicXmlExcerpt::whole`); a scan
+  (`scans=1`) also needs `RightsPolicy::publicScanDenial` to allow it and
+  must be a PDF of at most 50 MB. A package holds at most 500 MB of notes
+  and scans; what does not fit stays out with the reason.
+- **Reasons** of `skipped`: the text of the rights rule, or `The file is
+  not accessible for your account in the archive folder.`, `The file is
+  not a MusicXML score.`, `The file is not a PDF document.`, `The scan is
+  too large for a package.`, `The package is full: …`.
+
+The single file (`cantoria-catalog-<date>-<time>.html`) holds the page
+(`js/portable/single.js` and `.css`), the data and the translations of the
+account's language inline. Its Content-Security-Policy (a `meta` element)
+allows only this one script by its SHA-256 hash, no address and no form, so
+it loads nothing and sends nothing. It opens from a folder (`file://`).
+
+The package (`cantoria-catalog-<date>-<time>.zip`) holds `index.html`,
+`app/` (the page with the score view, Verovio and the practice tools),
+`data/catalog.json` (format 1, see `src/portable/data.ts`) and
+`data/l10n.json`, `scores/<key>.musicxml`, `scans/<key>.pdf`,
+`manifest.webmanifest`, `icon.svg`, `licenses.txt`, `LICENSES/`,
+`README.txt` (how to use it and what was left out) and `sw.js`. The service
+worker keeps every file of the package when it is installed, answers from
+the device first and replaces an older copy as a whole when the package on
+the web space has a new time stamp. It needs HTTPS (or `localhost`);
+without it the page works only with a network and says so. The page makes
+requests only to its own folder.
+
+Command line: `occ cantoria:portable-catalog <user> <target> [--package]
+[--scans] [--no-shelfmarks]` writes the same file or package as the account
+`<user>` (its role, its language and its view of the archive folder).
+
 ## Search of Nextcloud (module `unified_search`)
 
 `Search\CatalogSearchProvider` (`OCP\Search\IProvider`, id `cantoria`,

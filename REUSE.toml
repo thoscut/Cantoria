@@ -48,6 +48,22 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Thomas Scheel and Cantoria contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
+# The built pages of the catalog to take along (module "portable_catalog",
+# src/portable): the page of the single file, and the page of a package with
+# the score view and its service worker. They bundle the packages listed in
+# js/portable/single-licenses.txt and js/portable/licenses.txt, among them
+# the Verovio module with its fonts and libraries (tools/release/package.sh
+# adds their notices to the list)
+[[annotations]]
+path = ["js/portable/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+	"2026 Thomas Scheel and Cantoria contributors",
+	"Nextcloud GmbH and Nextcloud contributors",
+	"The authors of the packages listed in js/portable/licenses.txt",
+]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND Apache-2.0 AND (MPL-2.0 OR Apache-2.0) AND OFL-1.1 AND BSD-2-Clause AND Unlicense AND GPL-2.0-only WITH Font-exception-2.0"
+
 # Package manifests, lock files and trivial configuration (as in nextcloud/deck)
 [[annotations]]
 path = [

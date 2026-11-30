@@ -244,6 +244,7 @@
         "Download (complete)": "Herunterladen (vollständig)",
         "Store export in the archive folder": "Export im Archivordner ablegen",
         "Stored as {path} in the archive folder.": "Im Archivordner abgelegt als {path}.",
+        "Catalog to take along": "Werkverzeichnis zum Mitnehmen",
         "Backup": "Sicherung",
         "A complete backup (CSV, spreadsheet with the audit log and JSON for a restore) is stored every week in the backup folder, outside the archive folder; the newest eight weekly backups are kept. Store one now, e.g. before larger changes.": "Jede Woche wird eine vollständige Sicherung (CSV, Tabelle mit dem Protokoll und JSON zum Wiederherstellen) im Sicherungsordner außerhalb des Archivordners abgelegt; die acht neuesten Wochensicherungen bleiben erhalten. Legen Sie jetzt eine an, z. B. vor größeren Änderungen.",
         "Store a complete backup now": "Vollständige Sicherung jetzt ablegen",
@@ -1185,6 +1186,16 @@
         "Your pitch while singing": "Ihre Tonhöhe beim Singen",
         "Remembered passages": "Gemerkte Stellen",
         "Record myself": "Selbst aufnehmen",
+        "The catalog for people without Nextcloud, as a page that needs no server. The single file lists every work with a search and opens from a folder, a stick or a mail.": "Das Werkverzeichnis für Menschen ohne Nextcloud, als Seite ohne Server. Die einzelne Datei listet jedes Werk mit Suche auf und öffnet sich aus einem Ordner, von einem Stick oder aus einer E-Mail.",
+        "The package also holds the notes that everyone may keep, with the score view and the practice tools. Unpacked on a web space with HTTPS, it works without a connection after the first visit.": "Das Paket enthält zusätzlich die Noten, die alle behalten dürfen, mit Notenansicht und Übehilfen. Entpackt auf einem Webspace mit HTTPS funktioniert es nach dem ersten Besuch ohne Verbindung.",
+        "It lists versions with a copy in stock, never preservation copies, notes, remarks or loans. Whoever has the file or the address of the package can read it.": "Es listet Fassungen mit einem Exemplar im Bestand auf, nie Erhaltungskopien, Notizen, Bemerkungen oder Ausleihen. Wer die Datei oder die Adresse des Pakets hat, kann es lesen.",
+        "With shelf marks": "Mit Signaturen",
+        "Package with scans (PDF) that everyone may keep": "Paket mit Scans (PDF), die alle behalten dürfen",
+        "Counting …": "Wird gezählt …",
+        "Notes and scans together: about {size}.": "Noten und Scans zusammen: etwa {size}.",
+        "The page of the catalog to take along is missing in this installation (js/portable). It is part of a release of the app; a copy from the repository needs \"npm run build\" first.": "Die Seite des Werkverzeichnisses zum Mitnehmen fehlt in dieser Installation (js/portable). Sie gehört zu einer Veröffentlichung der App; eine Kopie aus dem Repository braucht zuerst „npm run build“.",
+        "Download catalog (one HTML file)": "Werkverzeichnis herunterladen (eine HTML-Datei)",
+        "Download package with notes (ZIP)": "Paket mit Noten herunterladen (ZIP)",
         "All voices equal (tutti)": "Alle Stimmen gleich (Tutti)",
         "All voices": "Alle Stimmen",
         "About {size}; making it needs about {memory} of memory in the browser.": "Etwa {size}; zum Erstellen braucht der Browser etwa {memory} Arbeitsspeicher.",
@@ -1914,6 +1925,36 @@
         "{used} used on this device.": "{used} auf diesem Gerät belegt.",
         "{used} of {available} used on this device.": "{used} von {available} auf diesem Gerät belegt.",
         "Last checked with the server: {time}.": "Zuletzt mit dem Server abgeglichen: {time}.",
+        "Made on {date}": "Erstellt am {date}",
+        "Catalog of the sheet music": "Werkverzeichnis der Noten",
+        "Catalog of the sheet music: {name}": "Werkverzeichnis der Noten: {name}",
+        "Back to the catalog": "Zurück zum Werkverzeichnis",
+        "This catalog works without a network. It is a copy: changes are made in the archive of the choir, which hands out a new copy.": "Dieses Werkverzeichnis funktioniert ohne Netz. Es ist eine Kopie: Änderungen entstehen im Archiv des Chors, das eine neue Kopie ausgibt.",
+        "Made with Cantoria {version}, free software under the GNU Affero General Public License, version 3 or later.": "Erstellt mit Cantoria {version}, freier Software unter der GNU Affero General Public License, Version 3 oder später.",
+        "Source code (opens a website)": "Quelltext (öffnet eine Website)",
+        "Licenses of the software in this page (new tab)": "Lizenzen der Software in dieser Seite (neuer Tab)",
+        "Licenses of the software in this page": "Lizenzen der Software in dieser Seite",
+        "{duration} min": "{duration} min",
+        "Notes and scan": "Noten und Scan",
+        "Search title, composer or shelf mark": "Titel, Komposition oder Signatur suchen",
+        "Only pieces with notes or a scan": "Nur Stücke mit Noten oder Scan",
+        "This catalog has no entries.": "Dieses Werkverzeichnis hat keine Einträge.",
+        "No entry matches. Try fewer words, or show all entries again.": "Kein Eintrag passt. Versuchen Sie es mit weniger Wörtern oder zeigen Sie wieder alle Einträge an.",
+        "Show all entries": "Alle Einträge anzeigen",
+        "Open the scan (PDF, new tab)": "Scan öffnen (PDF, neuer Tab)",
+        "Open the scan (PDF, {size}, new tab)": "Scan öffnen (PDF, {size}, neuer Tab)",
+        "Loading the notes …": "Noten werden geladen …",
+        "The notes of this piece could not be read. Open the catalog once with a network, so that this device keeps all of it.": "Die Noten dieses Stücks konnten nicht gelesen werden. Öffnen Sie das Werkverzeichnis einmal mit Netz, damit dieses Gerät alles behält.",
+        "Playback comes from a simple synthesizer in your browser; it is no substitute for a recording.": "Die Wiedergabe kommt aus einem einfachen Synthesizer in Ihrem Browser; sie ersetzt keine Aufnahme.",
+        "This address is not secured (no https), so the browser cannot keep the catalog on this device: it opens only while this server is reachable.": "Diese Adresse ist nicht gesichert (kein https), deshalb kann der Browser das Werkverzeichnis nicht auf diesem Gerät behalten: Es öffnet sich nur, solange dieser Server erreichbar ist.",
+        "A newer copy of the catalog is on this device now. Reload the page to see it.": "Auf diesem Gerät liegt jetzt eine neuere Kopie des Werkverzeichnisses. Laden Sie die Seite neu, um sie zu sehen.",
+        "Keeping the catalog on this device …": "Das Werkverzeichnis wird auf diesem Gerät abgelegt …",
+        "Kept on this device: the catalog opens without a network.": "Auf diesem Gerät abgelegt: Das Werkverzeichnis öffnet sich ohne Netz.",
+        "The catalog could not be kept on this device (no room, or a private window). It opens only with a network.": "Das Werkverzeichnis konnte nicht auf diesem Gerät abgelegt werden (kein Platz oder ein privates Fenster). Es öffnet sich nur mit Netz.",
+        "A package of the catalog needs a web space: opened from a folder, the browser reads none of its files. Ask the music librarians for the catalog as a single file.": "Ein Paket des Werkverzeichnisses braucht einen Webspace: Aus einem Ordner geöffnet, liest der Browser seine Dateien nicht. Bitten Sie die Archivverwaltung um das Werkverzeichnis als einzelne Datei.",
+        "The catalog of this package could not be read. Please reload the page; if it stays like this, ask the music librarians for a new copy.": "Das Werkverzeichnis dieses Pakets konnte nicht gelesen werden. Bitte laden Sie die Seite neu; bleibt es dabei, bitten Sie die Archivverwaltung um eine neue Kopie.",
+        "The catalog could not be started. Please reload the page.": "Das Werkverzeichnis konnte nicht gestartet werden. Bitte laden Sie die Seite neu.",
+        "This file holds no catalog that this page can read. Please ask the music librarians for a new copy.": "Diese Datei enthält kein Werkverzeichnis, das diese Seite lesen kann. Bitten Sie die Archivverwaltung um eine neue Kopie.",
         "as written": "wie notiert",
         "No voice sings from here on.": "Ab hier singt keine Stimme mehr.",
         "Starting tones: {tones}": "Anfangstöne: {tones}",
@@ -1973,6 +2014,7 @@
         "public links on a device without a network": "öffentliche Links auf einem Gerät ohne Netz",
         "printing from public links": "Drucken von öffentlichen Links",
         "public repertoire page": "öffentliche Repertoireseite",
+        "notes and scan in the catalog to take along (after the release for publication)": "Noten und Scan im Werkverzeichnis zum Mitnehmen (nach der Freigabe zur Veröffentlichung)",
         "This version is an internal preservation copy: it stays internal and is never shared, played or exported, whatever the rights status.": "Diese Fassung ist eine interne Erhaltungskopie: Sie bleibt intern und wird nie geteilt, abgespielt oder exportiert, ganz gleich, welcher Rechtestatus gilt.",
         "After the confirmation this becomes possible: {uses}.": "Nach der Bestätigung wird möglich: {uses}.",
         "A protected version needs a valid license for each of these uses: {uses}.": "Eine geschützte Fassung braucht für jede dieser Nutzungen eine gültige Lizenz: {uses}.",
@@ -2166,6 +2208,7 @@
         "The page for choir members is switched off at the moment. Please ask the conductor.": "Die Seite für Chormitglieder ist gerade ausgeschaltet. Fragen Sie bitte die Chorleitung.",
         "You have no access to the music archive: your account has no role in it. Please ask the administration to add your account to the group of your role.": "Sie haben keinen Zugang zum Notenarchiv: Ihr Konto hat dort keine Rolle. Bitten Sie die Administration, Ihr Konto in die Gruppe Ihrer Rolle aufzunehmen.",
         "The selected CSV file is not accessible.": "Die gewählte CSV-Datei ist nicht zugänglich.",
+        "The server could not finish this. Please try again in a moment. If it happens again, tell the administration this request ID for the Nextcloud log: %s": "Der Server konnte das nicht abschließen. Bitte versuchen Sie es gleich noch einmal. Passiert es wieder, nennen Sie der Administration diese Anfrage-ID für das Nextcloud-Protokoll: %s",
         "A file of this name is in the target folder, but the app did not write it (or it was replaced). It stays as it is; rename or remove it there if the scan should be copied.": "Eine Datei dieses Namens liegt im Zielordner, aber die App hat sie nicht geschrieben (oder sie wurde ersetzt). Sie bleibt, wie sie ist; benennen Sie sie dort um oder entfernen Sie sie, wenn der Scan kopiert werden soll.",
         "The file was changed in the target folder after the app wrote it. It stays as it is; remove it there if the app should look after it again.": "Die Datei wurde im Zielordner geändert, nachdem die App sie geschrieben hat. Sie bleibt, wie sie ist; entfernen Sie sie dort, wenn die App sie wieder pflegen soll.",
         "The account of the target folder cannot read this scan. Give it access to the archive folder.": "Das Konto des Zielordners kann diesen Scan nicht lesen. Geben Sie ihm Zugriff auf den Archivordner.",
@@ -2178,7 +2221,6 @@
         "Scores on CPDL (external site)": "Noten bei CPDL (externe Seite)",
         "Scores on IMSLP (external site)": "Noten bei IMSLP (externe Seite)",
         "Works in the public domain": "Gemeinfreie Werke",
-        "The server could not finish this. Please try again in a moment. If it happens again, tell the administration this request ID for the Nextcloud log: %s": "Der Server konnte das nicht abschließen. Bitte versuchen Sie es gleich noch einmal. Passiert es wieder, nennen Sie der Administration diese Anfrage-ID für das Nextcloud-Protokoll: %s",
         "Internal error. Details are in the Nextcloud log.": "Interner Fehler. Details stehen im Nextcloud-Protokoll.",
         "Unknown role: %s": "Unbekannte Rolle: %s",
         "Only an administrator can give a role to a group that does not exist yet.": "Nur die Administration kann einer Gruppe eine Rolle geben, die es noch nicht gibt.",
@@ -2660,6 +2702,7 @@
         "Links that show and play a whole piece or an excerpt without login, for versions released for publication that are confirmed public domain or licensed for online publication. They expire, can be revoked and count their calls, and name no accounts. What a browser shows can be saved, and everyone with the link can download a scan it offers: the scan needs confirmed public domain or a license for the download of the scan on public links. Not part of any preset.": "Links, die ein ganzes Stück oder einen Ausschnitt ohne Anmeldung zeigen und abspielen, für Fassungen, die zur Veröffentlichung freigegeben und als gemeinfrei bestätigt oder für die Online-Veröffentlichung lizenziert sind. Sie laufen ab, lassen sich widerrufen, zählen ihre Aufrufe und nennen keine Konten. Was ein Browser zeigt, lässt sich speichern, und einen beigelegten Scan kann jede Person mit dem Link herunterladen: Er braucht bestätigte Gemeinfreiheit oder eine Lizenz für den Download des Scans auf öffentlichen Links. Gehört zu keiner Voreinstellung.",
         "Public repertoire page": "Öffentliche Repertoireseite",
         "A public page with the works the catalog librarian chooses among those with a version confirmed as public domain: title, composer and lyricist, life dates, scoring and links to CPDL and IMSLP. Not part of any preset.": "Eine öffentliche Seite mit den Werken, die die Archivverwaltung unter denen mit bestätigt gemeinfreier Fassung auswählt: Titel, Komposition und Text, Lebensdaten, Besetzung und Links zu CPDL und IMSLP. In keiner Voreinstellung enthalten.",
+        "The catalog as one HTML file or as a package for a web space, to use without Nextcloud and without a network. A package also holds notes and scans confirmed as public domain. Not part of any preset.": "Das Werkverzeichnis als HTML-Datei oder Paket für einen Webspace, nutzbar ohne Nextcloud und Netz. Ein Paket enthält auch bestätigt gemeinfreie Noten und Scans. In keiner Voreinstellung enthalten.",
         "Print station sync failed": "Abgleich der Druckstation fehlgeschlagen",
         "To the catalog librarian and the administrators: the sync of the mirror folder for the print station failed.": "An die Rolle „Bestand“ und die Administration: Der Abgleich des Spiegelordners für die Druckstation ist fehlgeschlagen.",
         "Hand-over to the choir system failed": "Übergabe an das Chorsystem fehlgeschlagen",
@@ -2698,6 +2741,22 @@
         "The date of death lies before the date of birth.": "Das Sterbedatum liegt vor dem Geburtsdatum.",
         "\"%s\" is not a valid GND number.": "„%s“ ist keine gültige GND-Nummer.",
         "\"%s\" is not a valid Wikidata ID (e.g. Q254).": "„%s“ ist keine gültige Wikidata-ID (z. B. Q254).",
+        "The pages of the catalog to take along are missing in this installation of Cantoria. Please install the app again from the App Store.": "Die Seiten des Werkverzeichnisses zum Mitnehmen fehlen in dieser Installation von Cantoria. Bitte installieren Sie die App erneut aus dem App Store.",
+        "This catalog needs JavaScript. Please switch it on for this page.": "Dieses Werkverzeichnis braucht JavaScript. Bitte schalten Sie es für diese Seite ein.",
+        "Made on %1$s with Cantoria %2$s": "Erstellt am %1$s mit Cantoria %2$s",
+        "Notes: %1$s, scans: %2$s. Only versions released for publication whose public domain is confirmed.": "Noten: %1$s, Scans: %2$s. Nur Fassungen, die zur Veröffentlichung freigegeben sind und deren Gemeinfreiheit bestätigt ist.",
+        "How to use it: put all files of this folder, as they are, on a web space with https and open its address. No PHP, no database and no Nextcloud are needed.": "So geht es: Alle Dateien dieses Ordners unverändert auf einen Webspace mit https legen und dessen Adresse öffnen. PHP, eine Datenbank oder Nextcloud sind nicht nötig.",
+        "Opened once with a network, the browser keeps the catalog on the device; from then on it opens without one.": "Einmal mit Netz geöffnet, behält der Browser das Werkverzeichnis auf dem Gerät; von da an öffnet es sich ohne Netz.",
+        "Opened from a folder of a computer (a double click on index.html), the browser refuses to read the files. For that, make the catalog as a single file in Cantoria.": "Aus einem Ordner eines Rechners geöffnet (Doppelklick auf index.html), verweigert der Browser das Lesen der Dateien. Dafür gibt es in Cantoria das Werkverzeichnis als einzelne Datei.",
+        "The catalog is a copy and cannot be taken back: everyone who gets the address or the files keeps them.": "Das Werkverzeichnis ist eine Kopie und lässt sich nicht zurückholen: Wer die Adresse oder die Dateien bekommt, behält sie.",
+        "A new copy replaces the old one on the web space; the devices fetch it the next time they open the page with a network.": "Eine neue Kopie ersetzt die alte auf dem Webspace; die Geräte holen sie, sobald sie die Seite das nächste Mal mit Netz öffnen.",
+        "Left out:": "Nicht enthalten:",
+        "Catalog of the sheet music: %s": "Werkverzeichnis der Noten: %s",
+        "The file is not accessible for your account in the archive folder.": "Die Datei ist für Ihr Konto im Archivordner nicht zugänglich.",
+        "The file is not a MusicXML score.": "Die Datei ist keine MusicXML-Partitur.",
+        "The file is not a PDF document.": "Die Datei ist kein PDF-Dokument.",
+        "The scan is too large for a package.": "Der Scan ist zu groß für ein Paket.",
+        "The package is full: it holds as many notes and scans as one package may.": "Das Paket ist voll: Es enthält so viele Noten und Scans, wie ein Paket fassen darf.",
         "The copy does not belong to this version.": "Das Exemplar gehört nicht zu dieser Fassung.",
         "Please give the first and the last measure.": "Bitte geben Sie den ersten und den letzten Takt an.",
         "Mode": "Modus",
@@ -3229,6 +3288,22 @@
             "%n Person",
             "%n Personen"
         ],
+        "_%n entry in the catalog._::_%n entries in the catalog._": [
+            "%n Eintrag im Werkverzeichnis.",
+            "%n Einträge im Werkverzeichnis."
+        ],
+        "_The package holds the notes of %n piece._::_The package holds the notes of %n pieces._": [
+            "Das Paket enthält die Noten von %n Stück.",
+            "Das Paket enthält die Noten von %n Stücken."
+        ],
+        "_It holds %n scan._::_It holds %n scans._": [
+            "Es enthält %n Scan.",
+            "Es enthält %n Scans."
+        ],
+        "_%n file stays out of the package_::_%n files stay out of the package_": [
+            "%n Datei bleibt außerhalb des Pakets",
+            "%n Dateien bleiben außerhalb des Pakets"
+        ],
         "_ZIP archive with %n file: {name}_::_ZIP archive with %n files: {name}_": [
             "ZIP-Archiv mit %n Datei: {name}",
             "ZIP-Archiv mit %n Dateien: {name}"
@@ -3421,6 +3496,14 @@
             "Gesperrt: seit mehr als %n Tag nicht mit dem Server abgeglichen. Bitte öffnen Sie diese Seite einmal mit Netz.",
             "Gesperrt: seit mehr als %n Tagen nicht mit dem Server abgeglichen. Bitte öffnen Sie diese Seite einmal mit Netz."
         ],
+        "_%n of {all} entries_::_%n of {all} entries_": [
+            "%n von {all} Einträgen",
+            "%n von {all} Einträgen"
+        ],
+        "_Shelf mark: {marks}_::_Shelf marks: {marks}_": [
+            "Signatur: {marks}",
+            "Signaturen: {marks}"
+        ],
         "_%n semitone higher_::_%n semitones higher_": [
             "%n Halbton höher",
             "%n Halbtöne höher"
@@ -3476,6 +3559,10 @@
         "_Cantoria keeps this folder up to date. It holds %n file released for choir members: scans (PDF), MusicXML and practice recordings._::_Cantoria keeps this folder up to date. It holds %n files released for choir members: scans (PDF), MusicXML and practice recordings._": [
             "Cantoria hält diesen Ordner aktuell. Er enthält %n für Chormitglieder freigegebene Datei: Scans (PDF), MusicXML und Übe-Aufnahmen.",
             "Cantoria hält diesen Ordner aktuell. Er enthält %n für Chormitglieder freigegebene Dateien: Scans (PDF), MusicXML und Übe-Aufnahmen."
+        ],
+        "_This folder is the catalog of the sheet music to take along, with %n entry._::_This folder is the catalog of the sheet music to take along, with %n entries._": [
+            "Dieser Ordner ist das Werkverzeichnis der Noten zum Mitnehmen, mit %n Eintrag.",
+            "Dieser Ordner ist das Werkverzeichnis der Noten zum Mitnehmen, mit %n Einträgen."
         ],
         "_Cantoria keeps this folder up to date. It holds %n score (PDF) released for the print station._::_Cantoria keeps this folder up to date. It holds %n scores (PDF) released for the print station._": [
             "Cantoria hält diesen Ordner aktuell. Er enthält %n für die Druckstation freigegebene Note (PDF).",

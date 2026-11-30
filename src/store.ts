@@ -151,6 +151,9 @@ export const canCompareChoirSystem = computed(() => isModuleActive('portal') && 
 /** Who syncs the hand-over folder for a choir system (module "choir_handover"). */
 export const canSyncHandover = computed(() => isModuleActive('choir_handover') && (hasRole('librarian') || isAdmin.value))
 
+/** Who makes the catalog to take along (module "portable_catalog"). */
+export const canMakePortableCatalog = computed(() => isModuleActive('portable_catalog') && (hasRole('librarian') || isAdmin.value))
+
 export const hasArchiveFolder = computed(() => (meta.value?.archive.id ?? 0) > 0)
 
 /**

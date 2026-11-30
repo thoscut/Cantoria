@@ -1,0 +1,229 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Thomas Scheel and Cantoria contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/*
+ * The catalog to take along runs without Nextcloud, so the page brings the
+ * variables of the Nextcloud theme that the components of the app use, in
+ * a light and a dark form (the choice of the device), and the few base
+ * rules the app expects from Nextcloud. As in Nextcloud 33, the colours
+ * of a state (--color-error, --color-info, …) are tints for backgrounds,
+ * each with a text colour of at least 4.5:1 on it and on the main
+ * background; borders of inputs have 3:1.
+ */
+:root {
+	color-scheme: light dark;
+	--color-main-background: #fff;
+	--color-main-background-rgb: 255, 255, 255;
+	--color-main-background-translucent: rgb(255 255 255 / 97%);
+	--color-main-background-blur: rgb(255 255 255 / 80%);
+	--color-background-hover: #f5f5f5;
+	--color-background-dark: #ededed;
+	--color-background-darker: #dbdbdb;
+	--color-placeholder-light: #e6e6e6;
+	--color-placeholder-dark: #ccc;
+	--color-main-text: #222;
+	--color-text-maxcontrast: #6b6b6b;
+	--color-text-maxcontrast-default: #6b6b6b;
+	--color-text-light: #222;
+	--color-text-lighter: #6b6b6b;
+	--color-text-error: #c00505;
+	--color-text-success: #1f6a33;
+	--color-text-warning: #7f5900;
+	--color-scrollbar: rgb(34 34 34 / 15%);
+	--color-error: #ffe7e7;
+	--color-error-rgb: 219, 6, 6;
+	--color-error-hover: #ffd4d4;
+	--color-error-text: #8a0000;
+	--color-warning: #ffeec5;
+	--color-warning-rgb: 163, 114, 0;
+	--color-warning-hover: #ffe4a1;
+	--color-warning-text: #664700;
+	--color-success: #d8f3da;
+	--color-success-rgb: 45, 123, 65;
+	--color-success-hover: #c2ecc5;
+	--color-success-text: #005416;
+	--color-info: #d5f1fa;
+	--color-info-rgb: 0, 113, 173;
+	--color-info-hover: #bfe9f7;
+	--color-info-text: #00527a;
+	--color-favorite: #a37200;
+	--color-loading-light: #ccc;
+	--color-loading-dark: #444;
+	--color-box-shadow-rgb: 77, 77, 77;
+	--color-box-shadow: rgb(77 77 77 / 50%);
+	--color-border: #ededed;
+	--color-border-dark: #dbdbdb;
+	--color-border-maxcontrast: #7d7d7d;
+	--color-border-error: #c00505;
+	--color-border-success: #1f6a33;
+	--color-element-error: #c00505;
+	--color-element-info: #006193;
+	--color-element-success: #1f6a33;
+	--color-element-warning: #7f5900;
+	--color-primary: #00679e;
+	--color-primary-text: #fff;
+	--color-primary-hover: #3285b1;
+	--color-primary-light: #e5eff5;
+	--color-primary-light-text: #00293f;
+	--color-primary-light-hover: #dbe4ea;
+	--color-primary-element: #00679e;
+	--color-primary-element-hover: #005a8a;
+	--color-primary-element-text: #fff;
+	--color-primary-element-text-dark: #f5f5f5;
+	--color-primary-element-light: #e5eff5;
+	--color-primary-element-light-text: #00293f;
+	--color-primary-element-light-hover: #dbe4ea;
+	--gradient-primary-background: linear-gradient(40deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+	--font-face: system-ui, -apple-system, 'Segoe UI', roboto, oxygen-sans, cantarell, ubuntu, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans', arial, sans-serif;
+	--default-font-size: 15px;
+	--font-size-small: 13px;
+	--default-line-height: 1.5;
+	--animation-quick: 100ms;
+	--animation-slow: 300ms;
+	--border-width-input: 1px;
+	--border-width-input-focused: 2px;
+	--border-radius: 4px;
+	--border-radius-small: 4px;
+	--border-radius-medium: 6px;
+	--border-radius-large: 8px;
+	--border-radius-rounded: 28px;
+	--border-radius-element: 8px;
+	--border-radius-container: 12px;
+	--border-radius-container-large: 16px;
+	--border-radius-pill: 100px;
+	--default-clickable-area: 34px;
+	--clickable-area-large: 48px;
+	--clickable-area-small: 24px;
+	--default-grid-baseline: 4px;
+	--header-height: 0px;
+	--body-container-margin: 0px;
+	--body-container-radius: 0px;
+	--body-height: 100vh;
+	--breakpoint-mobile: 1024px;
+	--background-invert-if-dark: no;
+	--background-invert-if-bright: invert(100%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-main-background: #171717;
+		--color-main-background-rgb: 23, 23, 23;
+		--color-main-background-translucent: rgb(23 23 23 / 97%);
+		--color-main-background-blur: rgb(23 23 23 / 85%);
+		--color-background-hover: #212121;
+		--color-background-dark: #292929;
+		--color-background-darker: #3b3b3b;
+		--color-placeholder-light: #2e2e2e;
+		--color-placeholder-dark: #474747;
+		--color-main-text: #ebebeb;
+		--color-text-maxcontrast: #999;
+		--color-text-maxcontrast-default: #999;
+		--color-text-light: #ebebeb;
+		--color-text-lighter: #999;
+		--color-text-error: #ff5252;
+		--color-text-success: #6ccf84;
+		--color-text-warning: #ffcc00;
+		--color-scrollbar: rgb(235 235 235 / 15%);
+		--color-error: #4d1111;
+		--color-error-rgb: 255, 51, 51;
+		--color-error-hover: #611616;
+		--color-error-text: #ffb4b4;
+		--color-warning: #3d2f00;
+		--color-warning-rgb: 255, 204, 0;
+		--color-warning-hover: #4f3d00;
+		--color-warning-text: #ffd76a;
+		--color-success: #0f3d1a;
+		--color-success-rgb: 59, 151, 59;
+		--color-success-hover: #144f22;
+		--color-success-text: #9ee6a8;
+		--color-info: #0a3447;
+		--color-info-rgb: 0, 174, 255;
+		--color-info-hover: #0d435c;
+		--color-info-text: #9fdcf5;
+		--color-favorite: #ffcc00;
+		--color-loading-light: #777;
+		--color-loading-dark: #ccc;
+		--color-box-shadow-rgb: 0, 0, 0;
+		--color-box-shadow: rgb(0 0 0 / 60%);
+		--color-border: #292929;
+		--color-border-dark: #3b3b3b;
+		--color-border-maxcontrast: #7d7d7d;
+		--color-border-error: #ff5252;
+		--color-border-success: #6ccf84;
+		--color-element-error: #ff5252;
+		--color-element-info: #33beff;
+		--color-element-success: #6ccf84;
+		--color-element-warning: #ffcc00;
+		--color-primary: #0091f2;
+		--color-primary-text: #000;
+		--color-primary-hover: #40acf5;
+		--color-primary-light: #152a39;
+		--color-primary-light-text: #99d3fa;
+		--color-primary-light-hover: #1e3442;
+		--color-primary-element: #0091f2;
+		--color-primary-element-hover: #40acf5;
+		--color-primary-element-text: #000;
+		--color-primary-element-text-dark: #0a0a0a;
+		--color-primary-element-light: #152a39;
+		--color-primary-element-light-text: #99d3fa;
+		--color-primary-element-light-hover: #1e3442;
+		--background-invert-if-dark: invert(100%);
+		--background-invert-if-bright: no;
+	}
+}
+
+html {
+	font-family: var(--font-face);
+	font-size: var(--default-font-size);
+	line-height: var(--default-line-height);
+}
+
+body {
+	margin: 0;
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+/* Read by screen readers only (Nextcloud's class of this name) */
+.hidden-visually {
+	position: absolute;
+	inset-inline-start: -10000px;
+	top: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+a {
+	color: var(--color-primary-element);
+}
+
+button,
+input,
+select {
+	font: inherit;
+}
+
+@media (forced-colors: active) {
+	:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
+@media print {
+	:root {
+		--color-main-background: #fff;
+		--color-main-text: #000;
+		--color-text-maxcontrast: #000;
+		--color-border: #000;
+		--color-border-dark: #000;
+		--color-border-maxcontrast: #000;
+	}
+}

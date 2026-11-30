@@ -1650,6 +1650,32 @@ Seite, sobald keine Fassung mehr als gemeinfrei bestätigt ist.
 
 ![Die öffentliche Repertoireseite im öffentlichen Layout von Nextcloud: drei gemeinfreie Werke, jedes mit Komposition und Text und deren Lebensdaten, der Besetzung und einem Link zur Notenbibliothek CPDL oder IMSLP.](../screenshots/de/public-repertoire.png)
 
+### Werkverzeichnis zum Mitnehmen
+
+Für Sängerinnen und Sänger ohne Konto oder für Tage ohne die Nextcloud
+kannst du das Werkverzeichnis als Seite ausgeben, die keinen Server
+braucht (Modul **Werkverzeichnis zum Mitnehmen**; die Administration
+schaltet es ein):
+
+1. Öffne die **Archivverwaltung** und gehe zu **Werkverzeichnis zum
+   Mitnehmen**.
+2. Wähle, ob die Signaturen aufgeführt werden und ob ein Paket auch die
+   Scans enthält. Der Abschnitt zählt die Einträge, die Stücke mit Noten
+   und die Größe und nennt jede Datei, die außerhalb bleibt, mit dem Grund.
+3. **Werkverzeichnis herunterladen (eine HTML-Datei)** ergibt eine Liste
+   zum Durchsuchen, die sich mit einem Doppelklick, von einem Stick oder
+   aus einer E-Mail öffnet. **Paket mit Noten herunterladen (ZIP)** ergibt
+   einen Ordner für einen Webspace: Dort öffnen sich die Stücke, die alle
+   behalten dürfen, auch in der Notenansicht mit den Übehilfen, und nach
+   dem ersten Besuch funktioniert die Seite ohne Netz.
+
+Noten und Scans kommen nur für Fassungen in ein Paket, die **Zur
+Veröffentlichung freigegeben** und als gemeinfrei bestätigt sind; alle
+anderen Werke stehen ohne Noten in der Liste. Das Werkverzeichnis zeigt den
+Tag, an dem es erstellt wurde, und ändert sich danach nicht: Gib eine neue
+Kopie aus, wenn sich das Werkverzeichnis geändert hat. Eine ausgegebene
+Kopie lässt sich nicht zurückholen.
+
 ### Vorschläge im Eingang entscheiden
 
 Werkzeuge und Übertragungsrunden ändern das Werkverzeichnis nicht. Ihre
