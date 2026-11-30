@@ -24,6 +24,8 @@ const DOCS_L10N = {
 /** Other files the documentation may link (only their existence counts). */
 const OTHER_FILES = new Set(Object.keys(import.meta.glob([
 	'../../docs/screenshots/**/*.png',
+	// the web tour, built by tools/tour
+	'../../docs/tour/**/index.html',
 	'../../*.md',
 	'../../openapi*.json',
 	'../../tests/README.md',

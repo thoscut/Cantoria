@@ -22,6 +22,9 @@ Nextcloud-Gruppen; die Administration ordnet sie zu (siehe
 Anfrage. Eine Schaltfläche, die du nicht siehst, gehört also zu einem Schritt,
 den deine Rolle nicht umfasst.
 
+Für einen ersten Eindruck zeigt der [Rundgang](../tour/de/index.html) die
+Funktionen Schritt für Schritt mit Bildern (die Seite im Browser öffnen).
+
 **Inhalt**
 
 - [Begriffe](#begriffe)

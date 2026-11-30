@@ -13,11 +13,11 @@ import { shellFiles } from './src/offline/rules.ts'
 // Unit tests (npm test) run the pure logic in Node, without the build plugins;
 // tools/l10n checks the translations, .github/scripts the scripts of the CI.
 // Tests of components compile them with the Vue plugin and choose jsdom in
-// their file (@vitest-environment jsdom).
+// their file (@vitest-environment jsdom). tools/tour checks the web tour.
 const testConfig = {
 	plugins: [vue()],
 	test: {
-		include: ['src/**/*.test.ts', 'tools/l10n/*.test.mjs', '.github/scripts/*.test.mjs'],
+		include: ['src/**/*.test.ts', 'tools/l10n/*.test.mjs', 'tools/tour/*.test.mjs', '.github/scripts/*.test.mjs'],
 		environment: 'node',
 		// the components of Nextcloud import their styles: through Vite, not Node
 		server: { deps: { inline: [/@nextcloud\/vue/] } },

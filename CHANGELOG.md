@@ -21,6 +21,14 @@ All notable changes to this app are documented in this file. The format follows
   portal, and practice audio files, recordings for a choir system and public
   links still follow the rights.
 
+- An interactive tour of the functions in English and German
+  (`docs/tour/`), built from a scene script (`tools/tour/tour.mjs`) and the
+  screenshots with `npm run tour`: chapters, highlighted areas, keyboard and
+  autoplay with pause, also on a phone.
+- Settings, **Roles and groups**: **What this role may do** below each role
+  says who typically holds it and what it may and may not do; the
+  administration guide has a new table **Who gets which role**.
+
 ### Changed
 
 - Settings, **Roles and groups**: the roles are grouped as archive

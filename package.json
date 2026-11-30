@@ -20,6 +20,7 @@
     "watch": "vite --mode development build --watch",
     "l10n": "node tools/l10n/extract.mjs . > tools/l10n/strings.json && node tools/l10n/generate.mjs . tools/l10n/strings.json",
     "score-check": "node tools/score-check/check.mjs",
+    "tour": "node tools/tour/build.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },

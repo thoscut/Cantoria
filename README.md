@@ -328,6 +328,8 @@ or add a language.
 - [Administration guide](docs/admin-guide.md): installation, roles, archive
   folder, import, backups and restore, managed hosting
   ([Administrationshandbuch](docs/de/administrationshandbuch.md), German)
+- [Tour](docs/tour/index.html): the functions step by step, with pictures, to
+  open in a browser ([Rundgang](docs/tour/de/index.html), German)
 - [Quick start](docs/quick-start.md): the first steps for music librarians
   and conductors ([Schnellstart](docs/de/schnellstart.md), German)
 - [Cantoria alongside a choir system](docs/alongside-a-choir-system.md): who

@@ -16,6 +16,9 @@ administrator assigns them (see the [administration guide](admin-guide.md)).
 The server checks every request, so a button you do not see is a step your
 role does not include.
 
+For a first look, the [tour](tour/index.html) shows the functions step by
+step with pictures (open the page in a browser).
+
 **Contents**
 
 - [Terms](#terms)
