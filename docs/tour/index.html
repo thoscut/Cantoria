@@ -8,19 +8,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cantoria in a few steps</title>
+<title>Getting to know Cantoria</title>
 <style>
 :root {
 	color-scheme: light dark;
 	--bg: #f4f6f8; --panel: #ffffff; --text: #1d1f21; --muted: #545a61;
-	--accent: #00679e; --accent-text: #ffffff; --border: #c9ced3;
-	--frame: #e2a400; --dim: rgba(0, 0, 0, 0.45); --focus: #1d1f21;
+	--accent: #00679e; --accent-text: #ffffff; --border: #7d848b;
+	--frame: #e2a400; --ring: #1d1f21; --dim: rgba(0, 0, 0, 0.45); --focus: #1d1f21;
+	--hint: #fff4d6;
 }
 @media (prefers-color-scheme: dark) {
 	:root {
 		--bg: #15181b; --panel: #1f2327; --text: #eef0f2; --muted: #b3bac1;
-		--accent: #4fb3ea; --accent-text: #0b1620; --border: #3b4248;
-		--frame: #ffc933; --dim: rgba(0, 0, 0, 0.55); --focus: #eef0f2;
+		--accent: #4fb3ea; --accent-text: #0b1620; --border: #80878e;
+		--frame: #ffc933; --ring: #1d1f21; --dim: rgba(0, 0, 0, 0.55); --focus: #eef0f2;
+		--hint: #3a3220;
 	}
 }
 * { box-sizing: border-box; }
@@ -30,113 +32,159 @@ body {
 }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.tour { max-width: 1400px; margin: 0 auto; padding: 16px; }
-/* Picture and text side by side on a wide window, one below the other on a narrow one */
-.tour__body { display: grid; gap: 12px 24px; }
-@media (min-width: 1000px) {
-	.tour__body { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
-	.tour__text { margin-top: 0; }
-}
+/* Headings get the focus only to move the reading position; they are not controls */
+h2[tabindex="-1"]:focus { outline: none; }
+[hidden] { display: none !important; }
+.tour { max-width: 1440px; margin: 0 auto; padding: 16px; }
 .tour__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
 .tour__head h1 { margin: 0; font-size: 1.6rem; }
-.tour__intro { margin: 4px 0 12px; color: var(--muted); }
-.tour__chapters ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.tour__intro { margin: 4px 0 16px; max-width: 65ch; }
+.tour__start h2 { font-size: 1.3rem; margin: 0 0 12px; }
+.tour__paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tour__path {
+	display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 44px; padding: 16px;
+	border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); text-decoration: none;
+}
+.tour__path:hover { border-color: var(--accent); }
+.tour__path strong { font-size: 1.15rem; color: var(--accent); }
+.tour__path small { color: var(--muted); }
+.tour__run { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.tour__pathline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--muted); }
+.tour__pathline strong { color: var(--text); }
+.tour__pathline a { display: inline-flex; align-items: center; min-height: 44px; }
+.tour__chapters ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .tour__chapters button {
-	min-height: 32px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 16px;
-	background: var(--panel); color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer;
+	display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 14px;
+	border: 1px solid var(--border); border-radius: 22px; background: var(--panel); color: var(--text);
+	font: inherit; font-size: 0.95rem; text-align: start; cursor: pointer; white-space: nowrap;
 }
 .tour__chapters button[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.tour__number { min-width: 1.4em; font-variant-numeric: tabular-nums; }
 .tour__stage {
-	position: relative; overflow: hidden; margin: 0; border: 1px solid var(--border);
-	border-radius: 8px; background: var(--panel);
+	position: relative; display: flex; align-items: center; justify-content: center; margin: 0;
+	height: min(52vh, 78vw); container-type: size; overflow: hidden;
+	border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
 }
-.tour__stage { display: flex; justify-content: center; }
-/* As wide as the stage, but never taller than about three quarters of the window (half on a phone) */
-.tour__clip { position: relative; overflow: hidden; width: min(100%, calc(75vh * var(--aspect, 1.6))); }
-.tour__view { position: relative; transform-origin: 0 0; transition: transform 0.7s ease; }
-.tour__view img { display: block; width: 100%; height: auto; }
+/* The picture, contained in the stage; the zoom stays inside it */
+.tour__clip {
+	position: relative; overflow: hidden;
+	width: min(100cqw, calc(100cqh * var(--aspect, 1.6))); aspect-ratio: var(--aspect, 1.6);
+}
+.tour__view { position: relative; width: 100%; height: 100%; transform-origin: 0 0; transition: transform 0.7s ease; }
+.tour__view img { display: block; width: 100%; height: 100%; }
+/* Yellow frame between two dark rings: at least 3:1 against both sides (WCAG 1.4.11) */
 .tour__frame {
-	position: absolute; border: 3px solid var(--frame); border-radius: 6px;
-	box-shadow: 0 0 0 9999px var(--dim); pointer-events: none;
+	position: absolute; border: 3px solid var(--frame); border-radius: 6px; pointer-events: none;
+	box-shadow: 0 0 0 2px var(--ring), inset 0 0 0 2px var(--ring), 0 0 0 9999px var(--dim);
 	transition: left 0.5s ease, top 0.5s ease, width 0.5s ease, height 0.5s ease;
 	animation: tour-pulse 1.6s ease-in-out 2;
 }
-@keyframes tour-pulse { 50% { border-color: transparent; } }
-.tour__text { margin: 12px 0; }
+@keyframes tour-pulse { 50% { border-color: var(--ring); } }
 .tour__meta { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.tour__text h2 { margin: 2px 0 4px; font-size: 1.3rem; }
+.tour__who { display: inline-block; margin: 6px 0 0; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 0.85rem; }
+.tour__text h2 { margin: 6px 0 4px; font-size: 1.3rem; }
 .tour__text p { margin: 0; max-width: 65ch; }
-.tour__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tour__text ul { margin: 8px 0 0; padding-inline-start: 1.3em; }
+.tour__text li + li { margin-top: 4px; }
+.tour__try { margin-top: 8px !important; padding: 6px 10px; border-inline-start: 4px solid var(--frame); background: var(--hint); }
+.tour__more { margin-top: 8px !important; }
+.tour__controls {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+	position: sticky; bottom: 0; padding: 8px 0; background: var(--bg);
+}
 .tour__controls button {
 	min-height: 44px; min-width: 44px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 22px;
 	background: var(--panel); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
 }
 .tour__controls #tour-next { background: var(--accent); color: var(--accent-text); }
 .tour__controls button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
-.tour__controls button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
-.tour progress { flex: 1 1 120px; height: 8px; accent-color: var(--accent); }
-.tour__keys { color: var(--muted); font-size: 0.85rem; }
+.tour progress { flex: 1 1 100%; height: 8px; accent-color: var(--accent); }
+.tour__keys { margin: 0; color: var(--muted); font-size: 0.85rem; }
 .hidden-visually { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) {
-	.tour__view, .tour__frame { transition: none; animation: none; }
-}
+/* Narrow: the chapters as one row to scroll */
 @media (max-width: 999px) {
-	.tour__clip { width: min(100%, calc(50vh * var(--aspect, 1.6))); }
+	.tour__chapters ol { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+	.tour__chapters li { flex: 0 0 auto; scroll-snap-align: center; }
+}
+/* Wide: picture on the left, a column with chapters, text and buttons on the right */
+@media (min-width: 1000px) {
+	.tour__run {
+		grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); column-gap: 24px;
+		grid-template-areas: "stage path" "stage nav" "stage text" "stage controls" "stage keys";
+		grid-template-rows: auto auto auto auto 1fr; align-items: start;
+	}
+	.tour__stage { grid-area: stage; height: min(78vh, 46vw); }
+	.tour__pathline { grid-area: path; }
+	.tour__chapters { grid-area: nav; }
+	/* Two columns, so that the text stays in view */
+	.tour__chapters ol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+	.tour__chapters button { height: 100%; padding: 4px 10px; border-radius: 10px; white-space: normal; font-size: 0.9rem; line-height: 1.25; }
+	.tour__text { grid-area: text; }
+	.tour__controls { grid-area: controls; position: static; }
+	.tour__keys { grid-area: keys; }
 }
 @media (max-width: 480px) {
 	.tour { padding: 8px; }
 	.tour__head h1 { font-size: 1.3rem; }
 	.tour__controls button { flex: 1 1 auto; }
 }
+@media (pointer: coarse) {
+	.tour__keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tour__view, .tour__frame { transition: none; animation: none; }
+}
 </style>
 </head>
 <body>
 <main class="tour">
 	<header class="tour__head">
-		<h1>Cantoria in a few steps</h1>
+		<h1>Getting to know Cantoria</h1>
 		<a id="tour-language" href="de/" hreflang="de" lang="de">Deutsch</a>
 	</header>
-	<p class="tour__intro">A tour of the sheet music archive for choirs in Nextcloud, with the public demo data. <a href="../user-guide.md">User guide</a></p>
-	<nav class="tour__chapters" aria-label="Chapters">
-		<ol>
-			<li><button type="button" data-step="0" data-last="0">Start</button></li>
-			<li><button type="button" data-step="1" data-last="4">The catalog</button></li>
-			<li><button type="button" data-step="5" data-last="7">Rights</button></li>
-			<li><button type="button" data-step="8" data-last="11">Score view and practising</button></li>
-			<li><button type="button" data-step="12" data-last="15">Concerts and programmes</button></li>
-			<li><button type="button" data-step="16" data-last="19">Sharing with the choir</button></li>
-			<li><button type="button" data-step="20" data-last="21">On stage and without a network</button></li>
-			<li><button type="button" data-step="22" data-last="25">Settings and safety</button></li>
-		</ol>
-	</nav>
-	<div class="tour__body">
-	<figure class="tour__stage">
-		<div id="tour-clip" class="tour__clip" style="--aspect: 1.6000">
-			<div id="tour-view" class="tour__view">
-				<img id="tour-image" src="../screenshots/start-page-due.png" alt="What is due: The start page shows what your role has to do now: the next concert, open tasks, proposals and licenses that end." width="1600" height="1000">
-				<div id="tour-frame" class="tour__frame" hidden></div>
+	<section id="tour-start" class="tour__start" aria-labelledby="tour-question">
+		<p class="tour__intro">Depending on the path, 3 to 15 minutes. Afterwards you know where to find the music and how to practise. You can skip chapters. <a href="../user-guide.md">User guide</a></p>
+		<h2 id="tour-question" tabindex="-1">What do you do in the choir?</h2>
+		<ul class="tour__paths">
+			<li><a class="tour__path" href="#path=sing&amp;step=1"><strong>I sing in the choir</strong><span>Hear your voice and practise at home and on your phone.</span><small>7 steps · about 3 min</small></a></li>
+			<li><a class="tour__path" href="#path=conduct&amp;step=1"><strong>I conduct the choir</strong><span>Check scores, plan concerts, share pieces with the choir.</span><small>19 steps · about 8 min</small></a></li>
+			<li><a class="tour__path" href="#path=archive&amp;step=1"><strong>I look after the archive</strong><span>Catalog, files, rights and backups.</span><small>26 steps · about 11 min</small></a></li>
+			<li><a class="tour__path" href="#path=board&amp;step=1"><strong>I am on the board</strong><span>What the choir gets, what it decides, and the reports.</span><small>15 steps · about 6 min</small></a></li>
+			<li><a class="tour__path" href="#path=all&amp;step=1"><strong>Show everything</strong><span>Every scene, chapter by chapter.</span><small>36 steps · about 15 min</small></a></li>
+		</ul>
+	</section>
+	<section id="tour-run" class="tour__run" aria-labelledby="tour-title" hidden>
+		<p class="tour__pathline">Path: <strong id="tour-path"></strong> <a id="tour-change" href="#">Choose another path</a></p>
+		<nav class="tour__chapters" aria-label="Chapters"><ol id="tour-chapters"></ol></nav>
+		<figure class="tour__stage">
+			<div id="tour-clip" class="tour__clip">
+				<div id="tour-view" class="tour__view">
+					<img id="tour-image" src="../screenshots/catalog.png" alt="" width="1600" height="1000">
+					<div id="tour-frame" class="tour__frame" hidden></div>
+				</div>
 			</div>
+		</figure>
+		<div class="tour__text">
+			<p class="tour__meta"><span id="tour-counter"></span> · <span id="tour-chapter"></span></p>
+			<p id="tour-who" class="tour__who" data-label="Done by:"></p>
+			<h2 id="tour-title" tabindex="-1"></h2>
+			<p id="tour-text"></p>
+			<p id="tour-try" class="tour__try" data-label="Try it:"></p>
+			<ul id="tour-steps"></ul>
+			<p id="tour-more" class="tour__more"><a id="tour-link" href="#"></a></p>
 		</div>
-	</figure>
-	<div class="tour__side">
-	<div class="tour__text">
-		<p class="tour__meta"><span id="tour-counter"></span> · <span id="tour-chapter"></span></p>
-		<h2 id="tour-title">What is due</h2>
-		<p id="tour-text">The start page shows what your role has to do now: the next concert, open tasks, proposals and licenses that end.</p>
-	</div>
-	<div class="tour__controls">
-		<button id="tour-previous" type="button">Previous</button>
-		<button id="tour-next" type="button">Next</button>
-		<button id="tour-autoplay" type="button" aria-pressed="false">Play automatically</button>
-		<progress id="tour-progress" max="26" value="1" aria-labelledby="tour-counter"></progress>
-	</div>
-	<p class="tour__keys">Arrow keys: previous and next step; Home and End: first and last step.</p>
-	</div>
-	</div>
+		<div class="tour__controls">
+			<button id="tour-previous" type="button">Previous</button>
+			<button id="tour-next" type="button">Next</button>
+			<button id="tour-autoplay" type="button">Play automatically</button>
+			<progress id="tour-progress" max="1" value="1" aria-labelledby="tour-counter"></progress>
+		</div>
+		<p class="tour__keys">Arrow keys: previous and next step; Home and End: first and last step.</p>
+	</section>
 	<p id="tour-live" class="hidden-visually" aria-live="polite"></p>
 	<noscript><p>The tour needs JavaScript. The pictures are in the folder docs/screenshots.</p></noscript>
 </main>
-<script type="application/json" id="tour-data">{"scenes":[{"src":"../screenshots/start-page-due.png","width":1600,"height":1000,"chapter":"Start","title":"What is due","text":"The start page shows what your role has to do now: the next concert, open tasks, proposals and licenses that end.","highlight":[20,15.5,79,17.5],"zoom":false},{"src":"../screenshots/catalog.png","width":1600,"height":1000,"chapter":"The catalog","title":"Every copy at a glance","text":"The catalog lists every copy with its shelf mark, composer, rights status, repertoire and files. Filters narrow it down.","highlight":[57.5,14.5,18,85],"zoom":true},{"src":"../screenshots/import-report.png","width":900,"height":884,"chapter":"The catalog","title":"Import with a dry run","text":"Bring your list in as CSV, Excel or OpenDocument. A dry run shows first what would change; nothing is deleted.","highlight":[1,38.5,98,8.5],"zoom":false},{"src":"../screenshots/file-sync-report.png","width":900,"height":884,"chapter":"The catalog","title":"Files from your archive folder","text":"The file sync links PDF and MusicXML files to their copies by the shelf mark in the file name. It only reads, it never changes a file.","highlight":null,"zoom":false},{"src":"../screenshots/copy-overview.png","width":420,"height":600,"chapter":"The catalog","title":"A piece in detail","text":"Each copy has tabs for details, rights, questions, files and history. Ranges and key show whether the choir can sing it.","highlight":null,"zoom":false},{"src":"../screenshots/rights-panel.png","width":420,"height":800,"chapter":"Rights","title":"Rights you can trace","text":"The archive management confirms public domain with a reason and evidence, records licenses and releases a version for the choir.","highlight":[1,30.5,98,27],"zoom":false},{"src":"../screenshots/protection-terms.png","width":1272,"height":930,"chapter":"Rights","title":"Protection terms","text":"From the life dates of the persons involved, Cantoria proposes when protection ends. A proposal only: people decide.","highlight":null,"zoom":false},{"src":"../screenshots/rights-notice.png","width":420,"height":930,"chapter":"Rights","title":"Notices from the files","text":"A rights notice inside a MusicXML file is shown as it is. It changes no rights status until someone checks it.","highlight":null,"zoom":false},{"src":"../screenshots/score-voice-focus.png","width":1600,"height":1000,"chapter":"Score view and practising","title":"Notes in the browser","text":"MusicXML is shown as notes and played in the browser. Choose your voice to hear it louder or alone, with tempo and loops.","highlight":[1,12,44,17],"zoom":true},{"src":"../screenshots/practice-audio.png","width":1600,"height":1000,"chapter":"Score view and practising","title":"Practice files","text":"Where the rights allow it, the conductor and the archive management make WAV or MIDI files per voice. Every file is recorded.","highlight":[32,13.5,36,13],"zoom":false},{"src":"../screenshots/review-points.png","width":1600,"height":1000,"chapter":"Score view and practising","title":"Checking transcriptions","text":"Uncertain spots of a transcription become review points. Play the passage, then decide: right, correct it or ask.","highlight":[67.5,61,31.5,38.5],"zoom":true},{"src":"../screenshots/revisions.png","width":420,"height":930,"chapter":"Score view and practising","title":"Revisions","text":"Every correction of a MusicXML file becomes a new revision. So everyone knows which state of the notes the choir sings.","highlight":null,"zoom":false},{"src":"../screenshots/concert-planning.png","width":1600,"height":1000,"chapter":"Concerts and programmes","title":"Planning a concert","text":"Put the programme together, see its duration and what still needs attention, and print a songbook or a programme booklet.","highlight":[20,29.5,79,12.5],"zoom":false},{"src":"../screenshots/calendar-dialog.png","width":600,"height":282,"chapter":"Concerts and programmes","title":"Into the calendar","text":"A concert and its preparation deadlines go into one of your Nextcloud calendars. An entry already there is updated, not added twice.","highlight":null,"zoom":false},{"src":"../screenshots/task-question.png","width":420,"height":620,"chapter":"Concerts and programmes","title":"Questions and tasks","text":"Ask about a passage or give a task to a role, right at the measure. The answer stays with the piece.","highlight":null,"zoom":false},{"src":"../screenshots/folder-book.png","width":1272,"height":587,"chapter":"Concerts and programmes","title":"Folder book","text":"Which choir folder is out with whom, what it holds and what is missing. Names are removed by themselves after a while.","highlight":[1,46,98,52],"zoom":false},{"src":"../screenshots/share-dialog.png","width":1600,"height":1000,"chapter":"Sharing with the choir","title":"Sharing a piece","text":"Share a whole piece or some measures with the choir members, with their voice highlighted. Each link ends after at most six months.","highlight":[22,13.5,56,6],"zoom":true},{"src":"../screenshots/shared-with-me.png","width":1600,"height":1000,"chapter":"Sharing with the choir","title":"Shared with me","text":"Choir members see only what was shared with them: view, listen and practise their voice, also on the phone.","highlight":[22.5,44,76.5,9.5],"zoom":false},{"src":"../screenshots/public-link.png","width":1600,"height":1000,"chapter":"Sharing with the choir","title":"Public links","text":"If the choir wants it, a piece in the public domain can go out without login, for instance to new singers.","highlight":[13,35,75,15],"zoom":false},{"src":"../screenshots/public-repertoire.png","width":1600,"height":1000,"chapter":"Sharing with the choir","title":"Public repertoire page","text":"A page for the website: the works the choir sings, with life dates and scoring. Only what the archive management chooses.","highlight":null,"zoom":false},{"src":"../screenshots/concert-folder.png","width":1600,"height":1000,"chapter":"On stage and without a network","title":"Concert folder","text":"The conductor opens the programme as a folder on the tablet, piece by piece, and keeps it for a concert without a network.","highlight":[0.5,5,23.5,94],"zoom":false},{"src":"../screenshots/stage-view.png","width":1280,"height":800,"chapter":"On stage and without a network","title":"Stage view","text":"Only the notes and the most needed buttons, large enough for the music stand. \"Next\" goes to the next piece.","highlight":[1.5,5,58,7],"zoom":true},{"src":"../screenshots/settings-roles.png","width":900,"height":774,"chapter":"Settings and safety","title":"Roles and groups","text":"Roles belong to Nextcloud groups, never to single persons. Whoever has no role does not see the app.","highlight":null,"zoom":false},{"src":"../screenshots/admin-settings.png","width":900,"height":930,"chapter":"Settings and safety","title":"Access to the archive folder","text":"The app reads files with the rights of the person using it. A check shows who of the roles cannot open the folder yet.","highlight":null,"zoom":false},{"src":"../screenshots/backup-restore.png","width":900,"height":884,"chapter":"Settings and safety","title":"Backup and the way back","text":"A complete backup is stored every week, and an export as CSV is always possible: your data never depend on the app.","highlight":[1,38,98,14],"zoom":false},{"src":"../screenshots/files-action.png","width":1600,"height":1000,"chapter":"Settings and safety","title":"Part of Nextcloud","text":"\"Open in Cantoria\" in the Files app, the search, the calendar and the notifications: Cantoria is part of your Nextcloud, on your own server.","highlight":[77.5,36.8,10,3.6],"zoom":true}],"otherLanguage":"de/","ui":{"counter":"Step {step} of {count}","play":"Play automatically","pause":"Pause"}}</script>
+<script type="application/json" id="tour-data">{"scenes":[{"src":"../screenshots/catalog.png","width":1600,"height":1000,"chapter":"archive","roles":["librarian","conductor","board"],"path":null,"who":["Music librarians"],"title":"This is where all the music is","text":"This is all the music of the choir. Each row is one sheet or one scan, a \"copy\". The shelf mark says where it is kept in the archive.","alt":"A table of pieces with shelf mark, title, composer, rights, repertoire and files; menus on the left.","try":"Search for a title or a shelf mark at the top left.","steps":null,"link":null,"highlight":[19.5,14.5,25,40],"zoom":true},{"src":"../screenshots/catalog.png","width":1600,"height":1000,"chapter":"archive","roles":["librarian","conductor","board"],"path":null,"who":["Music librarians"],"title":"What the labels say","text":"\"public domain (suggestion, unconfirmed)\" means: the app assumes it, but nobody has checked yet. So the app shows early where there is something to do.","alt":"The rights column: green labels \"public domain\", yellow labels \"suggestion, unconfirmed\", one \"open\" and one \"protected\".","try":null,"steps":null,"link":null,"highlight":[57.5,14.5,18,40],"zoom":true},{"src":"../screenshots/copy-overview.png","width":420,"height":600,"chapter":"archive","roles":["librarian","conductor"],"path":null,"who":["Music librarians"],"title":"How to open a piece","text":"A click on a row opens the piece: details, rights, questions, files, history. Ranges and key help to judge whether it suits the choir.","alt":"A side panel of one piece with five tabs, the first notes, the key and a chart of the ranges of the voices.","try":null,"steps":null,"link":null,"highlight":[1,26,98,11],"zoom":false},{"src":"../screenshots/start-page-due.png","width":1600,"height":1000,"chapter":"archive","roles":["librarian","conductor"],"path":null,"who":["Music librarians","Conductor"],"title":"How to see what is due","text":"The start page \"Due\" shows what your role has to do now: the next concert, open tasks, ending licenses. The app shows problems early.","alt":"The next concert with \"1 of 7 pieces ready\", below boxes with counts such as open tasks and proposals.","try":null,"steps":null,"link":null,"highlight":[20,15.5,79,17.5],"zoom":false},{"src":"../screenshots/file-sync-report.png","width":900,"height":884,"chapter":"archive","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"How your files come in","text":"The file sync links the PDFs and digital notes (MusicXML) in your archive folder to the pieces, by the shelf mark in the file name. It changes no file.","alt":"Screenshot: How your files come in","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/import-report.png","width":900,"height":884,"chapter":"archive","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"How to bring in your old list","text":"Did you keep the music in a spreadsheet so far? Import it as Excel, OpenDocument or CSV. A dry run first shows what would change.","alt":"The import dialog with templates to download, a note \"Dry run – nothing has been changed yet\" and counts.","try":"Download the template and enter a few pieces.","steps":null,"link":null,"highlight":[1,38.5,98,8.5],"zoom":false},{"src":"../screenshots/rights-panel.png","width":420,"height":800,"chapter":"rights","roles":["librarian","board"],"path":null,"who":["Music librarians"],"title":"Rights belong to the version","text":"An old folk song can be protected in a new arrangement. So the music librarians record the rights per version and release it for the choir.","alt":"The tab Rights: a confirmation with reason and evidence, and the releases for the singers' portal and the print station.","try":null,"steps":null,"link":null,"highlight":[1,60,98,18.5],"zoom":false},{"src":"../screenshots/protection-terms.png","width":1272,"height":930,"chapter":"rights","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"When protection ends","text":"From the life dates of the people involved, Cantoria suggests when the protection of a work ends. This is only a suggestion. A person decides.","alt":"A list of pieces whose persons do not allow \"public domain\" yet, each with the reason.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/rights-notice.png","width":420,"height":930,"chapter":"rights","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"Notices inside the files","text":"If a file of digital notes contains a rights notice, Cantoria shows it. It changes nothing by itself until someone has checked it.","alt":"Screenshot: Notices inside the files","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/score-voice-focus.png","width":1600,"height":1000,"chapter":"score","roles":["conductor","librarian"],"path":null,"who":["Conductor","Music librarians"],"title":"How to listen to a version","text":"Digital notes (MusicXML) appear as a score and play in the browser. Choose a voice to hear it louder or alone.","alt":"The score view with Play, the choice of the focus voice and \"Focus voice louder\".","try":null,"steps":null,"link":null,"highlight":[1,12,44,17],"zoom":true},{"src":"../screenshots/review-points.png","width":1600,"height":1000,"chapter":"score","roles":["conductor","librarian"],"path":null,"who":["Conductor","Music librarians"],"title":"How to check a transcription","text":"Unsure spots of a transcription become review points: places a person should look at. Play the passage, then decide: right, correct it or ask.","alt":"One measure of the score beside a review point \"Uncertain reading\" with the choices for the decision.","try":null,"steps":null,"link":null,"highlight":[67.5,61,31.5,38.5],"zoom":true},{"src":"../screenshots/revisions.png","width":420,"height":930,"chapter":"score","roles":["conductor","librarian"],"path":null,"who":["Music librarians","Conductor"],"title":"Correction states","text":"Every correction of the digital notes becomes a new correction state. So everyone knows which state of the notes the choir sings.","alt":"Screenshot: Correction states","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/practice-audio.png","width":1600,"height":1000,"chapter":"score","roles":["conductor","librarian"],"path":null,"who":["Conductor","Music librarians"],"title":"How to make practice files","text":"Where the rights allow it, make an audio file (WAV) or MIDI per voice. Each file is recorded; files of choir members without a name.","alt":"The dialog \"Practice files\" with a note on the rights and choices for voice, format, channels and count-in.","try":null,"steps":null,"link":null,"highlight":[32,13.5,36,13],"zoom":false},{"src":"../screenshots/concert-planning.png","width":1600,"height":1000,"chapter":"concerts","roles":["conductor","librarian"],"path":null,"who":["Conductor","Music librarians"],"title":"How to plan a concert","text":"Put the programme together and see its duration and what still needs attention. Songbook and programme booklet come as PDF.","alt":"A concert with buttons, the programme as a row of cards with times and a note \"6 pieces need attention\".","try":null,"steps":null,"link":null,"highlight":[20,29.5,79,12.5],"zoom":false},{"src":"../screenshots/calendar-dialog.png","width":600,"height":282,"chapter":"concerts","roles":["conductor"],"path":null,"who":["Conductor","Music librarians"],"title":"Into your calendar","text":"A concert and its preparation deadlines go into one of your Nextcloud calendars. An entry already there is updated, not added twice.","alt":"A small dialog \"Add to my calendar\" with the choice of a calendar.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/task-question.png","width":420,"height":620,"chapter":"concerts","roles":["conductor","librarian"],"path":null,"who":["Conductor","Music librarians"],"title":"How to ask about a passage","text":"Ask about a passage or give a task to a role, right at the measure. The answer stays with the piece.","alt":"The tab Questions with an open question about measures 5 to 8 of Tenor II.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/folder-book.png","width":1272,"height":587,"chapter":"concerts","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"Who has which choir folder","text":"The folder book shows which choir folder is out with whom, what it holds and what is missing. Names are deleted by themselves after a while.","alt":"A table of choir folders with voice, holder, contents and condition, and buttons to issue and take back.","try":null,"steps":null,"link":null,"highlight":[1,46,98,52],"zoom":false},{"src":"../screenshots/shared-with-me.png","width":1600,"height":1000,"chapter":"practise","roles":["member","conductor","board"],"path":null,"who":["Choir members"],"title":"What you get out of it","text":"Hear your voice, as slowly as you like, at home and on your phone. You see the notes with your voice highlighted.","alt":"The page \"Shared with me\": on the left the shared pieces, on the right one piece with Play and the four voices.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/shared-with-me-programmes.png","width":1600,"height":1000,"chapter":"practise","roles":["member"],"path":null,"who":["Choir members"],"title":"Where you find your pieces","text":"Under \"Shared with me\" you find what the conductor shares with you, sorted by concert. Each link is valid for a while.","alt":"The list \"Shared with me\" with a concert and its piece, and further pieces below.","try":"Open the link from the conductor's message: it leads straight to the piece.","steps":null,"link":null,"highlight":[1,20,21,42],"zoom":false},{"src":"../screenshots/shared-with-me.png","width":1600,"height":1000,"chapter":"practise","roles":["member"],"path":null,"who":["Choir members"],"title":"How to practise your voice","text":"Press Play. Tap your voice (S, A, T or B) to hear it on its own or louder than the others.","alt":"The bar above the notes: Play, Stop, measure, tempo and the buttons Soprano, Alto, Tenor, Bass.","try":null,"steps":null,"link":null,"highlight":[22.5,44,76.5,9.5],"zoom":true},{"src":"../screenshots/shared-with-me.png","width":1600,"height":1000,"chapter":"practise","roles":["member"],"path":null,"who":["Choir members"],"title":"How to practise slowly and in parts","text":"Choose the measures you want to practise and make the tempo slower. \"Loop\" plays them again and again.","alt":"Fields \"From measure\" and \"To measure\", a tempo slider, count-in and the switch \"Loop\".","try":"Set the tempo to 70 % and loop four measures.","steps":null,"link":null,"highlight":[22,70,55,20],"zoom":true},{"src":"../screenshots/shared-with-me-programmes.png","width":1600,"height":1000,"chapter":"practise","roles":["member"],"path":null,"who":["Choir members"],"title":"How to practise without a network","text":"Where the rights allow it, keep pieces on your phone and practise without a network, on the train for instance. On a shared device, delete them afterwards.","alt":"The section \"Without a network\": how much is kept on this device, and the button \"Delete everything on this device\".","try":null,"steps":null,"link":null,"highlight":[1,63.5,41,20],"zoom":false},{"src":"../screenshots/shared-with-me-programmes.png","width":1600,"height":1000,"chapter":"practise","roles":["member","board"],"path":null,"who":["Choir members"],"title":"What you may do with the music","text":"Scans and practice files are only for you, to practise in this choir. Please do not pass them on: the licenses of the choir usually cover its members only.","alt":"The top of \"Shared with me\": the pieces are for practising, and each link is valid for a limited time.","try":null,"steps":null,"link":null,"highlight":[1,10.5,41,5],"zoom":false},{"src":"../screenshots/share-dialog.png","width":1600,"height":1000,"chapter":"sharing","roles":["conductor","librarian","board"],"path":null,"who":["Conductor","Music librarians"],"title":"How to share a piece with the choir","text":"Share a whole piece or some measures, the voice highlighted, from versions released for the choir. You set how long the link lasts and can extend it.","alt":"The dialog \"Share\" with the choice who can open the link, what is shared, the voice, a note and the date until it is valid.","try":"Add a note for the choir, e.g. \"please practise measures 9 to 16\".","steps":null,"link":null,"highlight":[22,13.5,56,6],"zoom":true},{"src":"../screenshots/public-link.png","width":1600,"height":1000,"chapter":"sharing","roles":["board","conductor"],"path":null,"who":["Music librarians","Conductor"],"title":"Public links, if the choir wants them","text":"A piece confirmed as public domain, or licensed for it, can go out without login, for instance to new singers.","alt":"A public page of a piece without the Nextcloud menu, with \"Without a network\" and the bar to play it.","try":null,"steps":null,"link":null,"highlight":[13,35,75,15],"zoom":false},{"src":"../screenshots/public-repertoire.png","width":1600,"height":1000,"chapter":"sharing","roles":["board","librarian"],"path":null,"who":["Music librarians"],"title":"A repertoire page for the website","text":"A public page with the works the choir sings, with life dates and scoring. It shows only what the music librarians choose.","alt":"Screenshot: A repertoire page for the website","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/concert-folder.png","width":1600,"height":1000,"chapter":"stage","roles":["conductor"],"path":null,"who":["Conductor"],"title":"The concert folder","text":"Open the programme as a folder on the tablet, piece by piece. Where the rights allow it, keep it for a concert without a network.","alt":"On the left the numbered pieces of the programme, on the right the score of the first piece with Play and Next.","try":null,"steps":null,"link":null,"highlight":[0.5,5,23.5,94],"zoom":false},{"src":"../screenshots/stage-view.png","width":1280,"height":800,"chapter":"stage","roles":["conductor"],"path":null,"who":["Conductor"],"title":"The stage view","text":"Only the notes and the most needed buttons, large enough for the music stand. One button leads to the next piece.","alt":"A piece on the whole screen with a bar of large buttons above the notes.","try":null,"steps":null,"link":null,"highlight":[1.5,5,58,7],"zoom":true},{"src":"../screenshots/concert-planning.png","width":1600,"height":1000,"chapter":"after","roles":["board","conductor","librarian"],"path":null,"who":["Music librarians","Conductor"],"title":"The song order for the music report","text":"After the concert, confirm it as sung. \"Song order (CSV)\" lists the pieces like the music report of a collecting society (e.g. GEMA).","alt":"The buttons of a concert; one of them is \"Song order (CSV)\".","try":null,"steps":null,"link":null,"highlight":[35,21.3,10.3,3.4],"zoom":true},{"src":"../screenshots/statistics.png","width":1600,"height":1000,"chapter":"after","roles":["board","librarian"],"path":null,"who":["Music librarians","Board"],"title":"Figures and the annual report","text":"The statistics show stock, rights, repertoire and performances, without personal data of choir members. The annual report sums up a year.","alt":"The page \"Statistics\" with a period, links to its sections and a table of key figures.","try":null,"steps":null,"link":null,"highlight":[19.5,25,40,4.5],"zoom":false},{"src":"../screenshots/setup-scenarios.png","width":924,"height":473,"chapter":"setup","roles":["board","librarian"],"path":null,"who":["Board","Music librarians"],"title":"Decide what Cantoria does for you","text":"Four steps, from \"keep the archive in order\" to \"also public pages\". Everything beyond that is switched on piece by piece, after the choir has decided.","alt":"Four cards to choose: keep the archive in order, archive with rights and concerts, practising for the choir, public pages.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/settings-roles.png","width":900,"height":774,"chapter":"setup","roles":["board","librarian"],"path":null,"who":["Music librarians"],"title":"Who may do what","text":"Roles belong to Nextcloud groups, never to single people. Whoever has no role does not see the app.","alt":"The settings \"Roles and groups\": each role with the groups that hold it.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/admin-settings.png","width":900,"height":930,"chapter":"setup","roles":["librarian"],"path":null,"who":["Music librarians"],"title":"Access to the archive folder","text":"The app reads files with the rights of the person using it. A check shows who of the roles cannot open the folder yet.","alt":"A table: per role and group, how many accounts can open the archive folder.","try":null,"steps":null,"link":null,"highlight":null,"zoom":false},{"src":"../screenshots/backup-restore.png","width":900,"height":884,"chapter":"setup","roles":["librarian","board"],"path":null,"who":["Music librarians"],"title":"Backup and the way back","text":"A full backup of the archive is stored every week; an export as CSV is always possible. Backing up the whole Nextcloud stays with its operator.","alt":"The archive management with file sync, export, backup and restore.","try":null,"steps":null,"link":null,"highlight":[1,38,98,14],"zoom":false},{"src":"../screenshots/files-action.png","width":1600,"height":1000,"chapter":"setup","roles":["librarian","conductor","board"],"path":null,"who":["Music librarians","Conductor"],"title":"Part of your Nextcloud","text":"\"Open in Cantoria\" in Files, the search, the calendar, the notifications: Cantoria runs in your Nextcloud, on your own or a rented server.","alt":"The Files app with the menu of a file; one entry is \"Open in Cantoria\".","try":null,"steps":null,"link":null,"highlight":[77.5,36.8,10,3.6],"zoom":true},{"src":"../screenshots/shared-with-me.png","width":1600,"height":1000,"chapter":"begin","roles":[],"path":"member","who":[],"title":"How to get started","text":"You have seen where your pieces are, how to practise your voice and what you may do with the music. Now:","alt":"Screenshot: How to get started","try":null,"steps":["Your Nextcloud account comes from the person who looks after your choir's Nextcloud.","Open the link in the conductor's message, or \"Shared with me\" in Cantoria.","You cannot break anything: you see only what is shared with you.","Questions? Ask at the next rehearsal."],"link":{"href":"../for-choir-members.md","label":"Guide for choir members"},"highlight":null,"zoom":false},{"src":"../screenshots/start-page-due.png","width":1600,"height":1000,"chapter":"begin","roles":[],"path":"conductor","who":[],"title":"How to get started","text":"You have seen how to listen to and check scores, plan a concert, share pieces and use the concert folder. Now:","alt":"Screenshot: How to get started","try":null,"steps":["Ask the administration to put you in the group of the role \"Conductor\".","Open the next concert on the start page and check its warnings.","Share one piece with the choir and try the link yourself."],"link":{"href":"../user-guide.md","label":"User guide"},"highlight":null,"zoom":false},{"src":"../screenshots/catalog.png","width":1600,"height":1000,"chapter":"begin","roles":[],"path":"librarian","who":[],"title":"How to get started","text":"You have seen the catalog, the files, the rights and the backup. Now:","alt":"Screenshot: How to get started","try":null,"steps":["Have the administration set the archive folder and the groups of the roles.","Import your list with a dry run first, then run the file sync.","Confirm the rights of the pieces the choir sings now."],"link":{"href":"../user-guide.md","label":"User guide"},"highlight":null,"zoom":false},{"src":"../screenshots/setup-scenarios.png","width":924,"height":473,"chapter":"begin","roles":[],"path":"board","who":[],"title":"What the board decides","text":"You have seen what the choir gets, how rights and sharing work, and the reports. To decide:","alt":"Screenshot: What the board decides","try":null,"steps":["Who takes on which role: music librarians, conductor, board.","Which step: archive only, with concerts, practising for the choir, public pages.","Who looks after the Nextcloud and its backup."],"link":{"href":"../admin-guide.md","label":"Administration guide"},"highlight":null,"zoom":false},{"src":"../screenshots/catalog.png","width":1600,"height":1000,"chapter":"begin","roles":[],"path":"all","who":[],"title":"How to get started","text":"You have seen the archive, rights, scores, concerts, practising and sharing, and the setup. The paths by role go into more detail.","alt":"Screenshot: How to get started","try":null,"steps":["Choose a path for your role on the start screen of this tour.","Read the guide for your role."],"link":{"href":"../user-guide.md","label":"User guide"},"highlight":null,"zoom":false}],"chapters":[{"id":"archive","title":"The archive"},{"id":"rights","title":"Rights"},{"id":"score","title":"Looking at and checking scores"},{"id":"concerts","title":"Concerts"},{"id":"practise","title":"Practising as a choir member"},{"id":"sharing","title":"Sharing"},{"id":"stage","title":"On stage"},{"id":"after","title":"After the concert"},{"id":"setup","title":"Setting up and safety"},{"id":"begin","title":"Getting started"}],"paths":[{"id":"member","label":"I sing in the choir","hash":"sing","otherHash":"singen"},{"id":"conductor","label":"I conduct the choir","hash":"conduct","otherHash":"leiten"},{"id":"librarian","label":"I look after the archive","hash":"archive","otherHash":"archiv"},{"id":"board","label":"I am on the board","hash":"board","otherHash":"vorstand"},{"id":"all","label":"Show everything","hash":"all","otherHash":"alles"}],"otherLanguage":"de/","params":{"path":"path","step":"step"},"otherParams":{"path":"weg","step":"schritt"},"ui":{"counter":"Step {step} of {count}","play":"Play automatically","pause":"Pause"}}</script>
 <script>/**
  * SPDX-FileCopyrightText: 2026 Thomas Scheel and Cantoria contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -145,25 +193,34 @@ a { color: var(--accent); }
 /* eslint-env browser */
 
 // The player of the web tour, inlined into docs/tour/**/index.html by
-// build.mjs. It reads the scenes from the JSON in #tour-data: buttons,
-// arrow keys, Home and End, an optional autoplay with pause (WCAG 2.2.2),
-// #step-N in the address, and no movement with prefers-reduced-motion.
+// build.mjs. It reads the scenes from the JSON in #tour-data. The start
+// screen offers a path per role; the address holds the path and the step
+// (#weg=singen&schritt=3, #path=sing&step=3; #step-N is the path "all").
+// Buttons, arrow keys, Home and End, an optional autoplay with pause
+// (WCAG 2.2.2), and no movement with prefers-reduced-motion (a zoom then jumps instead of gliding).
 (function() {
 	'use strict'
 
 	const data = JSON.parse(document.getElementById('tour-data').textContent)
-	const scenes = data.scenes
 	const ui = data.ui
-	const AUTOPLAY_MS = 8000
 
 	const $ = (id) => document.getElementById(id)
+	const start = $('tour-start')
+	const run = $('tour-run')
 	const clip = $('tour-clip')
 	const view = $('tour-view')
 	const image = $('tour-image')
 	const frame = $('tour-frame')
+	const pathName = $('tour-path')
+	const chapterList = $('tour-chapters')
 	const chapter = $('tour-chapter')
+	const who = $('tour-who')
 	const title = $('tour-title')
 	const text = $('tour-text')
+	const tryIt = $('tour-try')
+	const steps = $('tour-steps')
+	const more = $('tour-more')
+	const link = $('tour-link')
 	const counter = $('tour-counter')
 	const progress = $('tour-progress')
 	const live = $('tour-live')
@@ -171,21 +228,58 @@ a { color: var(--accent); }
 	const next = $('tour-next')
 	const autoplay = $('tour-autoplay')
 	const language = $('tour-language')
-	const chapterButtons = Array.from(document.querySelectorAll('[data-step]'))
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
+	/** The chosen path: { id, label, hash, otherHash } or null on the start screen */
+	let path = null
+	/** Indexes of the scenes of the path */
+	let list = []
 	let current = 0
 	let timer = null
 
 	/**
-	 * The step from the address (#step-N, counted from 1).
+	 * Whether a scene belongs to a path (as inPath in build.mjs).
 	 *
-	 * @return {number} index of the scene
+	 * @param {object} scene - a scene
+	 * @param {string} id - id of the path
+	 * @return {boolean}
+	 */
+	function inPath(scene, id) {
+		if (scene.path) {
+			return scene.path === id
+		}
+		return id === 'all' || scene.roles.includes(id)
+	}
+
+	/**
+	 * Path and step from the address.
+	 *
+	 * @return {{ path: object|null, step: number }}
 	 */
 	function fromHash() {
-		const match = /^#step-(\d+)$/.exec(window.location.hash)
-		const step = match ? Number(match[1]) - 1 : 0
-		return Math.min(Math.max(step, 0), scenes.length - 1)
+		const hash = window.location.hash.slice(1)
+		const legacy = /^step-(\d+)$/.exec(hash)
+		if (legacy) {
+			return { path: data.paths.find((p) => p.id === 'all'), step: Number(legacy[1]) }
+		}
+		const params = new URLSearchParams(hash)
+		const name = params.get(data.params.path) ?? params.get(data.otherParams.path)
+		const step = Number(params.get(data.params.step) ?? params.get(data.otherParams.step) ?? 1)
+		const found = data.paths.find((p) => p.hash === name || p.otherHash === name) ?? null
+		return { path: found, step: Number.isFinite(step) ? step : 1 }
+	}
+
+	/**
+	 * The address of a path and a step.
+	 *
+	 * @param {object} p - the path
+	 * @param {number} step - counted from 1
+	 * @param {boolean} other - in the other language
+	 * @return {string}
+	 */
+	function hashOf(p, step, other) {
+		const params = other ? data.otherParams : data.params
+		return '#' + params.path + '=' + (other ? p.otherHash : p.hash) + '&' + params.step + '=' + step
 	}
 
 	/**
@@ -205,109 +299,218 @@ a { color: var(--accent); }
 		frame.style.top = box[1] + '%'
 		frame.style.width = box[2] + '%'
 		frame.style.height = box[3] + '%'
-		if (!zoom || reduced.matches) {
+		// With reduced motion the picture is still enlarged, only without the animation (CSS)
+		if (!zoom) {
 			view.style.transform = ''
 			return
 		}
-		// Scale so that the highlight fills about two thirds, at most 2.2 times
-		const scale = Math.min(2.2, Math.max(1, 66 / Math.max(box[2], box[3])))
-		const shift = (start, size) => {
-			const wanted = 50 - (start + size / 2) * scale
+		// The highlight fills about 85 % of the picture, at most 2.5 times enlarged
+		const scale = Math.max(1, Math.min(2.5, 85 / box[2], 85 / box[3]))
+		const shift = (begin, length) => {
+			const wanted = 50 - (begin + length / 2) * scale
 			return Math.min(0, Math.max(100 - 100 * scale, wanted))
 		}
 		view.style.transform = `translate(${shift(box[0], box[2])}%, ${shift(box[1], box[3])}%) scale(${scale})`
 	}
 
+	/** Builds the list of chapters of the path. */
+	function buildChapters() {
+		chapterList.textContent = ''
+		let number = 0
+		for (const ch of data.chapters) {
+			const first = list.findIndex((index) => data.scenes[index].chapter === ch.id)
+			if (first < 0) {
+				continue
+			}
+			number++
+			const item = document.createElement('li')
+			const button = document.createElement('button')
+			button.type = 'button'
+			button.dataset.chapter = ch.id
+			const digit = document.createElement('span')
+			digit.className = 'tour__number'
+			digit.textContent = number + '.'
+			button.append(digit, ' ' + ch.title)
+			button.addEventListener('click', () => show(first, true))
+			item.append(button)
+			chapterList.append(item)
+		}
+	}
+
 	/**
-	 * Shows a scene.
+	 * Shows a scene of the path.
 	 *
-	 * @param {number} index - index of the scene
+	 * @param {number} position - position in the path
 	 * @param {boolean} announce - whether to announce it to screen readers
 	 */
-	function show(index, announce) {
-		current = Math.min(Math.max(index, 0), scenes.length - 1)
-		const scene = scenes[current]
+	function show(position, announce) {
+		current = Math.min(Math.max(position, 0), list.length - 1)
+		const scene = data.scenes[list[current]]
 		const step = current + 1
 		image.width = scene.width
 		image.height = scene.height
 		image.src = scene.src
-		image.alt = scene.title + ': ' + scene.text
+		image.alt = scene.alt
 		clip.style.setProperty('--aspect', (scene.width / scene.height).toFixed(4))
 		place(scene.highlight, scene.zoom)
-		chapter.textContent = scene.chapter
+		chapter.textContent = data.chapters.find((ch) => ch.id === scene.chapter).title
+		who.hidden = scene.who.length === 0
+		who.textContent = who.dataset.label + ' ' + scene.who.join(' / ')
 		title.textContent = scene.title
 		text.textContent = scene.text
-		counter.textContent = ui.counter.replace('{step}', step).replace('{count}', scenes.length)
+		tryIt.hidden = scene.try === null
+		tryIt.textContent = tryIt.dataset.label + ' ' + (scene.try ?? '')
+		steps.textContent = ''
+		steps.hidden = scene.steps === null
+		for (const line of scene.steps ?? []) {
+			const item = document.createElement('li')
+			item.textContent = line
+			steps.append(item)
+		}
+		more.hidden = scene.link === null
+		if (scene.link) {
+			link.href = scene.link.href
+			link.textContent = scene.link.label
+		}
+		counter.textContent = ui.counter.replace('{step}', step).replace('{count}', list.length)
+		progress.max = list.length
 		progress.value = step
 		// aria-disabled instead of disabled: the focus stays on the button
 		previous.setAttribute('aria-disabled', String(current === 0))
-		next.setAttribute('aria-disabled', String(current === scenes.length - 1))
-		for (const button of chapterButtons) {
-			const first = Number(button.dataset.step)
-			const last = Number(button.dataset.last)
-			if (current >= first && current <= last) {
+		next.setAttribute('aria-disabled', String(current === list.length - 1))
+		for (const button of chapterList.querySelectorAll('button')) {
+			if (button.dataset.chapter === scene.chapter) {
 				button.setAttribute('aria-current', 'step')
+				// A row of chapters to scroll (narrow screen): keep the current one in view
+				if (chapterList.scrollWidth > chapterList.clientWidth && !reduced.matches) {
+					button.scrollIntoView({ inline: 'center', block: 'nearest' })
+				}
 			} else {
 				button.removeAttribute('aria-current')
 			}
 		}
-		language.href = data.otherLanguage + '#step-' + step
-		if (window.location.hash !== '#step-' + step) {
-			window.history.replaceState(null, '', '#step-' + step)
+		language.href = data.otherLanguage + hashOf(path, step, true)
+		const hash = hashOf(path, step, false)
+		if (window.location.hash !== hash) {
+			window.history.replaceState(null, '', hash)
 		}
 		if (announce) {
 			live.textContent = counter.textContent + '. ' + scene.title
 		}
 		// Load the next picture ahead
-		if (current + 1 < scenes.length) {
-			new Image().src = scenes[current + 1].src
+		if (current + 1 < list.length) {
+			new Image().src = data.scenes[list[current + 1]].src
 		}
-		if (current === scenes.length - 1) {
+		if (timer !== null) {
+			schedule()
+		}
+	}
+
+	/**
+	 * Opens a path at a step.
+	 *
+	 * @param {object} p - the path
+	 * @param {number} step - counted from 1
+	 */
+	function open(p, step) {
+		const fresh = path === null || path.id !== p.id
+		path = p
+		list = data.scenes.map((scene, index) => (inPath(scene, p.id) ? index : -1)).filter((index) => index >= 0)
+		pathName.textContent = p.label
+		if (fresh) {
+			buildChapters()
+		}
+		start.hidden = true
+		run.hidden = false
+		show(step - 1, !fresh)
+		if (fresh) {
+			title.focus()
+		}
+	}
+
+	/** Back to the start screen. */
+	function home() {
+		stop()
+		path = null
+		run.hidden = true
+		start.hidden = false
+		language.href = data.otherLanguage
+		$('tour-question').focus()
+	}
+
+	/** Reads the address. */
+	function route() {
+		const { path: p, step } = fromHash()
+		if (p === null) {
+			if (path !== null || start.hidden) {
+				home()
+			}
+			return
+		}
+		if (path !== null && path.id === p.id && step - 1 === current) {
+			return
+		}
+		open(p, step)
+	}
+
+	/** Time to read a scene: at least 15 seconds, longer for longer texts. */
+	function duration() {
+		const scene = data.scenes[list[current]]
+		const length = scene.text.length + (scene.try ?? '').length + (scene.steps ?? []).join(' ').length
+		return Math.max(15000, 6000 + length * 70)
+	}
+
+	/** Shows the next scene after the reading time. */
+	function schedule() {
+		window.clearTimeout(timer)
+		if (current === list.length - 1) {
 			stop()
+			return
 		}
+		timer = window.setTimeout(() => show(current + 1, true), duration())
 	}
 
 	/** Stops the autoplay. */
 	function stop() {
-		window.clearInterval(timer)
+		window.clearTimeout(timer)
 		timer = null
-		autoplay.setAttribute('aria-pressed', 'false')
 		autoplay.textContent = ui.play
 	}
 
-	/** Starts or pauses the autoplay. */
+	/** Starts or pauses the autoplay; the label says what the button does. */
 	function toggle() {
 		if (timer !== null) {
 			stop()
 			return
 		}
-		if (current === scenes.length - 1) {
+		if (current === list.length - 1) {
 			show(0, true)
 		}
-		autoplay.setAttribute('aria-pressed', 'true')
 		autoplay.textContent = ui.pause
-		timer = window.setInterval(() => show(current + 1, true), AUTOPLAY_MS)
+		timer = 0
+		schedule()
 	}
 
 	previous.addEventListener('click', () => show(current - 1, true))
 	next.addEventListener('click', () => show(current + 1, true))
 	autoplay.addEventListener('click', toggle)
-	for (const button of chapterButtons) {
-		button.addEventListener('click', () => show(Number(button.dataset.step), true))
-	}
+	$('tour-change').addEventListener('click', (event) => {
+		event.preventDefault()
+		window.history.replaceState(null, '', window.location.pathname)
+		home()
+	})
 	document.addEventListener('keydown', (event) => {
-		if (event.altKey || event.ctrlKey || event.metaKey) {
+		if (run.hidden || event.altKey || event.ctrlKey || event.metaKey) {
 			return
 		}
-		const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: scenes.length - 1 }
+		const keys = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: list.length - 1 }
 		if (event.key in keys) {
 			event.preventDefault()
 			show(keys[event.key], true)
 		}
 	})
-	window.addEventListener('hashchange', () => show(fromHash(), true))
-	document.documentElement.classList.add('tour-ready')
-	show(fromHash(), false)
+	window.addEventListener('hashchange', route)
+	route()
 })()
 </script>
 </body>

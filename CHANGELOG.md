@@ -23,8 +23,10 @@ All notable changes to this app are documented in this file. The format follows
 
 - An interactive tour of the functions in English and German
   (`docs/tour/`), built from a scene script (`tools/tour/tour.mjs`) and the
-  screenshots with `npm run tour`: chapters, highlighted areas, keyboard and
-  autoplay with pause, also on a phone.
+  screenshots with `npm run tour`: a path for each role (singing in the
+  choir, conducting, keeping the archive, the board, or everything), each
+  ending with how to start; chapters, highlighted and enlarged areas,
+  "try it" hints, keyboard and autoplay with pause, also on a phone.
 - Settings, **Roles and groups**: **What this role may do** below each role
   says who typically holds it and what it may and may not do; the
   administration guide has a new table **Who gets which role**.
