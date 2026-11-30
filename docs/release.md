@@ -54,7 +54,10 @@ only accepts signed releases from a public repository.
    openssl req -nodes -newkey rsa:4096 -keyout cantoria.key -out cantoria.csr -subj "/CN=cantoria"
    ```
 
-   Keep `cantoria.key` secret and outside the repository. Nextcloud
+   In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` in front of the
+   command; otherwise Git Bash turns `/CN=cantoria` into a Windows path and
+   only the key is written. Keep `cantoria.key` secret and outside the
+   repository. Nextcloud
    returns the signed certificate (`cantoria.crt`).
 4. **Register the app** on [apps.nextcloud.com](https://apps.nextcloud.com)
    (account → register app) with the certificate and the signature of the app

@@ -7,6 +7,8 @@
  */
 
 const CONCERT = 'Adventskonzert 2026'
+/** A piece of the demo programmes with a MusicXML score (1-4). */
+const FOLDER_PIECE = 'Stille Nacht, heilige Nacht'
 
 /** Open the sidebar of a copy on one of its tabs. */
 async function sidebar(h, shelfmark, tab = 'overview') {
@@ -101,10 +103,24 @@ async function practice(h, scope) {
 async function concertFolder(h) {
 	await h.goto('/apps/cantoria/concert-folder')
 	await h.page.waitForFunction(() => document.body.innerText.length > 50, { timeout: 30000 })
-	// The concert and its first piece, if the folder does not open them by itself
-	await h.click('.folder-app button, .folder-app a', CONCERT).catch(() => {})
-	await h.page.waitForSelector('.folder-app svg', { timeout: 60000 })
+	// The folder opens no piece by itself: a piece with a MusicXML score, in the
+	// demo concert if the folder has it
+	await h.page.waitForSelector('.folder-app__open', { visible: true, timeout: 30000 })
+	await h.page.evaluate((name, title) => {
+		const concerts = [...document.querySelectorAll('.folder-app__concert')]
+		const concert = concerts.find((c) => c.querySelector('.folder-app__concert-title')?.textContent.includes(name)) ?? concerts[0]
+		const pieces = [...(concert?.querySelectorAll('.folder-app__open') ?? [])]
+		;(pieces.find((piece) => piece.textContent.includes(title)) ?? pieces[0])?.click()
+	}, CONCERT, FOLDER_PIECE)
+	await h.page.waitForSelector('.folder-app .excerpt-viewer svg', { timeout: 60000 })
 	await h.settle(1500)
+}
+
+/** "Shared with me" of the choir member, with the first piece of the list open. */
+async function sharedWithMe(h) {
+	await h.goto('/apps/cantoria/')
+	await h.click('.member-app__open')
+	await h.page.waitForSelector('.excerpt-viewer svg', { timeout: 60000 })
 }
 
 /** Open the archive management dialog. */
@@ -256,7 +272,7 @@ export const SHOTS = [
 		name: 'import-report', file: 'import-report.png', account: 'librarian', ...en,
 		run: async (h, state) => {
 			await archiveManagement(h)
-			await h.click('.modal-container button', h.t('Choose CSV file …'))
+			await h.click('section[aria-labelledby="archive-import"] button', h.t('Choose file …'))
 			await pickFile(h, [state.demoFolder, '_Import', 'catalog.csv'])
 			await h.page.waitForSelector('.import-report', { visible: true, timeout: 30000 })
 			await h.settle(800)
@@ -401,8 +417,7 @@ export const SHOTS = [
 	{
 		name: 'shared-with-me', file: 'shared-with-me.png', account: 'member', ...en,
 		run: async (h) => {
-			await h.goto('/apps/cantoria/')
-			await h.page.waitForSelector('.excerpt-viewer svg', { timeout: 60000 })
+			await sharedWithMe(h)
 			await h.settle(1500)
 		},
 	},
@@ -655,7 +670,7 @@ SHOTS.push(
 	{
 		name: 'keep-offline', file: 'keep-offline.png', account: 'member', ...en, viewport: phone,
 		run: async (h) => {
-			await h.goto('/apps/cantoria/')
+			await sharedWithMe(h)
 			await h.page.waitForSelector('.keep-offline', { visible: true, timeout: 60000 })
 			await h.page.evaluate(() => document.querySelector('.keep-offline')?.scrollIntoView({ block: 'center' }))
 			await h.settle(1000)
@@ -675,8 +690,7 @@ SHOTS.push(
 	{
 		name: 'phone-shared-with-me', file: 'phone-shared-with-me.png', account: 'member', ...en, viewport: phone,
 		run: async (h) => {
-			await h.goto('/apps/cantoria/')
-			await h.page.waitForSelector('.excerpt-viewer svg', { timeout: 60000 })
+			await sharedWithMe(h)
 			await practice(h, '.excerpt-viewer')
 		},
 	},
@@ -709,8 +723,13 @@ SHOTS.push(
 		run: async (h) => score(h, '2-1', 'Tenor II', 'focus', ['1', '8']),
 	},
 	{
-		name: 'score-print', file: 'score-print.png', account: 'librarian', ...en, media: 'print',
-		run: async (h) => score(h, '2-1', 'Tenor II', 'focus', ['1', '8']),
+		name: 'score-print', file: 'score-print.png', account: 'librarian', ...en,
+		run: async (h) => {
+			// The print styles hide the sidebar that opens the score: open it on screen, then print
+			await score(h, '2-1', 'Tenor II', 'focus', ['1', '8'])
+			await h.session.look({ theme: 'light', media: 'print' })
+			await h.settle(800)
+		},
 	},
 	{
 		name: 'concert-print', file: 'concert-print.png', account: 'conductor', ...en, media: 'print',

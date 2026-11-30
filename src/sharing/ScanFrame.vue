@@ -119,7 +119,6 @@ onBeforeUnmount(() => {
 			<NcButton v-if="address === null"
 				ref="openButton"
 				variant="secondary"
-				:aria-controls="frameId"
 				:disabled="loading"
 				@click="open">
 				{{ loading ? t('cantoria', 'Loading the scan …') : t('cantoria', 'Show the scan (PDF)') }}

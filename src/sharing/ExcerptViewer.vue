@@ -1288,7 +1288,8 @@ onBeforeUnmount(() => {
    box) while the score scrolls past, so that pausing is always at hand */
 .excerpt-viewer__bar {
 	position: sticky;
-	z-index: 1;
+	/* above the fields that scroll under it, below popovers and dialogs */
+	z-index: 10;
 	top: 0;
 	display: flex;
 	flex-wrap: wrap;

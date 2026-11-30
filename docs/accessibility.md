@@ -20,7 +20,7 @@ continuous integration does not run them. How far each part was checked:
 | Catalog, rights, concerts, sharing and settings (up to milestone 0.12) | in Nextcloud 33 with axe-core, keyboard-only operation, 320 px width, 200 % zoom and increased text spacing, in the light and the dark theme |
 | Practising in the score view: starting tones, metronome, transposing, mixer, lyrics, pitch display, remembered passages, recording yourself (0.13, 0.14) | built and tested in a test setup; not yet checked in a real Nextcloud or with a screen reader |
 | Practising without a network and the concert folder (0.15, 0.16) | in a test setup and in the browser's emulation of phones and tablets; not yet on real devices |
-| The page for choir members, sharing a programme, the choices for the choir in the settings (0.19) | by hand in a test setup at 360 to 1280 px and with the keyboard; not yet in a real Nextcloud. The Windows contrast mode and print are not yet checked with a record; [tools/screenshots](../tools/screenshots/README.md) can now take both with axe-core, but has not been run against this version |
+| The page for choir members, sharing a programme, the choices for the choir in the settings (0.19) | by hand in a test setup at 360 to 1280 px and with the keyboard; not yet in a real Nextcloud. On 30 November 2026 (version 0.18.0), [tools/screenshots](../tools/screenshots/README.md) checked all its views with axe-core in Nextcloud 33, among them this page, the concert folder, phones, the Windows contrast mode and print: no violation in the app; the remaining ones are in the Files app and the search of Nextcloud |
 
 What the app does:
 
