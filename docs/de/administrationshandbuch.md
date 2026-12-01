@@ -163,7 +163,7 @@ ist ein Wechsel der Gruppenmitgliedschaft.
 4. Prüfe den Zugriff auf den Archivordner: Auch Konten, die neu eine Rolle
    haben, brauchen ihn ([Abschnitt 3](#prüfen-wer-den-archivordner-öffnen-kann)).
 
-![Der Abschnitt „Rollen und Gruppen“ unter Verwaltungseinstellungen → Cantoria: jede Rolle mit den ihr zugeordneten Gruppen und einer kurzen Beschreibung, zum Beispiel die Gruppe „Music librarians“ für die Rolle „Bestand (Archivverwaltung)“ und „Choir members“ für die Rolle „Chormitglieder (nur geteilte Stücke und Ausschnitte)“, und die Schaltfläche „Rollen speichern“.](../screenshots/de/settings-roles.png)
+![Der Abschnitt „Rollen und Gruppen“ unter Verwaltungseinstellungen → Cantoria, in drei Teilen: Archivverwaltung, Chor und weitere Rollen. Jede Rolle ist eine Zeile mit Name und kurzer Beschreibung links und ihren Gruppen rechts, zum Beispiel die Gruppe „Archivteam“ für die Rolle „Bestand (Archivverwaltung)“ und „Chormitglieder“ für die Rolle, die nur geteilte Stücke sieht; unter jeder Rolle der Link „Was diese Rolle darf“, am Ende die Schaltfläche „Rollen speichern“.](../screenshots/de/settings-roles.png)
 
 Die Seite **Verwaltungseinstellungen → Cantoria** enthält alle
 Einstellungen der App: Archivordner, Rollen und Gruppen, Zugriff auf den

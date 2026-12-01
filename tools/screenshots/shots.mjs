@@ -296,7 +296,7 @@ export const SHOTS = [
 	},
 	{
 		// Administration → Cantoria: the roles and their groups
-		name: 'settings-roles', file: 'settings-roles.png', account: 'admin', ...en,
+		name: 'settings-roles', file: 'settings-roles.png', account: 'admin', ...en, viewport: { width: 1600, height: 1200 },
 		run: async (h) => {
 			await h.goto('/settings/admin/cantoria')
 			await h.page.waitForSelector('#cantoria-roles', { visible: true, timeout: 30000 })
@@ -817,7 +817,7 @@ const GERMAN_TWINS = [
 	'statistics', 'annual-report', 'calendar-dialog', 'dashboard-widget', 'review-points', 'files-action',
 	'share-dialog', 'shared-with-me', 'public-link', 'public-repertoire', 'folder-book', 'folder-take-back',
 	'print-mirror-preview', 'settings-print-mirror', 'unified-search', 'protection-special-case', 'rights-notice',
-	'shelfmark-gaps', 'annual-snapshots', 'revisions',
+	'shelfmark-gaps', 'annual-snapshots', 'revisions', 'concert-folder', 'stage-view',
 ]
 for (const name of GERMAN_TWINS) {
 	const shot = SHOTS.find((candidate) => candidate.name === name)

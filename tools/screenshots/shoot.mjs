@@ -15,6 +15,7 @@ import { parseArgs } from 'node:util'
 import puppeteer from 'puppeteer-core'
 import { SHOTS } from './shots.mjs'
 import { prepare } from './prepare.mjs'
+import { DEMO_TEXTS_DE, replaceDemoTexts } from './demo-texts.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -531,6 +532,10 @@ try {
 			const clip = await shot.run(h, state)
 			if (!h.keepOpen) {
 				await h.calm()
+			}
+			// The demo texts in German for the German pictures (demo-texts.mjs)
+			if (shot.lang === 'de') {
+				await replaceDemoTexts(s.page, DEMO_TEXTS_DE)
 			}
 			const buffer = await s.page.screenshot({ type: 'png', captureBeyondViewport: false, ...(clip ? { clip } : {}) })
 			const file = resolve(args.out, shot.file)

@@ -147,7 +147,7 @@ change of group membership.
 4. Check access to the archive folder: new role holders need it, too
    ([section 3](#checking-who-can-open-the-archive-folder)).
 
-![The section "Roles and groups" under Administration → Cantoria: each role with the groups assigned to it and a short description, for example "Music librarians" for the catalog role and "Choir members" for the role that sees only shared excerpts, and the button "Save roles".](screenshots/settings-roles.png)
+![The section "Roles and groups" under Administration → Cantoria, in three parts: archive management, choir and further roles. Each role is a row with its name and a short description on the left and its groups on the right, for example "Music librarians" for the catalog role and "Choir members" for the role that sees only shared pieces; below each role the link "What this role may do", at the end the button "Save roles".](screenshots/settings-roles.png)
 
 The page **Administration → Cantoria** holds all settings of the app:
 archive folder, roles and groups, access to the archive folder (see

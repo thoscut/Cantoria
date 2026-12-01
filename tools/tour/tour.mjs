@@ -501,7 +501,6 @@ export const chapters = [
 		scenes: [
 			{
 				shot: 'concert-folder',
-				deFromEnglish: true,
 				roles: ['conductor'],
 				who: ['conductor'],
 				title: { en: 'The concert folder', de: 'Die Konzertmappe' },
@@ -511,13 +510,12 @@ export const chapters = [
 				},
 				alt: {
 					en: 'On the left the numbered pieces of the programme, on the right the score of the first piece with Play and Next.',
-					de: 'Links die nummerierten Stücke des Programms, rechts die Noten des ersten Stücks mit Abspielen und Weiter (Bild in Englisch).',
+					de: 'Links die nummerierten Stücke des Programms, rechts die Noten des ersten Stücks mit Abspielen und Weiter.',
 				},
 				highlight: [0.5, 5, 23.5, 94],
 			},
 			{
 				shot: 'stage-view',
-				deFromEnglish: true,
 				roles: ['conductor'],
 				who: ['conductor'],
 				title: { en: 'The stage view', de: 'Die Bühnenansicht' },
@@ -527,7 +525,7 @@ export const chapters = [
 				},
 				alt: {
 					en: 'A piece on the whole screen with a bar of large buttons above the notes.',
-					de: 'Ein Stück auf dem ganzen Bildschirm mit einer Leiste großer Knöpfe über den Noten (Bild in Englisch).',
+					de: 'Ein Stück auf dem ganzen Bildschirm mit einer Leiste großer Knöpfe über den Noten.',
 				},
 				highlight: [1.5, 5, 58, 7],
 				zoom: true,
@@ -599,8 +597,8 @@ export const chapters = [
 					de: 'Rollen hängen an Nextcloud-Gruppen, nie an einzelnen Personen. Wer keine Rolle hat, sieht die App nicht.',
 				},
 				alt: {
-					en: 'The settings "Roles and groups": each role with the groups that hold it.',
-					de: 'Die Einstellungen „Rollen und Gruppen“: jede Rolle mit den Gruppen, die sie haben.',
+					en: 'The settings "Roles and groups" in three parts: archive management, choir and further roles. Each role with its groups and the link "What this role may do".',
+					de: 'Die Einstellungen „Rollen und Gruppen“ in drei Teilen: Archivverwaltung, Chor und weitere Rollen. Jede Rolle mit ihren Gruppen und dem Link „Was diese Rolle darf“.',
 				},
 			},
 			{

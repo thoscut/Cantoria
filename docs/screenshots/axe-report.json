@@ -42,12 +42,13 @@
 			"help": "All touch targets must be 24px large, or leave sufficient space",
 			"targets": [
 				".files-list__row-actions-992510185 > .action-items.action-item--tertiary[data-v-5f3391ea=\"\"] > .action-item--single.files-list__row-action-sharing-status[aria-label=\"Sharing options\"]",
-				"#trigger-menu-vqzsx"
+				"#trigger-menu-btpbf"
 			]
 		}
 	],
 	"share-dialog.png": [],
 	"shared-with-me.png": [],
+	"public-link.png": [],
 	"public-repertoire.png": [],
 	"folder-book.png": [],
 	"folder-take-back.png": [],
@@ -139,12 +140,13 @@
 			"help": "All touch targets must be 24px large, or leave sufficient space",
 			"targets": [
 				".files-list__row-actions-992510185 > .action-items.action-item--tertiary[data-v-5f3391ea=\"\"] > .action-item--single.files-list__row-action-sharing-status[aria-label=\"Freigabeoptionen\"]",
-				"#trigger-menu-jovbm"
+				"#trigger-menu-nhxtn"
 			]
 		}
 	],
 	"de/share-dialog.png": [],
 	"de/shared-with-me.png": [],
+	"de/public-link.png": [],
 	"de/public-repertoire.png": [],
 	"de/folder-book.png": [],
 	"de/folder-take-back.png": [],
@@ -172,5 +174,7 @@
 	"de/rights-notice.png": [],
 	"de/shelfmark-gaps.png": [],
 	"de/annual-snapshots.png": [],
-	"de/revisions.png": []
+	"de/revisions.png": [],
+	"de/concert-folder.png": [],
+	"de/stage-view.png": []
 }

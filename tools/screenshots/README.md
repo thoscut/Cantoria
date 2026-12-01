@@ -30,6 +30,11 @@ the public repertoire page are taken without signing in.
   and the mouse pointer are moved out of the way.
 - **No side effects from background jobs:** the browser's background job
   calls (`cron.php`, Nextcloud's "AJAX" mode) are blocked while capturing.
+- **Demo texts in German:** the demo state has English texts (notes,
+  questions, reasons, the names of the demo accounts and groups). For the
+  German pictures the script replaces them in the page right before the
+  picture, from the list in `demo-texts.mjs`; the instance keeps them
+  English. Add a new demo text there too.
 - **Small files:** the PNG files are reduced to a palette of 256 colours with
   [sharp](https://sharp.pixelplumbing.com/); `--no-optimize` keeps the raw
   screenshots.

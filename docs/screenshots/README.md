@@ -1,7 +1,7 @@
 # Screenshots
 
 Pictures for the README, the guides and the Nextcloud App Store. They were
-taken on 30 November 2026 in Nextcloud 33 with app version 0.18.0 and
+taken on 1 December 2026 in Nextcloud 33 with app version 0.19.0-dev.2 and
 the public demo data from [`tools/demo`](../../tools/demo/README.md): the invented choir
 "Demochor", CC0. The accounts and groups have neutral names ("Demo
 Librarian", "Demo Conductor", "Demo Choir Member", "Music librarians"); the
@@ -53,7 +53,7 @@ The App Store shows the files marked with a number, in this order
 | `backup-restore.png` | Archive management: file sync, export, backup, complete backup and restore. |
 | `import-report.png` | The report of a repeated dry run of the catalog import. |
 | `file-sync-report.png` | The report of the file sync: 31 files with a shelf mark, 30 linked, one file not assignable, one copy without a file, transcription reports and rights notices. |
-| `settings-roles.png` | Administration → Cantoria, section "Roles and groups": each role with its groups and description, including "Choir members". |
+| `settings-roles.png` | Administration → Cantoria, section "Roles and groups": the roles in three parts (archive management, choir, further roles), each with description, groups and "What this role may do". |
 | `admin-settings.png` | Administration → Cantoria, section "Access to the archive folder" with the result of the check: per role and group, the accounts that cannot open the folder, what to do. |
 | `settings-print-mirror.png` | Administration → Cantoria, section "Print station: mirror folder", after choosing a folder that fits. |
 | `protection-terms.png` | The list "Protection terms" with copy 1-7. |
@@ -98,12 +98,12 @@ The German guides show only these pictures (checked by
 `src/__tests__/docs.test.ts`): [`docs/de/schnellstart.md`](../de/schnellstart.md),
 [`docs/de/benutzerhandbuch.md`](../de/benutzerhandbuch.md) and
 [`docs/de/administrationshandbuch.md`](../de/administrationshandbuch.md).
-They were taken in Nextcloud 33 with app version 0.16.1.
+They were taken on 1 December 2026 in Nextcloud 33 with app version 0.19.0-dev.2.
 
 Every picture of the English guides also exists as `de/<file>` in the German
 interface and shows the same as `<file>` above: `de/accession-form.png`,
 `de/admin-settings.png`, `de/annual-report.png`, `de/annual-snapshots.png`,
-`de/backup-restore.png`, `de/calendar-dialog.png`, `de/copy-overview.png`,
+`de/backup-restore.png`, `de/calendar-dialog.png`, `de/concert-folder.png`, `de/copy-overview.png`,
 `de/dashboard-widget.png`, `de/file-sync-report.png`, `de/files-action.png`,
 `de/folder-book.png`, `de/folder-take-back.png`, `de/import-report.png`,
 `de/merge-proposals.png`, `de/notifications.png`, `de/print-mirror-preview.png`,
@@ -111,9 +111,11 @@ interface and shows the same as `<file>` above: `de/accession-form.png`,
 `de/public-repertoire.png`, `de/review-points.png`, `de/revisions.png`,
 `de/rights-notice.png`, `de/rights-panel.png`, `de/settings-print-mirror.png`,
 `de/settings-roles.png`, `de/share-dialog.png`, `de/shared-with-me.png`,
-`de/shelfmark-gaps.png`, `de/statistics.png`, `de/task-question.png` and
-`de/unified-search.png`. The texts the demo writes into the catalog (reasons,
-notes, questions) stay English in them.
+`de/shelfmark-gaps.png`, `de/stage-view.png`, `de/statistics.png`,
+`de/task-question.png` and `de/unified-search.png`. The texts the demo
+writes into the catalog (reasons, notes, questions) and the names of the
+demo accounts and groups appear in German in them, as a German choir would
+write them (`tools/screenshots/demo-texts.mjs`).
 
 Pictures only in German:
 

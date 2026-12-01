@@ -37,6 +37,10 @@ All notable changes to this app are documented in this file. The format follows
   management, choir and further roles, one row each with the name and what
   the role may do on the left and the groups on the right; on a narrow
   screen one below the other.
+- Screenshots retaken with 0.19.0-dev.2. The German pictures show the demo
+  texts (notes, questions, reasons, names of accounts and groups) in German
+  (`tools/screenshots/demo-texts.mjs`), and the concert folder and the
+  stage view now have German pictures too.
 
 ## [0.18.0] - 2026-11-30
 
