@@ -40,9 +40,37 @@ with the choir. You only need a browser, no app. The details are in the
 
 The bar above the notes shows the measure that is playing, and with
 **Slower** and **Faster** you change the tempo. Where a piece has up to
-eight voices, each has a button in its colour: a tap mutes the voice or
-brings it back. With **Sung voice (vowels of the lyrics)** the voices sound
+eight voices, each has a button in its colour: a tap brings the voice
+forward and plays it louder, a second tap takes that back. With **Sung voice (vowels of the lyrics)** the voices sound
 like singing instead of an organ.
+
+## How to learn a new piece
+
+A way that works well for most people; take what helps you.
+
+1. **Listen first:** play the whole piece once with all voices and read
+   along. Then you know where it goes.
+2. **Hear your voice:** tap your voice so that it sounds louder, and listen
+   to it once or twice.
+3. **Passage by passage:** choose a short passage (four to eight measures),
+   switch on **Loop** and lower the tempo. Sing it on *loo* or hum it
+   first, then with the words. Go faster once it sits safely when slow.
+4. **Put it together:** sing the passages one after the other, then the
+   whole piece.
+5. **Without help:** at the end, turn your own voice down in the
+   **Mixer** under **More for practising** and sing it alone against the
+   others. That is how it will be in the rehearsal.
+
+Often and short beats rarely and long: ten minutes on several days bring
+more than an hour on the evening before the rehearsal.
+
+## What the conductor sees
+
+The conductor does not see whether, when or how you practise. The app keeps
+your voice, practice passages and settings only in your browser. When you
+download a practice file, the audit log of the music archive only says that
+a choir member made one that day, without account and without name. Pitch
+and recordings stay in your browser.
 
 ## Practising without a network
 

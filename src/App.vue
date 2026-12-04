@@ -16,6 +16,7 @@ import {
 	mdiAccountLockOutline,
 	mdiAlertCircleOutline,
 	mdiArchiveOutline,
+	mdiArchivePlusOutline,
 	mdiBookshelf,
 	mdiCogOutline,
 } from '@mdi/js'
@@ -53,6 +54,7 @@ import {
 	isAdmin,
 	isConductor,
 	isLibrarian,
+	isViewActive,
 	highlightedTaskId,
 	loadEntries,
 	meta,
@@ -330,7 +332,8 @@ const setupUrl = adminSettingsUrl(WIZARD_HASH)
 				</NcEmptyContent>
 
 				<!-- Empty catalog -->
-				<NcEmptyContent v-else-if="catalogEmpty"
+				<!-- the first piece can be recorded without an import (review of 4 December 2026, G2) -->
+				<NcEmptyContent v-else-if="catalogEmpty && currentView !== 'accession'"
 					:name="t('cantoria', 'No catalog yet')">
 					<template #icon>
 						<NcIconSvgWrapper :path="mdiBookshelf" />
@@ -353,6 +356,12 @@ const setupUrl = adminSettingsUrl(WIZARD_HASH)
 									<NcIconSvgWrapper :path="mdiArchiveOutline" />
 								</template>
 								{{ t('cantoria', 'Open archive management') }}
+							</NcButton>
+							<NcButton v-if="isLibrarian && isViewActive('accession')" variant="secondary" @click="navigate('accession')">
+								<template #icon>
+									<NcIconSvgWrapper :path="mdiArchivePlusOutline" />
+								</template>
+								{{ t('cantoria', 'Record the first piece') }}
 							</NcButton>
 							<NcButton v-if="canChangeSettings" :href="setupUrl" :variant="isLibrarian ? 'secondary' : 'primary'">
 								<template #icon>

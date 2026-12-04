@@ -419,7 +419,10 @@ class RightsPolicy {
 		if (self::isPreservationCopy($version, $copy)) {
 			return 'Internal preservation copy: its lyrics are not printed.';
 		}
-		if ($version->getRightsStatus() === 'public_domain' && $version->isConfirmed()) {
+		// The booklet is a publication: confirmed public domain counts only
+		// without a rights conflict with the persons (freeToPublish), as on
+		// public links (review of 4 December 2026, X1).
+		if ($this->freeToPublish($version, $day)) {
 			return null;
 		}
 		if ($this->coversOne($this->licensesOf($version), [self::BOOKLET_USE], $day)) {

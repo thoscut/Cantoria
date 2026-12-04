@@ -228,8 +228,17 @@ anderen Chor geliehen sind, trägst du am Exemplar **Geliehen von** und
 Organisation). Ab 30 Tage vor dem Tag und danach zeigt die Startseite der
 Archivverwaltung die Karte der geliehenen Exemplare, die zurückzugeben sind,
 und **Weitere Filter** → **Leihmaterial zurückzugeben (30 Tage)** listet sie.
-Ist das Material zurück, setze das Exemplar auf **Ausgemustert** (oder leere
-**Zurück bis**).
+Ist das Material zurück, setze das Exemplar auf **ausgemustert** (oder leere
+**Zurück bis**) und schreib als Grund „zurückgegeben am …“; so bleibt im
+Protokoll, wann es zurückging.
+
+Aus der Praxis: Gib Leihmaterial eine eigene Archivmappe mit hohen Nummern
+(etwa 900 bis 999), damit es die Signaturen des eigenen Bestands nicht
+belegt und in Auswertungen leicht zu erkennen ist. Den Leihschein oder die
+Rechnung des Verlags verknüpfst du als Beleg. Verleiht der Chor selbst
+Noten, setze das Exemplar auf **verliehen** und schreib als Grund „an …,
+zurück bis …“. Eigene Felder für Empfänger und Frist der ausgehenden Leihe
+gibt es noch nicht (siehe Roadmap).
 
 Das **Rechte-Kennzeichen** zeigt immer Text und Symbol, nie nur eine Farbe:
 
@@ -571,11 +580,16 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   jedes Wortes bleibt.
 - **Meine Tonhöhe zeigen** (mit einer hervorgehobenen Stimme) fragt nach dem Mikrofon
   und zeigt über den Noten die Töne der hervorgehobenen Stimme als Kästchen und deinen
-  Gesang als Linie, dazu in Worten, etwa „Sopran: A4 · Gesungen: G4, zu tief
-  (−200 ct)“. Bis 30 Cent gilt ein Ton als sauber. Verglichen wird in der
+  Gesang als Linie, dazu in Worten, etwa „Sopran: A4 · Gesungen: G4,
+  tiefer“. Die Worte beschreiben, wo die Stimme liegt („trifft den Ton“ bis
+  30 Cent, „etwas höher“ oder „etwas tiefer“ bis einen Halbton, sonst
+  „höher“ oder „tiefer“); sie folgen der Mitte der letzten Messungen und
+  schweigen in den ersten 200 ms eines Tons, damit Vibrato und ein
+  normaler Einsatz nicht als Fehler erscheinen. Eine Linie, die um den Ton
+  schwingt, ist Vibrato und kein Fehler. Verglichen wird in der
   Oktave der Stimme, so kann ein Mann eine Sopranlinie mitsingen. Die
-  Tonhöhe wird in deinem Browser erkannt; nichts wird aufgenommen,
-  gespeichert oder bewertet. Ausschalten gibt das Mikrofon frei. Nimm
+  Tonhöhe wird in deinem Browser ausgewertet; nichts wird aufgenommen
+  oder gespeichert, und niemand sonst sieht sie. Ausschalten gibt das Mikrofon frei. Nimm
   Kopfhörer; es geht nur über https.
 
 #### So startest du an einer bestimmten Note
@@ -1099,7 +1113,7 @@ gelesen, wie in der Notenansicht.
 - In Übe-Dateien (WAV und MIDI) als Kommentar, damit eine Datei zeigt, aus
   welchem Stand sie erstellt wurde.
 - Im Programm eines Konzerts und seinen gedruckten Listen (Spalte „Stand“)
-  und in der Liederfolge (CSV, Spalten „Stand“ und „Stand gilt seit“).
+  und in der Musikfolge (CSV, Spalten „Stand“ und „Stand gilt seit“).
 - Wird ein Konzert als gesungen bestätigt, behält jedes Stück den Stand, der
   gesungen wurde: den geltenden Stand oder den neuesten, wenn keiner
   festgelegt ist. Ein späterer Stand ändert daran nichts.
@@ -1174,7 +1188,7 @@ nimmt die Absage zurück.
 Wähle am Konzerttag oder danach **Als gesungen bestätigen** und hake die
 Stücke an, die nicht gesungen wurden. Alle übrigen Stücke zählen als belegte
 Aufführungen; die Zahlen zum Repertoire aktualisieren sich von selbst, und
-das Programm lässt sich nicht mehr ändern. **Liederfolge (CSV)** ist wie
+das Programm lässt sich nicht mehr ändern. **Musikfolge (CSV)** ist wie
 der Musikfolgebogen der GEMA aufgebaut: zuerst die Veranstaltung (Titel,
 Datum, Beginn, Ort), dann je Stück Position, Signatur, Titel, Komposition,
 Text, Bearbeitung, Verlag, die **Werknummer (GEMA)** der Fassung, der
@@ -1185,7 +1199,7 @@ zählt. Die Spalten stehen in der Sprache deines Kontos. **Drucken** bietet das
 Programm, die Liste für die Konzertmappen mit Spalten zum Abhaken und die
 Notenliste, auch in Großdruck. Mit dem Modul „Stände einer Fassung“ behält
 jedes Stück den [Stand](#stände-einer-fassung), der gesungen wurde, und das
-Programm, die gedruckten Listen und die Liederfolge nennen ihn.
+Programm, die gedruckten Listen und die Musikfolge nennen ihn.
 
 ### Liederbuch aus einem Programm oder einer Auswahl
 

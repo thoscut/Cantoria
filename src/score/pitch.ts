@@ -129,6 +129,41 @@ export function targetAt(notes: TargetNote[], time: number): number | null {
 	return pitch
 }
 
+/** Time after the start of a tone before the words judge it: the onset (seconds) */
+export const SETTLE = 0.2
+
+/**
+ * The tone to sing once its onset is over: in the first SETTLE seconds of a
+ * tone the voice still finds it, and words then would call a normal onset
+ * a fault (review of 4 December 2026, P1).
+ *
+ * @param notes - targetNotes
+ * @param time - position in seconds
+ */
+export function settledTargetAt(notes: TargetNote[], time: number): number | null {
+	const pitch = targetAt(notes, time)
+	if (pitch === null) {
+		return null
+	}
+	const onset = notes.some((note) => note.pitch === pitch && note.start <= time && note.end > time && time - note.start < SETTLE)
+	return onset ? null : pitch
+}
+
+/**
+ * The middle of the last readings, so that vibrato and single wrong
+ * readings do not make the words jump (P1).
+ *
+ * @param readings - the last pitches read, without gaps
+ */
+export function steadyPitch(readings: number[]): number | null {
+	if (readings.length === 0) {
+		return null
+	}
+	const sorted = [...readings].sort((a, b) => a - b)
+	const middle = Math.floor(sorted.length / 2)
+	return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
 /**
  * The sung pitch moved by whole octaves next to the target, so that a man
  * singing a soprano line along sees it at the line.

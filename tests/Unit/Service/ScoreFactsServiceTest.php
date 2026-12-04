@@ -55,6 +55,7 @@ final class ScoreFactsServiceTest extends TestCase {
 	private array $config = [];
 	/** @var array<int, ScoreFact> archive file id => stored facts */
 	private array $stored = [];
+	private ?string $sha41 = null;
 
 	/**
 	 * Copies 31 and 32 have a MusicXML file each (files 41, 42); copy 32 is of
@@ -73,9 +74,11 @@ final class ScoreFactsServiceTest extends TestCase {
 		});
 		$facts->method('update')->willReturnCallback(fn (ScoreFact $fact): ScoreFact => $fact);
 		$files = $this->createStub(ArchiveFileMapper::class);
-		$files->method('findMusicxmlPerCopy')->willReturn([
-			31 => [self::file(41)], 32 => [self::file(42)], 33 => [self::file(43, found: false)],
-		]);
+		$files->method('findMusicxmlPerCopy')->willReturnCallback(function (): array {
+			$first = self::file(41);
+			$first->setSha256($this->sha41);
+			return [31 => [$first], 32 => [self::file(42)], 33 => [self::file(43, found: false)]];
+		});
 		$scores = $this->createStub(ScoreService::class);
 		$scores->method('isScore')->willReturnCallback(fn (string $content): bool => str_contains($content, '<score-partwise'));
 		$scores->method('scoreText')->willReturnCallback(fn (string $content): array => ['xml' => $content, 'entry' => null]);
@@ -183,6 +186,15 @@ final class ScoreFactsServiceTest extends TestCase {
 		self::assertNull($this->stored[42]->getFacts());
 		self::assertSame(['files' => 2, 'read' => 2], $service->summary(), 'a file without facts is not tried on every run');
 		self::assertSame([31], array_keys($service->forCopies()));
+	}
+
+	public function testFactsOfAnOlderStateOfTheFileAreNotUsed(): void {
+		$service = $this->service();
+		$service->remember(41, self::SCORE);
+		$this->sha41 = hash('sha256', self::SCORE);
+		self::assertSame([31], array_keys($service->forCopies()), 'the same content');
+		$this->sha41 = hash('sha256', 'changed since');
+		self::assertSame([], $service->forCopies(), 'review of 4 December 2026, X5: no old lyrics in the booklet');
 	}
 
 	public function testTheDefaultProfileIsAMixedChoirUntilOneIsSaved(): void {

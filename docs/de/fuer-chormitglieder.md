@@ -41,9 +41,37 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
 
 Die Leiste über den Noten zeigt den Takt, der gerade läuft, und mit
 **Langsamer** und **Schneller** änderst du das Tempo. Hat ein Stück bis zu
-acht Stimmen, hat jede eine Schaltfläche in ihrer Farbe: Ein Tipp schaltet
-die Stimme stumm oder wieder ein. Mit **Gesungene Stimme (Vokale des
+acht Stimmen, hat jede eine Schaltfläche in ihrer Farbe: Ein Tipp hebt die
+Stimme hervor und spielt sie lauter, ein zweiter Tipp nimmt das zurück. Mit **Gesungene Stimme (Vokale des
 Liedtexts)** klingen die Stimmen wie Gesang statt wie eine Orgel.
+
+## So lernst du ein neues Stück
+
+Ein Weg, der für die meisten gut funktioniert; nimm dir, was dir hilft.
+
+1. **Erst hören:** Spiel das ganze Stück einmal mit allen Stimmen und lies
+   mit. So weißt du, wohin es geht.
+2. **Deine Stimme hören:** Tippe auf deine Stimme, damit sie lauter klingt,
+   und hör sie ein- oder zweimal mit.
+3. **Stelle für Stelle:** Wähle eine kurze Stelle (vier bis acht Takte),
+   schalte **Schleife** ein und nimm das Tempo herunter. Sing erst auf
+   *lu* oder summend, dann mit Text. Schneller wird es, wenn es langsam
+   sicher sitzt.
+4. **Zusammensetzen:** Sing die Stellen aneinander, dann das ganze Stück.
+5. **Ohne Hilfe:** Stell am Ende unter **Mehr zum Üben** im **Mischpult**
+   deine eigene Stimme leise und sing sie allein zu den anderen.
+   Das ist wie in der Probe.
+
+Lieber oft kurz als selten lang: Zehn Minuten an mehreren Tagen bringen
+mehr als eine Stunde am Abend vor der Probe.
+
+## Was die Chorleitung sieht
+
+Die Chorleitung sieht nicht, ob, wann oder wie du übst. Die App merkt sich
+deine Stimme, Übe-Stellen und Einstellungen nur in deinem Browser. Lädst du
+eine Übe-Datei herunter, steht im Protokoll des Notenarchivs nur, dass ein
+Chormitglied sie an diesem Tag erstellt hat, ohne Konto und ohne Namen.
+Tonhöhe und Aufnahmen bleiben in deinem Browser.
 
 ## Ohne Netz üben
 

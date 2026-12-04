@@ -214,6 +214,10 @@ onBeforeUnmount(() => {
 		<p class="practice-recorder__hint">
 			{{ t('cantoria', 'The playback starts with the recording. The recording stays in this browser until you leave the piece; save it to keep it. Use headphones.') }}
 		</p>
+		<!-- review of 4 December 2026, P6 and P12: what "Record" does to the last take, and a word against the shock of the own voice -->
+		<p class="practice-recorder__hint">
+			{{ t('cantoria', 'A new recording replaces the last one. Your own voice sounds strange in a recording to almost everyone; that is normal.') }}
+		</p>
 	</div>
 </template>
 

@@ -532,10 +532,16 @@ about your practising is stored on the server.
   the first letter of every word stays.
 - **Show my pitch** (with a focus voice) asks for the microphone and shows
   above the score the tones of the focus voice as boxes and your singing as
-  a line, and in words, for example "Soprano: A4 · You: G4, too low (−200
-  ct)". Within 30 cents a tone counts as in tune. Your singing is compared
+  a line, and in words, for example "Soprano: A4 · You: G4, lower". The
+  words describe where the voice is ("on the note" within 30 cents, "a
+  little higher" or "a little lower" within a semitone, otherwise "higher"
+  or "lower"); they follow the middle of the last readings and stay quiet
+  in the first 200 ms of a tone, so that vibrato and a normal onset do not
+  look like faults. A line swinging around the tone is vibrato, not a
+  fault. Your singing is compared
   in the octave of the voice, so a man can sing a soprano line along. The
-  pitch is found in your browser; nothing is recorded, kept or scored.
+  pitch is found in your browser; nothing is recorded or kept, and nobody
+  else sees it.
   Switching it off releases the microphone. Use headphones, and it needs
   https.
 

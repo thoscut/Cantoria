@@ -266,7 +266,7 @@ Die Archivverwaltung übernimmt die Antwort danach ins Werkverzeichnis.
    andere geltende Fassung, geschützt ohne Lizenz.
 4. **Programm festlegen**, wenn es steht.
 5. Nach dem Konzert: **Gesungenes bestätigen** und die Stücke anhaken, die
-   nicht gesungen wurden. **Liederfolge (CSV)** liefert die Liste für
+   nicht gesungen wurden. **Musikfolge (CSV)** liefert die Liste für
    Verwertungsgesellschaft und Programmheft.
 
 Die App erinnert dich 10, 8 und 6 Wochen vor dem Konzert an die Fristen.

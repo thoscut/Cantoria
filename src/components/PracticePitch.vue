@@ -18,7 +18,7 @@ import { t } from '../l10n.ts'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import { midiPitchName } from '../score/practising.ts'
-import { listeningProblem, nearOctave, pitchRange, PitchListener, targetAt, tuningOf } from '../score/pitch.ts'
+import { listeningProblem, nearOctave, pitchRange, PitchListener, settledTargetAt, steadyPitch, targetAt, tuningOf } from '../score/pitch.ts'
 import { problemOf } from '../score/recording.ts'
 
 const props = defineProps<{
@@ -55,6 +55,9 @@ const HEIGHT = 120
 
 const listener = props.part === 'display' ? new PitchListener() : null
 const sung = ref<number | null>(null)
+/** The last readings for the words, so that they do not jump (P1) */
+const recent = shallowRef<number[]>([])
+const STEADY_READINGS = 5
 const history = shallowRef<SungPoint[]>([])
 const listening = ref(false)
 let frame = 0
@@ -91,6 +94,7 @@ function tick(now: number): void {
 	}
 	lastRead = now
 	sung.value = listener.read()
+	recent.value = sung.value === null ? [] : [...recent.value, sung.value].slice(-STEADY_READINGS)
 	if (!props.playing) {
 		return
 	}
@@ -131,6 +135,7 @@ async function listen(): Promise<void> {
 function silence(quiet = false): void {
 	cancelAnimationFrame(frame)
 	sung.value = null
+	recent.value = []
 	if (listener && listening.value) {
 		listener.stop()
 		listening.value = false
@@ -195,29 +200,33 @@ const dot = computed(() => sung.value === null ? null : y(drawnPitch(sung.value,
 const german = getLanguage().toLowerCase().startsWith('de')
 const nameOf = (pitch: number) => midiPitchName(Math.round(pitch), props.fifths, german)
 
+// Words that describe, not judge: where the voice is next to the tone,
+// without a number of cents (review of 4 December 2026, P1)
 const TUNINGS: Record<Tuning, () => string> = {
-	'in-tune': () => t('cantoria', 'in tune'),
-	'bit-high': () => t('cantoria', 'a little high'),
-	'bit-low': () => t('cantoria', 'a little low'),
-	high: () => t('cantoria', 'too high'),
-	low: () => t('cantoria', 'too low'),
+	'in-tune': () => t('cantoria', 'on the note'),
+	'bit-high': () => t('cantoria', 'a little higher'),
+	'bit-low': () => t('cantoria', 'a little lower'),
+	high: () => t('cantoria', 'higher'),
+	low: () => t('cantoria', 'lower'),
 }
 
-/** In words: the tone to sing, the sung one and how far off it is */
+/** In words: the tone to sing, the sung one and where it lies */
 const words = computed(() => {
 	const voice = props.voiceLabel ?? ''
 	const goal = target.value === null
 		? t('cantoria', '{voice}: rest', { voice })
 		: t('cantoria', '{voice}: {tone}', { voice, tone: nameOf(target.value) })
-	if (sung.value === null) {
+	const steady = steadyPitch(recent.value)
+	if (steady === null) {
 		return `${goal} · ${t('cantoria', 'You: –')}`
 	}
-	const you = t('cantoria', 'You: {tone}', { tone: nameOf(sung.value) })
-	if (target.value === null) {
+	const you = t('cantoria', 'You: {tone}', { tone: nameOf(steady) })
+	// No words in the onset of a tone: the voice is still finding it
+	const settled = settledTargetAt(props.notes, props.position)
+	if (target.value === null || settled === null) {
 		return `${goal} · ${you}`
 	}
-	const { cents, tuning } = tuningOf(sung.value, target.value)
-	return `${goal} · ${you}, ${TUNINGS[tuning]()} (${cents > 0 ? '+' : ''}${cents} ct)`
+	return `${goal} · ${you}, ${TUNINGS[tuningOf(steady, settled).tuning]()}`
 })
 </script>
 

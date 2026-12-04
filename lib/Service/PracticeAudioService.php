@@ -70,6 +70,7 @@ class PracticeAudioService {
 		} catch (DoesNotExistException) {
 			throw new NotFoundException('Not found.');
 		}
+		// The rights come before the request data
 		$denial = $this->policy->practiceAudioDenial($version, $uid);
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
@@ -82,6 +83,12 @@ class PracticeAudioService {
 		}
 		if ($copy->getVersionId() !== $versionId) {
 			throw new InvalidInputException('The copy does not belong to this version.');
+		}
+		// Then the copy counts too: a copy of the kind "Preservation copy" is
+		// never played (Leitlinie 2; review of 4 December 2026, X2).
+		$denial = $this->policy->practiceAudioDenial($version, $uid, $copy);
+		if ($denial !== null) {
+			throw new AccessDeniedException($denial);
 		}
 		$this->record($versionId, $copy->getShelfmark(), $request, $uid);
 		return ['ok' => true];
@@ -101,7 +108,7 @@ class PracticeAudioService {
 	 */
 	public function authorizeForMember(string $token, array $data, string $uid): array {
 		['link' => $link, 'copy' => $copy, 'version' => $version] = $this->shared->memberLink($token, $uid);
-		$denial = $this->policy->memberPracticeAudioDenial($version, $this->rights->today($uid));
+		$denial = $this->policy->memberPracticeAudioDenial($version, $this->rights->today($uid), $copy);
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
 		}

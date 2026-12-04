@@ -42,6 +42,7 @@ final class PracticeAudioServiceTest extends TestCase {
 	private const COPY_ID = 35;
 
 	private ?string $denial = null;
+	private ?Copy $copySeen = null;
 	private AuditLog&MockObject $audit;
 
 	#[\Override]
@@ -68,7 +69,10 @@ final class PracticeAudioServiceTest extends TestCase {
 			return $copy;
 		});
 		$policy = $this->createStub(RightsPolicy::class);
-		$policy->method('practiceAudioDenial')->willReturnCallback(fn (): ?string => $this->denial);
+		$policy->method('practiceAudioDenial')->willReturnCallback(function (WorkVersion $version, string $uid, ?Copy $copy = null): ?string {
+			$this->copySeen = $copy;
+			return $this->denial;
+		});
 		return new PracticeAudioService($versions, $copies, $policy, $this->audit, $this->createStub(Roles::class),
 			$this->createStub(SharedLinkService::class), $this->createStub(RightsService::class));
 	}
@@ -89,6 +93,11 @@ final class PracticeAudioServiceTest extends TestCase {
 			'tempo' => 80,
 			'repeats' => true,
 		], $changes);
+	}
+
+	public function testThePolicySeesTheCopySoAPreservationCopyIsRefused(): void {
+		$this->service()->authorize(self::VERSION_ID, self::request(), self::UID);
+		self::assertSame(self::COPY_ID, $this->copySeen?->getId(), 'review of 4 December 2026, X2');
 	}
 
 	public function testAnAllowedExportIsRecorded(): void {
