@@ -104,6 +104,12 @@ describe('headroom of the mix', () => {
 		expect(4 * all * BUS_GAIN * 0.7).toBeLessThan(LIMIT_KNEE)
 	})
 
+	it('leaves the focus voice out and the others as in "all equal" (review of 4 December 2026, PD4)', () => {
+		expect(voiceGain('without', true, true)).toBe(0)
+		expect(voiceGain('without', false, true)).toBe(voiceGain('all', false, false))
+		expect(voiceGain('without', false, false)).toBe(voiceGain('all', false, false))
+	})
+
 	it('counts only notes that sound at the same time', () => {
 		// back to back: 0.2 + 0.1 is a little more than 0.3, but the notes do not overlap
 		const fast = [0, 0.1, 0.2, 0.3].map((start) => [1, 2, 3, 4, 5, 6].map((v) => event(`${v}.1`, 60, start, start + 0.1))).flat()

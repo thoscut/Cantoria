@@ -30,7 +30,8 @@ class PracticeAudioService {
 	public const ACTION = 'practice_audio';
 	public const FORMATS = ['wav', 'midi'];
 	/** all equal, focus voice louder, focus voice only (as in the score view) */
-	public const MODES = ['all', 'focus', 'solo'];
+	/** `without`: every voice but the chosen one (review of 4 December 2026, PD4) */
+	public const MODES = ['all', 'focus', 'solo', 'without'];
 	/** Tempo in percent of the score's tempo, as the score view offers it */
 	public const TEMPO_MIN = 25;
 	public const TEMPO_MAX = 200;
@@ -70,6 +71,7 @@ class PracticeAudioService {
 		} catch (DoesNotExistException) {
 			throw new NotFoundException('Not found.');
 		}
+		// The rights come before the request data
 		$denial = $this->policy->practiceAudioDenial($version, $uid);
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
@@ -82,6 +84,12 @@ class PracticeAudioService {
 		}
 		if ($copy->getVersionId() !== $versionId) {
 			throw new InvalidInputException('The copy does not belong to this version.');
+		}
+		// Then the copy counts too: a copy of the kind "Preservation copy" is
+		// never played (Leitlinie 2; review of 4 December 2026, X2).
+		$denial = $this->policy->practiceAudioDenial($version, $uid, $copy);
+		if ($denial !== null) {
+			throw new AccessDeniedException($denial);
 		}
 		$this->record($versionId, $copy->getShelfmark(), $request, $uid);
 		return ['ok' => true];
@@ -101,7 +109,7 @@ class PracticeAudioService {
 	 */
 	public function authorizeForMember(string $token, array $data, string $uid): array {
 		['link' => $link, 'copy' => $copy, 'version' => $version] = $this->shared->memberLink($token, $uid);
-		$denial = $this->policy->memberPracticeAudioDenial($version, $this->rights->today($uid));
+		$denial = $this->policy->memberPracticeAudioDenial($version, $this->rights->today($uid), $copy);
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
 		}
@@ -185,7 +193,7 @@ class PracticeAudioService {
 		}
 		$allVoices = Input::bool($values['all_voices'] ?? false, 'All voices');
 		if ($allVoices && $mode === 'all') {
-			throw new InvalidInputException('A file for every voice needs the mode "focus voice louder" or "focus voice only".');
+			throw new InvalidInputException('A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".');
 		}
 		if (!$allVoices && $mode !== 'all' && $voice === null) {
 			throw new InvalidInputException('Please choose the voice to emphasise.');

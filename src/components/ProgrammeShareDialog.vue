@@ -133,7 +133,7 @@ function composeMessage(): string {
 		t('cantoria', 'Sign in with your account of our Nextcloud. The guide for choir members helps with the first steps: {url}', { url: membersGuideUrl() }),
 	]
 	if (chosenItems.some((item) => item.playback)) {
-		parts.push(t('cantoria', 'Choose your voice there and practise difficult passages with "Loop".'))
+		parts.push(t('cantoria', 'Choose your voice there, listen to the whole piece first, then practise difficult passages slowly with "Loop". Nobody sees whether or how you practise.'))
 	}
 	parts.push(t('cantoria', 'The pieces are only for practising in our choir: please do not pass them on, and delete them when you leave the choir.'))
 	return parts.join('\n\n')

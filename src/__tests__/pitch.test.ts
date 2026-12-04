@@ -7,7 +7,7 @@ import type { PlayEvent, Timeline } from '../score/timeline.ts'
 import type { Voice } from '../score/voices.ts'
 
 import { describe, expect, it } from 'vitest'
-import { detectPitch, frequencyToMidi, listeningProblem, nearOctave, pitchRange, targetAt, targetNotes, tuningOf } from '../score/pitch.ts'
+import { detectPitch, frequencyToMidi, listeningProblem, nearOctave, pitchRange, settledTargetAt, steadyPitch, targetAt, targetNotes, tuningOf } from '../score/pitch.ts'
 
 const RATE = 48000
 
@@ -114,5 +114,23 @@ describe('how it is sung', () => {
 		expect(listeningProblem({ isSecureContext: false })).toBe('insecure')
 		expect(listeningProblem({ isSecureContext: true, navigator: {} })).toBe('unsupported')
 		expect(listeningProblem({ isSecureContext: true, navigator: { mediaDevices: {} }, AudioContext: class {} })).toBeNull()
+	})
+})
+
+describe('words without judging the onset (review of 4 December 2026, P1)', () => {
+	const notes = [{ start: 0, end: 1, pitch: 60 }, { start: 1, end: 2, pitch: 62 }]
+
+	it('says nothing about a tone in its first 200 ms', () => {
+		expect(settledTargetAt(notes, 0.1)).toBeNull()
+		expect(settledTargetAt(notes, 0.5)).toBe(60)
+		expect(settledTargetAt(notes, 1.05)).toBeNull()
+		expect(settledTargetAt(notes, 1.3)).toBe(62)
+		expect(settledTargetAt(notes, 3)).toBeNull()
+	})
+
+	it('takes the middle of the last readings, so vibrato and stray readings do not jump', () => {
+		expect(steadyPitch([])).toBeNull()
+		expect(steadyPitch([60.4, 59.6, 60.1, 72, 60])).toBe(60.1)
+		expect(steadyPitch([60, 61])).toBe(60.5)
 	})
 })

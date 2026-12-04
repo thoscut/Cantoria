@@ -298,7 +298,11 @@ async function extend(): Promise<void> {
 								· {{ t('cantoria', 'Valid until {date}', { date: formatDate(link.expires ?? '') }) }}
 							</template>
 							· {{ t('cantoria', 'created {date}', { date: formatDateTime(link.created) }) }}
-							· {{ n('cantoria', 'opened %n time', 'opened %n times', link.hits) }}
+							<!-- no count at links for choir members: it says nothing about practising,
+							     but invites conclusions about people (review of 4 December 2026, P5) -->
+							<template v-if="link.circle !== 'members'">
+								· {{ n('cantoria', 'opened %n time', 'opened %n times', link.hits) }}
+							</template>
 							<template v-if="link.tempo">
 								· {{ t('cantoria', 'tempo {percent} %', { percent: link.tempo }) }}
 							</template>

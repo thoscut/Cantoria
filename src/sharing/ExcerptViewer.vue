@@ -375,6 +375,11 @@ function toggleVoice(key: string): void {
 	const option = voiceOptions.value.find((candidate) => candidate.id === (focusKey.value === key ? '' : key))
 	if (option) {
 		focusOption.value = option
+		// a chosen voice is heard at once: "all equal" becomes "voice louder"
+		// (review of 4 December 2026, PD1); "alone" stays as chosen
+		if (option.id !== '' && mode.value === 'all') {
+			mode.value = 'focus'
+		}
 	}
 }
 
@@ -462,6 +467,8 @@ const lyricsVoice = computed(() => {
 /** Reading the lyrics along, and the step of the learning mode */
 const lyricsShown = ref(false)
 const lyricsStep = ref<'0' | '1' | '2' | '3'>('0')
+/** While learning the lyrics, the text under the notes is hidden too: only the line above shows the hints (review of 4 December 2026, P7, PD2) */
+const learningLyrics = computed(() => lyricsShown.value && lyricsStep.value !== '0')
 
 /** Syllables of that voice along the playback (milestone 0.14) */
 const syllables = computed(() => model.value && lyricsVoice.value ? lyricSyllables(model.value, timeline.value, lyricsVoice.value) : [])
@@ -472,6 +479,15 @@ const pitchProblem = ref('')
 
 /** Tones of the focus voice for the pitch display (milestone 0.14) */
 const pitchNotes = computed(() => focusVoice.value ? targetNotes(timeline.value, focusVoice.value) : [])
+
+// On stage nothing listens or hides the text: the microphone and the pitch
+// display go off, the lyrics show in full (review of 4 December 2026, P3)
+watch(() => props.stage, (stage) => {
+	if (stage) {
+		pitchShown.value = false
+		lyricsStep.value = '0'
+	}
+}, { immediate: true })
 
 // Without a focus voice there is nothing to compare with
 watch(focusVoice, (voice) => {
@@ -750,6 +766,9 @@ const exportChoice = computed(() => {
 			? t('cantoria', 'All voices, {tempo}', { tempo })
 			: t('cantoria', 'All voices equal, {tempo}', { tempo })
 	}
+	if (part.mode === 'without') {
+		return t('cantoria', 'Without {voice}, {tempo}', { voice: part.label, tempo })
+	}
 	return part.mode === 'solo'
 		? t('cantoria', '{voice} alone, {tempo}', { voice: part.label, tempo })
 		: t('cantoria', '{voice} louder, {tempo}', { voice: part.label, tempo })
@@ -882,7 +901,8 @@ function onKeydown(event: KeyboardEvent): void {
 		return
 	}
 	const inScore = target === scoreElement.value
-	if (event.key === ' ' && props.canPlay && status.value === 'ready') {
+	// on stage a tap or Space never makes a sound by accident (P2); Play in the bar still does
+	if (event.key === ' ' && props.canPlay && !props.stage && status.value === 'ready') {
 		event.preventDefault()
 		togglePlay()
 	} else if (inScore && (event.key === '+' || event.key === '-')) {
@@ -1167,11 +1187,11 @@ onBeforeUnmount(() => {
 
 			<p :id="summaryId" class="excerpt-viewer__summary" :class="{ 'hidden-visually': stage }">
 				{{ summary }}
-				<template v-if="canPlay">
+				<template v-if="canPlay && !stage">
 					· {{ t('cantoria', 'Tap or click a note to play from there.') }}
 				</template>
 			</p>
-			<p v-if="canPlay" :id="scoreHintId" class="hidden-visually">
+			<p v-if="canPlay && !stage" :id="scoreHintId" class="hidden-visually">
 				{{ t('cantoria', 'Space plays and pauses. The arrow keys left and right go to the previous or next measure.') }}
 			</p>
 			<!-- Scrollable score; focusable so it can be scrolled with the keyboard.
@@ -1183,11 +1203,11 @@ onBeforeUnmount(() => {
 				tabindex="0"
 				role="region"
 				:aria-label="t('cantoria', 'Score')"
-				:aria-describedby="canPlay ? `${summaryId} ${scoreHintId}` : summaryId"
-				@click="onScoreClick">
+				:aria-describedby="canPlay && !stage ? `${summaryId} ${scoreHintId}` : summaryId"
+				@click="stage ? undefined : onScoreClick($event)">
 				<div ref="pagesElement"
 					class="excerpt-viewer__pages"
-					:class="{ 'excerpt-viewer__pages--playable': canPlay }"
+					:class="{ 'excerpt-viewer__pages--playable': canPlay && !stage, 'excerpt-viewer__pages--learning': learningLyrics }"
 					role="img"
 					:aria-label="description">
 					<!-- SVG rendered by Verovio in the browser from the MusicXML and cleaned by sanitizeSvg() -->
@@ -1212,7 +1232,7 @@ onBeforeUnmount(() => {
 					{{ t('cantoria', 'Practice file') }}
 				</h3>
 				<p class="excerpt-viewer__hint">
-					{{ t('cantoria', 'A practice file of the shown measures ({measures}), made in your browser from the playback: {choice}. The voice and how it sounds are set under "Voice, measures and practising". Every practice file is recorded in the audit log of the music archive.', { measures: rangeText, choice: exportChoice }) }}
+					{{ t('cantoria', 'A practice file of the shown measures ({measures}), made in your browser from the playback: {choice}. The voice and how it sounds are set under "Voice, measures and practising". Every practice file is recorded in the audit log of the music archive, for choir members without account or name.', { measures: rangeText, choice: exportChoice }) }}
 				</p>
 				<div class="excerpt-viewer__buttons">
 					<NcRadioGroup v-model="format" :label="t('cantoria', 'Format')">
@@ -1532,6 +1552,11 @@ onBeforeUnmount(() => {
 }
 
 /* A click on a note plays from there */
+/* Learning the lyrics: the syllables under the notes keep their place but are not shown (P7, PD2) */
+.excerpt-viewer__pages--learning :deep(g.verse) {
+	visibility: hidden;
+}
+
 .excerpt-viewer__pages--playable :deep(g.note) {
 	cursor: pointer;
 }

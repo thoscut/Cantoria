@@ -152,16 +152,23 @@ class ScoreFactsService {
 		foreach ($perCopy as $copyId => $files) {
 			$file = ScoreService::pick($files);
 			if ($file !== null) {
-				$picked[$copyId] = $file->getId();
+				$picked[$copyId] = $file;
 			}
 		}
 		if ($picked === []) {
 			return [];
 		}
-		$stored = $this->facts->findByFiles(array_values($picked));
+		$stored = $this->facts->findByFiles(array_values(array_map(static fn (ArchiveFile $file): int => $file->getId(), $picked)));
 		$result = [];
-		foreach ($picked as $copyId => $fileId) {
-			$facts = self::decode($stored[$fileId] ?? null);
+		foreach ($picked as $copyId => $file) {
+			$fact = $stored[$file->getId()] ?? null;
+			// Facts of an older state of the file are not shown: the booklet
+			// and the pitch sheet would print old lyrics and tones until the
+			// job reads the file again (review of 4 December 2026, X5).
+			if ($fact === null || $this->isStale($file, $fact)) {
+				continue;
+			}
+			$facts = self::decode($fact);
 			if ($facts !== null) {
 				$result[$copyId] = $facts;
 			}

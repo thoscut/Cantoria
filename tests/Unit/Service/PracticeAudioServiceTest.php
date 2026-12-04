@@ -42,6 +42,7 @@ final class PracticeAudioServiceTest extends TestCase {
 	private const COPY_ID = 35;
 
 	private ?string $denial = null;
+	private ?Copy $copySeen = null;
 	private AuditLog&MockObject $audit;
 
 	#[\Override]
@@ -68,7 +69,10 @@ final class PracticeAudioServiceTest extends TestCase {
 			return $copy;
 		});
 		$policy = $this->createStub(RightsPolicy::class);
-		$policy->method('practiceAudioDenial')->willReturnCallback(fn (): ?string => $this->denial);
+		$policy->method('practiceAudioDenial')->willReturnCallback(function (WorkVersion $version, string $uid, ?Copy $copy = null): ?string {
+			$this->copySeen = $copy;
+			return $this->denial;
+		});
 		return new PracticeAudioService($versions, $copies, $policy, $this->audit, $this->createStub(Roles::class),
 			$this->createStub(SharedLinkService::class), $this->createStub(RightsService::class));
 	}
@@ -89,6 +93,11 @@ final class PracticeAudioServiceTest extends TestCase {
 			'tempo' => 80,
 			'repeats' => true,
 		], $changes);
+	}
+
+	public function testThePolicySeesTheCopySoAPreservationCopyIsRefused(): void {
+		$this->service()->authorize(self::VERSION_ID, self::request(), self::UID);
+		self::assertSame(self::COPY_ID, $this->copySeen?->getId(), 'review of 4 December 2026, X2');
 	}
 
 	public function testAnAllowedExportIsRecorded(): void {
@@ -117,6 +126,12 @@ final class PracticeAudioServiceTest extends TestCase {
 		$request = ['copy_id' => (string)self::COPY_ID, 'measure_from' => 1, 'measure_to' => '4', 'mode' => 'solo', 'format' => 'midi',
 			'all_voices' => true, 'repeats' => false];
 		$this->service()->authorize(self::VERSION_ID, $request, self::UID);
+	}
+
+	public function testAFileWithoutTheChosenVoiceIsAllowed(): void {
+		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null,
+			self::callback(static fn (array $values): bool => $values['mode'] === 'without' && $values['voice'] === 'Tenor 1'));
+		$this->service()->authorize(self::VERSION_ID, self::request(['mode' => 'without']), self::UID);
 	}
 
 	public function testATuttiNeedsNoVoice(): void {
@@ -175,7 +190,7 @@ final class PracticeAudioServiceTest extends TestCase {
 		yield 'unknown format' => [['format' => 'mp3'], '"%s": value not allowed.'];
 		yield 'no format' => [['format' => null], '"%s": value not allowed.'];
 		yield 'emphasis without a voice' => [['voice' => ' '], 'Please choose the voice to emphasise.'];
-		yield 'every voice, all equal' => [['all_voices' => true, 'mode' => 'all'], 'A file for every voice needs the mode "focus voice louder" or "focus voice only".'];
+		yield 'every voice, all equal' => [['all_voices' => true, 'mode' => 'all'], 'A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".'];
 		yield 'tempo too slow' => [['tempo' => 24], '"%s": value not allowed.'];
 		yield 'tempo too fast' => [['tempo' => 201], '"%s": value not allowed.'];
 		yield 'tempo with decimals' => [['tempo' => 80.5], '"%s": value not allowed.'];

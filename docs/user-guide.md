@@ -453,8 +453,9 @@ sounds are part of the app; nothing is loaded from other servers.
    (for example Tenor II on the staff "Tenor I/II"). The focus voice is shown
    in colour with bolder note heads and stems, the other voices in a lighter
    grey; the lyrics of its staff stay dark.
-3. Choose **Voices during playback**: **All equal**, **Focus voice louder**
-   or **Focus voice only**. **Tempo, volume and practising** opens the sliders
+3. Choose **Voices during playback**: **All equal**, **Focus voice louder**,
+   **Focus voice only** or **Without focus voice** (all other voices, to sing
+   your own voice as in the rehearsal). **Tempo, volume and practising** opens the sliders
    for tempo and volume, the switches **Play repeats** and **Scroll along**
    and the tools for practising (see below).
 4. **Play**, **Pause** and **Stop** control the playback.
@@ -529,13 +530,21 @@ about your practising is stored on the server.
   with the sung syllable bold and underlined, and the next line below. In a
   repeat it shows the next verse. **Learn the lyrics** hides letters step by
   step: **Some hidden**, **Most hidden**, and **First letters**, where only
-  the first letter of every word stays.
+  the first letter of every word stays. While one of these steps is chosen,
+  the lyrics under the notes are hidden, so that you do not read them
+  there.
 - **Show my pitch** (with a focus voice) asks for the microphone and shows
   above the score the tones of the focus voice as boxes and your singing as
-  a line, and in words, for example "Soprano: A4 · You: G4, too low (−200
-  ct)". Within 30 cents a tone counts as in tune. Your singing is compared
+  a line, and in words, for example "Soprano: A4 · You: G4, lower". The
+  words describe where the voice is ("on the note" within 30 cents, "a
+  little higher" or "a little lower" within a semitone, otherwise "higher"
+  or "lower"); they follow the middle of the last readings and stay quiet
+  in the first 200 ms of a tone, so that vibrato and a normal onset do not
+  look like faults. A line swinging around the tone is vibrato, not a
+  fault. Your singing is compared
   in the octave of the voice, so a man can sing a soprano line along. The
-  pitch is found in your browser; nothing is recorded, kept or scored.
+  pitch is found in your browser; nothing is recorded or kept, and nobody
+  else sees it.
   Switching it off releases the microphone. Use headphones, and it needs
   https.
 
@@ -2073,10 +2082,10 @@ device** forgets it, too.
    - **Measures and tempo**: enter **From measure** and **To measure** and
      choose **Show measures**; **Loop** plays the shown measures again and again,
      **All measures** shows everything again. Below are the tempo and the
-     **Count-in**, which clicks one or two bars before the music.
+     **Count-in**, which clicks one or two bars before the music, and the
+     remembered passages.
    - **More for practising** (folded at first): starting tones, metronome,
-     transposing, mixer, lyrics, your pitch, remembered passages and
-     recording yourself; they work as in the score view (see
+     transposing, mixer, lyrics, your pitch and recording yourself; they work as in the score view (see
      [How to practise with starting tones, metronome, pitch, mixer, passages and recordings](#how-to-practise-with-starting-tones-metronome-pitch-mixer-passages-and-recordings)).
 
    Space plays and pauses. A tap or a click on a note starts there; with the

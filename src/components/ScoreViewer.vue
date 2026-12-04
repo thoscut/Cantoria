@@ -890,6 +890,8 @@ const lyricsVoice = computed(() => {
 /** Reading the lyrics along, and the step of the learning mode */
 const lyricsShown = ref(false)
 const lyricsStep = ref<'0' | '1' | '2' | '3'>('0')
+/** While learning the lyrics, the text under the notes is hidden too: only the line above shows the hints (review of 4 December 2026, P7, PD2) */
+const learningLyrics = computed(() => lyricsShown.value && lyricsStep.value !== '0')
 
 /** Syllables of that voice along the playback (milestone 0.14) */
 const syllables = computed(() => model.value && lyricsVoice.value ? lyricSyllables(model.value, timeline.value, lyricsVoice.value) : [])
@@ -1612,7 +1614,7 @@ onBeforeUnmount(() => {
 						@click="onScoreClick">
 						<div ref="pagesElement"
 							class="score-viewer__pages"
-							:class="{ 'score-viewer__pages--playable': canPlay }"
+							:class="{ 'score-viewer__pages--playable': canPlay, 'score-viewer__pages--learning': learningLyrics }"
 							role="img"
 							:aria-label="description">
 							<!-- SVG rendered by Verovio in the browser from the MusicXML file and cleaned by sanitizeSvg() -->
@@ -1986,6 +1988,11 @@ onBeforeUnmount(() => {
 }
 
 /* Ink follows the theme (Verovio writes color="black") */
+/* Learning the lyrics: the syllables under the notes keep their place but are not shown (P7, PD2) */
+.score-viewer__pages--learning :deep(g.verse) {
+	visibility: hidden;
+}
+
 .score-viewer__page :deep(svg.definition-scale) {
 	color: var(--color-main-text);
 	fill: var(--color-main-text);

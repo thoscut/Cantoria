@@ -636,6 +636,9 @@ final class RightsPolicyTest extends TestCase {
 		self::assertSame(self::PUBLIC_NO_DOWNLOAD, $build(ProtectionTerm::PROTECTED, [self::license('online_publication')])->publicScanDenial($confirmed, self::TODAY),
 			'the scan then needs its own license');
 		self::assertNull($build(ProtectionTerm::PROTECTED, [])->memberViewDenial($confirmed, self::TODAY), 'choir members are not concerned');
+		self::assertNotNull($build(ProtectionTerm::PROTECTED, [])->bookletLyricsDenial($confirmed, self::TODAY), 'the booklet is a publication too (X1)');
+		self::assertNull($build(ProtectionTerm::PROTECTED, [self::license('publication')])->bookletLyricsDenial($confirmed, self::TODAY));
+		self::assertNull($build(ProtectionTerm::FREE, [])->bookletLyricsDenial($confirmed, self::TODAY));
 		// playback follows the publishing: under a conflict only a license for online playback carries it (R B15)
 		self::assertNull($build(ProtectionTerm::FREE, [])->publicPlayDenial($confirmed, self::TODAY));
 		self::assertSame(self::PUBLIC_NO_AUDIO, $build(ProtectionTerm::PROTECTED, [self::license('online_publication')])->publicPlayDenial($confirmed, self::TODAY));

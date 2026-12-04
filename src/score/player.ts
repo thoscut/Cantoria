@@ -19,7 +19,12 @@ import { toneTimes } from './practising.ts'
 import { Synth } from './synth.ts'
 import { memberKey } from './voices.ts'
 
-export type PlayMode = 'all' | 'focus' | 'solo'
+/**
+ * How the voices sound: all equal, the focus voice louder, the focus voice
+ * alone, or all but the focus voice (the last step of learning: singing the
+ * own voice against the others; review of 4 December 2026, PD4).
+ */
+export type PlayMode = 'all' | 'focus' | 'solo' | 'without'
 
 export interface PlayerCallbacks {
 	/** current position in seconds of the timeline (at 100 % tempo), every frame */
@@ -46,6 +51,9 @@ export function voiceGain(mode: PlayMode, inFocus: boolean, hasFocus: boolean): 
 	}
 	if (mode === 'solo') {
 		return inFocus ? 0.8 : 0
+	}
+	if (mode === 'without') {
+		return inFocus ? 0 : 0.55
 	}
 	return inFocus ? 0.9 : 0.16
 }

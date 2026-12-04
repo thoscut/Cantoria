@@ -29,7 +29,7 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
 
 1. Tippe in der Leiste über den Noten auf **Stimme, Takte und Üben**.
 2. Unter **Meine Stimme** wählst du deine Stimme und **Stimme betont** (sie
-   ist lauter) oder **Nur diese Stimme**. Dieser Browser merkt sich deine
+   ist lauter), **Nur diese Stimme** oder **Ohne diese Stimme**. Dieser Browser merkt sich deine
    Stimme: Das nächste Stück öffnet mit ihr, außer sein Link nennt eine eigene;
    die Stimme Tenor findet auch Tenor 1.
 3. Unter **Takte und Tempo** gibst du **Von Takt** und **Bis Takt** ein,
@@ -41,9 +41,37 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
 
 Die Leiste über den Noten zeigt den Takt, der gerade läuft, und mit
 **Langsamer** und **Schneller** änderst du das Tempo. Hat ein Stück bis zu
-acht Stimmen, hat jede eine Schaltfläche in ihrer Farbe: Ein Tipp schaltet
-die Stimme stumm oder wieder ein. Mit **Gesungene Stimme (Vokale des
+acht Stimmen, hat jede eine Schaltfläche in ihrer Farbe: Ein Tipp hebt die
+Stimme hervor und spielt sie lauter, ein zweiter Tipp nimmt das zurück. Mit **Gesungene Stimme (Vokale des
 Liedtexts)** klingen die Stimmen wie Gesang statt wie eine Orgel.
+
+## So lernst du ein neues Stück
+
+Ein Weg, der für die meisten gut funktioniert; nimm dir, was dir hilft.
+
+1. **Erst hören:** Spiel das ganze Stück einmal mit allen Stimmen und lies
+   mit. So weißt du, wohin es geht.
+2. **Deine Stimme hören:** Tippe auf deine Stimme, damit sie lauter klingt,
+   und hör sie ein- oder zweimal mit.
+3. **Stelle für Stelle:** Wähle eine kurze Stelle (vier bis acht Takte),
+   schalte **Schleife** ein und nimm das Tempo herunter. Sing erst auf
+   *lu* oder summend, dann mit Text. Schneller wird es, wenn es langsam
+   sicher sitzt.
+4. **Zusammensetzen:** Sing die Stellen aneinander, dann das ganze Stück.
+5. **Ohne Hilfe:** Wähle am Ende unter **Meine Stimme** **Ohne diese
+   Stimme** und sing deine Stimme allein zu den anderen.
+   Das ist wie in der Probe.
+
+Lieber oft kurz als selten lang: Zehn Minuten an mehreren Tagen bringen
+mehr als eine Stunde am Abend vor der Probe.
+
+## Was die Chorleitung sieht
+
+Die Chorleitung sieht nicht, ob, wann oder wie du übst. Die App merkt sich
+deine Stimme, Übe-Stellen und Einstellungen nur in deinem Browser. Lädst du
+eine Übe-Datei herunter, steht im Protokoll des Notenarchivs nur, dass ein
+Chormitglied sie an diesem Tag erstellt hat, ohne Konto und ohne Namen.
+Tonhöhe und Aufnahmen bleiben in deinem Browser.
 
 ## Ohne Netz üben
 

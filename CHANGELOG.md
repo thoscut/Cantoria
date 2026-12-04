@@ -10,6 +10,45 @@ All notable changes to this app are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The programme booklet prints lyrics of a confirmed public domain version
+  only without a rights conflict with the persons recorded now, as public
+  links already did.
+- Practice audio of the archive checks the copy as well: a copy of the kind
+  "Preservation copy" is never exported.
+- The programme booklet and the pitch sheet no longer use facts of an older
+  state of a MusicXML file.
+- The incipits in the catalog are readable in the dark theme.
+
+### Changed
+
+- The pitch display describes instead of judging ("on the note", "a little
+  higher", "lower"), without cents, follows the middle of the last readings
+  and says nothing in the first 200 ms of a tone.
+- In the stage view a tap on the notes or Space no longer starts the
+  playback; the pitch display goes off and the lyrics show in full.
+- A tap on the own voice in the bar makes it louder at once.
+- Links for choir members no longer show how often they were opened.
+- Texts for choir members: the practice file note says the log keeps no
+  name, the recorder explains that a new take replaces the last one, the
+  message to the choir suggests listening first and says nobody sees how
+  anyone practises.
+- With an empty catalog the new accession can be opened, and the empty page
+  offers "Record the first piece".
+- German terms of choir practice: "Musikfolge", "Werkgruppe",
+  "Lizenzierter Ausdruck".
+- The guide for choir members explains how to learn a new piece and what
+  the conductor sees.
+
+### Added
+
+- Playback "Without focus voice": every voice but the own one, to sing it
+  as in the rehearsal; also for practice files.
+- Learning the lyrics hides the lyrics under the notes as well, so they are
+  not read there.
+- The remembered passages stand beside "Measures and tempo".
+
 ## [0.18.0] - 2026-11-30
 
 The first version for the Nextcloud app store.

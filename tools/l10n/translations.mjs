@@ -37,6 +37,7 @@ export const singular = {
 	'No catalog yet': 'Noch kein Werkverzeichnis',
 	'The music librarian has not imported the catalog yet.': 'Die Archivverwaltung hat das Werkverzeichnis noch nicht importiert.',
 	'Open archive management': 'Archivverwaltung öffnen',
+	'Record the first piece': 'Erstes Stück erfassen',
 	Close: 'Schließen',
 	Cancel: 'Abbrechen',
 	Save: 'Speichern',
@@ -402,11 +403,11 @@ export const singular = {
 	'Original print': 'Originaldruck',
 	Photocopy: 'Kopie',
 	'Preservation copy': 'Erhaltungskopie',
-	'Licensed print': 'Lizenzausdruck',
+	'Licensed print': 'Lizenzierter Ausdruck',
 	Manuscript: 'Handschrift',
 
 	// ---- server: field labels ----
-	'Work no.': 'Werk-Nr.',
+	'Work no.': 'Werkgruppe',
 	'Notes on the work': 'Anmerkung zum Werk',
 	'Documented performances': 'Aufführungen belegt',
 	'Last performed': 'Zuletzt aufgeführt',
@@ -545,6 +546,7 @@ export const singular = {
 	'All equal': 'Alle gleich',
 	'Focus voice louder': 'Stimme betont',
 	'Focus voice only': 'Nur diese Stimme',
+	'Without focus voice': 'Ohne diese Stimme',
 	'Tempo: {percent} % ({mark})': 'Tempo: {percent} % ({mark})',
 	'{percent} % of the tempo': '{percent} % des Tempos',
 	'Tempo in the score: {mark}': 'Tempo in den Noten: {mark}',
@@ -654,7 +656,7 @@ export const singular = {
 		'Bitte geben Sie den ersten und den letzten Takt an.',
 	],
 	Mode: 'Modus',
-	'A file for every voice needs the mode "focus voice louder" or "focus voice only".': 'Eine Datei je Stimme braucht den Modus „Stimme betont“ oder „Nur diese Stimme“.',
+	'A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".': 'Eine Datei je Stimme braucht den Modus „Stimme betont“, „Nur diese Stimme“ oder „Ohne diese Stimme“.',
 	'Please choose the voice to emphasise.': [
 		'Bitte wähle die Stimme, die betont werden soll.',
 		'Bitte wählen Sie die Stimme, die betont werden soll.',
@@ -1464,7 +1466,7 @@ export const singular = {
 	'This programme is history (performed or imported) and cannot be changed.': 'Dieses Programm ist abgeschlossen (aufgeführt oder importiert) und lässt sich nicht mehr ändern.',
 	'Fix programme': 'Programm festlegen',
 	'Confirm as sung': 'Als gesungen bestätigen',
-	'Song order (CSV)': 'Liederfolge (CSV)',
+	'Song order (CSV)': 'Musikfolge (CSV)',
 	'A concert can be confirmed as sung on or after its date.': 'Ein Konzert lässt sich ab seinem Datum als gesungen bestätigen.',
 	'Add a piece (search by shelf mark or title)': 'Stück hinzufügen (Suche nach Signatur oder Titel)',
 	'No pieces yet.': 'Noch keine Stücke.',
@@ -1608,7 +1610,7 @@ export const singular = {
 	'Questions and checks with a location in the score (page, measures, voice), addressed to a role.': 'Rückfragen und Prüfaufgaben mit Stelle in den Noten (Seite, Takte, Stimme), gerichtet an eine Rolle.',
 	'Proposals inbox': 'Vorschlagseingang',
 	'Changes proposed by tools and transcription rounds wait in an inbox until the catalog librarian accepts them.': 'Änderungsvorschläge von Werkzeugen und Übertragungsrunden warten im Eingang, bis die Rolle „Bestand“ sie übernimmt.',
-	'Programmes with rights warnings and deadlines, confirmation of what was sung, song order and lists.': 'Programme mit Rechtewarnungen und Fristen, Bestätigung des Gesungenen, Liederfolge und Listen.',
+	'Programmes with rights warnings and deadlines, confirmation of what was sung, song order and lists.': 'Programme mit Rechtewarnungen und Fristen, Bestätigung des Gesungenen, Musikfolge und Listen.',
 	'Import of performance lists': 'Import von Aufführungslisten',
 	'Imports an existing list of performances and song lists (.xlsx or .csv); unclear programme lines are resolved by hand.': 'Übernimmt eine vorhandene Liste von Aufführungen und Notenlisten (.xlsx oder .csv); unklare Programmpunkte werden von Hand geklärt.',
 	'Repertoire figures': 'Repertoirezahlen',
@@ -2525,6 +2527,7 @@ export const singular = {
 	'Practice file': 'Übe-Datei',
 	'All voices equal, {tempo}': 'Alle Stimmen gleich, {tempo}',
 	'{voice} alone, {tempo}': '{voice} allein, {tempo}',
+	'Without {voice}, {tempo}': 'Ohne {voice}, {tempo}',
 	'{voice} louder, {tempo}': '{voice} betont, {tempo}',
 	MIDI: 'MIDI',
 	'Make practice file': 'Übe-Datei erstellen',
@@ -2808,9 +2811,9 @@ export const singular = {
 	'Score of {title}': 'Noten von {title}',
 	'"Loop" plays the shown measures again and again.': '„Schleife“ spielt die gezeigten Takte immer wieder.',
 	'Description of the piece': 'Beschreibung des Stücks',
-	'A practice file of the shown measures ({measures}), made in your browser from the playback: {choice}. The voice and how it sounds are set under "Voice, measures and practising". Every practice file is recorded in the audit log of the music archive.': [
-		'Eine Übe-Datei der gezeigten Takte ({measures}), in deinem Browser aus der Wiedergabe erstellt: {choice}. Die Stimme und wie sie klingt, stellst du unter „Stimme, Takte und Üben“ ein. Jede Übe-Datei wird im Protokoll des Notenarchivs vermerkt.',
-		'Eine Übe-Datei der gezeigten Takte ({measures}), in Ihrem Browser aus der Wiedergabe erstellt: {choice}. Die Stimme und wie sie klingt, stellen Sie unter „Stimme, Takte und Üben“ ein. Jede Übe-Datei wird im Protokoll des Notenarchivs vermerkt.',
+	'A practice file of the shown measures ({measures}), made in your browser from the playback: {choice}. The voice and how it sounds are set under "Voice, measures and practising". Every practice file is recorded in the audit log of the music archive, for choir members without account or name.': [
+		'Eine Übe-Datei der gezeigten Takte ({measures}), in deinem Browser aus der Wiedergabe erstellt: {choice}. Die Stimme und wie sie klingt, stellst du unter „Stimme, Takte und Üben“ ein. Jede Übe-Datei wird im Protokoll des Notenarchivs vermerkt, bei Chormitgliedern ohne Konto und Namen.',
+		'Eine Übe-Datei der gezeigten Takte ({measures}), in Ihrem Browser aus der Wiedergabe erstellt: {choice}. Die Stimme und wie sie klingt, stellen Sie unter „Stimme, Takte und Üben“ ein. Jede Übe-Datei wird im Protokoll des Notenarchivs vermerkt, bei Chormitgliedern ohne Konto und Namen.',
 	],
 	'Please choose a piece from the list first.': [
 		'Bitte wähle zuerst ein Stück aus der Liste.',
@@ -2978,7 +2981,7 @@ export const singular = {
 	'Publisher': 'Verlag',
 	'Work number (GEMA)': 'Werknummer (GEMA)',
 	'Revision valid since': 'Stand gilt seit',
-	'The number of the work at the collecting society, e.g. from the GEMA repertoire search. It goes into the song order of a concert.': 'Die Nummer des Werks bei der Verwertungsgesellschaft, z. B. aus der Repertoiresuche der GEMA. Sie steht in der Liederfolge eines Konzerts.',
+	'The number of the work at the collecting society, e.g. from the GEMA repertoire search. It goes into the song order of a concert.': 'Die Nummer des Werks bei der Verwertungsgesellschaft, z. B. aus der Repertoiresuche der GEMA. Sie steht in der Musikfolge eines Konzerts.',
 	// ---- 0.12: one word, one meaning (teilen, not freigeben, for shares) ----
 	'Everyone with a role needs access to this folder in their own Nextcloud, e.g. through a share or a group folder. "Access to the archive folder" shows who cannot open it.': 'Alle mit einer Rolle brauchen in ihrer eigenen Nextcloud Zugriff auf diesen Ordner, z. B. weil er mit ihnen geteilt ist oder in einem Team- bzw. Gruppenordner liegt. „Zugriff auf den Archivordner“ zeigt, wer ihn nicht öffnen kann.',
 	'The app reads files only with the permissions of the person who uses it. Whoever cannot open the archive folder in their own Nextcloud sees the catalog, but no scores, scans or practice files. The check looks at every member of the role groups; it only reads and shares nothing.': 'Die App liest Dateien nur mit den Rechten der Person, die sie benutzt. Wer den Archivordner in der eigenen Nextcloud nicht öffnen kann, sieht das Werkverzeichnis, aber keine Noten, Scans oder Übe-Dateien. Die Prüfung sieht sich jedes Mitglied der Rollengruppen an; sie liest nur und teilt nichts.',
@@ -3281,11 +3284,11 @@ export const singular = {
 		'Das Mikrofon ist an. Singen Sie mit; Ihre Tonhöhe erscheint als Linie neben den Tönen von {voice}.',
 	],
 	'The microphone is off.': 'Das Mikrofon ist aus.',
-	'in tune': 'sauber',
-	'a little high': 'etwas zu hoch',
-	'a little low': 'etwas zu tief',
-	'too high': 'zu hoch',
-	'too low': 'zu tief',
+	'on the note': 'trifft den Ton',
+	'a little higher': 'etwas höher',
+	'a little lower': 'etwas tiefer',
+	'higher': 'höher',
+	'lower': 'tiefer',
 	'{voice}: rest': '{voice}: Pause',
 	'{voice}: {tone}': '{voice}: {tone}',
 	'You: {tone}': 'Gesungen: {tone}',
@@ -3306,6 +3309,7 @@ export const singular = {
 		'Die Wiedergabe startet mit der Aufnahme. Die Aufnahme bleibt in diesem Browser, bis du das Stück verlässt; speichere sie, um sie zu behalten. Nimm Kopfhörer.',
 		'Die Wiedergabe startet mit der Aufnahme. Die Aufnahme bleibt in diesem Browser, bis Sie das Stück verlassen; speichern Sie sie, um sie zu behalten. Nehmen Sie Kopfhörer.',
 	],
+	'A new recording replaces the last one. Your own voice sounds strange in a recording to almost everyone; that is normal.': 'Eine neue Aufnahme ersetzt die letzte. Die eigene Stimme klingt in einer Aufnahme für fast alle fremd; das ist normal.',
 	// ---- milestone 0.15: practising without a network ----
 	'Practice files need a network: the server checks the rights and records each file first. Playing and practising work without one.': 'Übe-Dateien brauchen ein Netz: Der Server prüft zuerst die Rechte und protokolliert jede Datei. Abspielen und Üben gehen auch ohne.',
 	'This link has expired. It is removed from this device at the next start with a network.': 'Dieser Link ist abgelaufen. Er wird beim nächsten Start mit Netz von diesem Gerät entfernt.',
@@ -3381,9 +3385,9 @@ export const singular = {
 	],
 	'Measures and tempo': 'Takte und Tempo',
 	'More for practising': 'Mehr zum Üben',
-	'Starting tones, metronome, transposing, mixer, lyrics, your pitch, remembered passages and recording yourself.': [
-		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, deine Tonhöhe, gemerkte Stellen und Selbst aufnehmen.',
-		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, Ihre Tonhöhe, gemerkte Stellen und Selbst aufnehmen.',
+	'Starting tones, metronome, transposing, mixer, lyrics, your pitch and recording yourself.': [
+		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, deine Tonhöhe und Selbst aufnehmen.',
+		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, Ihre Tonhöhe und Selbst aufnehmen.',
 	],
 	'Tap or click a note to play from there.': [
 		'Tippe oder klicke auf eine Note, um ab dort zu spielen.',
@@ -3583,9 +3587,9 @@ export const singular = {
 		'Meldet euch mit eurem Konto in unserer Nextcloud an. Die Anleitung für Chormitglieder hilft beim ersten Mal: {url}',
 		'Melden Sie sich mit Ihrem Konto in unserer Nextcloud an. Die Anleitung für Chormitglieder hilft beim ersten Mal: {url}',
 	],
-	'Choose your voice there and practise difficult passages with "Loop".': [
-		'Wählt dort eure Stimme und übt schwierige Stellen mit „Schleife“.',
-		'Wählen Sie dort Ihre Stimme und üben Sie schwierige Stellen mit „Schleife“.',
+	'Choose your voice there, listen to the whole piece first, then practise difficult passages slowly with "Loop". Nobody sees whether or how you practise.': [
+		'Wählt dort eure Stimme, hört das Stück zuerst einmal ganz und übt dann schwierige Stellen langsam mit „Schleife“. Niemand sieht, ob oder wie ihr übt.',
+		'Wählen Sie dort Ihre Stimme, hören Sie das Stück zuerst einmal ganz und üben Sie dann schwierige Stellen langsam mit „Schleife“. Niemand sieht, ob oder wie Sie üben.',
 	],
 	'The pieces are only for practising in our choir: please do not pass them on, and delete them when you leave the choir.': [
 		'Die Stücke sind nur zum Üben in unserem Chor: Gebt sie bitte nicht weiter und löscht sie, wenn ihr den Chor verlasst.',

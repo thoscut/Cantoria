@@ -101,6 +101,14 @@ watch(() => props.incipit, draw)
 	stroke: currentcolor;
 }
 
+/* Verovio sets the colour on its inner svg; as in the score views, the
+   notes take the text colour, also in the dark theme (review of
+   4 December 2026, G6) */
+.incipit__svg :deep(svg.definition-scale) {
+	color: currentcolor;
+	fill: currentcolor;
+}
+
 @keyframes incipit-in {
 	to {
 		opacity: 1;
