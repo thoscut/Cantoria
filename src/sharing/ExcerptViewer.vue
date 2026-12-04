@@ -467,6 +467,8 @@ const lyricsVoice = computed(() => {
 /** Reading the lyrics along, and the step of the learning mode */
 const lyricsShown = ref(false)
 const lyricsStep = ref<'0' | '1' | '2' | '3'>('0')
+/** While learning the lyrics, the text under the notes is hidden too: only the line above shows the hints (review of 4 December 2026, P7, PD2) */
+const learningLyrics = computed(() => lyricsShown.value && lyricsStep.value !== '0')
 
 /** Syllables of that voice along the playback (milestone 0.14) */
 const syllables = computed(() => model.value && lyricsVoice.value ? lyricSyllables(model.value, timeline.value, lyricsVoice.value) : [])
@@ -763,6 +765,9 @@ const exportChoice = computed(() => {
 		return mixed
 			? t('cantoria', 'All voices, {tempo}', { tempo })
 			: t('cantoria', 'All voices equal, {tempo}', { tempo })
+	}
+	if (part.mode === 'without') {
+		return t('cantoria', 'Without {voice}, {tempo}', { voice: part.label, tempo })
 	}
 	return part.mode === 'solo'
 		? t('cantoria', '{voice} alone, {tempo}', { voice: part.label, tempo })
@@ -1202,7 +1207,7 @@ onBeforeUnmount(() => {
 				@click="stage ? undefined : onScoreClick($event)">
 				<div ref="pagesElement"
 					class="excerpt-viewer__pages"
-					:class="{ 'excerpt-viewer__pages--playable': canPlay && !stage }"
+					:class="{ 'excerpt-viewer__pages--playable': canPlay && !stage, 'excerpt-viewer__pages--learning': learningLyrics }"
 					role="img"
 					:aria-label="description">
 					<!-- SVG rendered by Verovio in the browser from the MusicXML and cleaned by sanitizeSvg() -->
@@ -1547,6 +1552,11 @@ onBeforeUnmount(() => {
 }
 
 /* A click on a note plays from there */
+/* Learning the lyrics: the syllables under the notes keep their place but are not shown (P7, PD2) */
+.excerpt-viewer__pages--learning :deep(g.verse) {
+	visibility: hidden;
+}
+
 .excerpt-viewer__pages--playable :deep(g.note) {
 	cursor: pointer;
 }

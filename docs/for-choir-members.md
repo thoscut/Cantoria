@@ -27,8 +27,8 @@ with the choir. You only need a browser, no app. The details are in the
 ## Practising your voice
 
 1. In the bar above the notes, tap **Voice, measures and practising**.
-2. Under **My voice**, choose your voice and **Focus voice louder** or
-   **Focus voice only**. This browser remembers your voice: the next piece
+2. Under **My voice**, choose your voice and **Focus voice louder**,
+   **Focus voice only** or **Without focus voice**. This browser remembers your voice: the next piece
    opens with it, unless its link names a voice of its own; a voice Tenor
    also finds Tenor 1.
 3. Under **Measures and tempo**, enter **From measure** and **To measure**,
@@ -57,9 +57,8 @@ A way that works well for most people; take what helps you.
    first, then with the words. Go faster once it sits safely when slow.
 4. **Put it together:** sing the passages one after the other, then the
    whole piece.
-5. **Without help:** at the end, turn your own voice down in the
-   **Mixer** under **More for practising** and sing it alone against the
-   others. That is how it will be in the rehearsal.
+5. **Without help:** at the end, choose **Without focus voice** under
+   **My voice** and sing your voice alone against the others. That is how it will be in the rehearsal.
 
 Often and short beats rarely and long: ten minutes on several days bring
 more than an hour on the evening before the rehearsal.

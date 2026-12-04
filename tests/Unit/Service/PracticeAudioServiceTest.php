@@ -128,6 +128,12 @@ final class PracticeAudioServiceTest extends TestCase {
 		$this->service()->authorize(self::VERSION_ID, $request, self::UID);
 	}
 
+	public function testAFileWithoutTheChosenVoiceIsAllowed(): void {
+		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null,
+			self::callback(static fn (array $values): bool => $values['mode'] === 'without' && $values['voice'] === 'Tenor 1'));
+		$this->service()->authorize(self::VERSION_ID, self::request(['mode' => 'without']), self::UID);
+	}
+
 	public function testATuttiNeedsNoVoice(): void {
 		$this->audit->expects(self::once())->method('record');
 		$this->service()->authorize(self::VERSION_ID, self::request(['voice' => null, 'mode' => 'all']), self::UID);
@@ -184,7 +190,7 @@ final class PracticeAudioServiceTest extends TestCase {
 		yield 'unknown format' => [['format' => 'mp3'], '"%s": value not allowed.'];
 		yield 'no format' => [['format' => null], '"%s": value not allowed.'];
 		yield 'emphasis without a voice' => [['voice' => ' '], 'Please choose the voice to emphasise.'];
-		yield 'every voice, all equal' => [['all_voices' => true, 'mode' => 'all'], 'A file for every voice needs the mode "focus voice louder" or "focus voice only".'];
+		yield 'every voice, all equal' => [['all_voices' => true, 'mode' => 'all'], 'A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".'];
 		yield 'tempo too slow' => [['tempo' => 24], '"%s": value not allowed.'];
 		yield 'tempo too fast' => [['tempo' => 201], '"%s": value not allowed.'];
 		yield 'tempo with decimals' => [['tempo' => 80.5], '"%s": value not allowed.'];

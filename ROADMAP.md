@@ -251,8 +251,8 @@ Befund ist kritisch. Die Berichte liegen außerhalb des Repositorys unter
   Chor hat die App bisher benutzt. Der Kritiker rät zu einem
   Funktionsstopp bis zu einem Pilotbetrieb mit zwei bis drei Chören, zu
   einer Sammelbestätigung der Rechte und dazu, Module zusammenzulegen.
-  Das sind Entscheidungen des Maintainers; sie stehen unten als Vorschlag,
-  nicht als beschlossen.
+  Der Maintainer hat am 4. Dezember 2026 entschieden, ohne Funktionsstopp
+  nach dieser Roadmap weiterzumachen; die übrigen Vorschläge stehen unten.
 - **Technik (X):** Zwei Lücken bei Rechten (Programmheft trotz
   Rechtekonflikt, Übe-Audio ohne Blick auf das Exemplar) und veraltete
   Zahlen aus den Noten nach einer Dateiänderung sind mit PR #26 behoben.
@@ -1186,14 +1186,15 @@ Geräteabnahme.*
 - **Ein Tipp auf die eigene Stimme macht sie lauter**, nicht nur farbig
   (PD1) – *umgesetzt in PR #26.*
 - **Text-Lernmodus im Notenbild:** Ab Stufe 1 auch den Text unter den
-  Noten ausblenden, ein Wort per Tipp aufdecken, eine Stufe „Ohne Text“
-  zum Summen, Stufe je Stück merken (P7, PD2).
+  Noten ausblenden (P7, PD2) – *umgesetzt in PR #26.* Offen: ein Wort per
+  Tipp aufdecken, Stufe je Stück merken.
 - **Zwei Aufnahmen vergleichen:** die vorige Aufnahme bleibt bis zum
   Verlassen des Stücks, „Vorige anhören“ (P6; ein Hinweis, dass eine neue
   Aufnahme die letzte ersetzt, ist in PR #26).
-- **Werkzeuge im Lernweg:** Anfangstöne und gemerkte Stellen zu „Takte und
-  Tempo“, Abspielart „Ohne diese Stimme“ auch in Übe-Dateien, „Ab
-  hier“/„Bis hier“ und Taktnummern an jedem fünften Takt (PD3, PD4, PD8).
+- **Werkzeuge im Lernweg:** gemerkte Stellen bei „Takte und Tempo“ (PD3)
+  und die Abspielart „Ohne diese Stimme“, auch in Übe-Dateien (PD4) –
+  *umgesetzt in PR #26.* Offen: Anfangstöne bei „Takte und Tempo“, „Ab
+  hier“/„Bis hier“ und Taktnummern an jedem fünften Takt (PD3, PD8).
 - **Handy:** Die Übe-Leiste nimmt mehr als die Hälfte des Bildschirms ein;
   eine kompakte Leiste und gemerkte Einstellungen (G4, G5, G13, G14, G17).
 - **„Ohne Netz nutzbar bis …“** sichtbar in „Mit mir geteilt“ und in der
@@ -1348,8 +1349,9 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
 - **Weiter bei Takt …:** der letzte Stand je Stück, nur im eigenen
   Browser, ein überschriebener Wert ohne Verlauf (P10; an der Grenze zu
   „keine Übe-Statistik“, deshalb ausdrücklich ohne Zahl und Verlauf).
-- **Nur Vorschlag, Entscheidung des Maintainers (K):** Funktionsstopp bis
-  zu einem Pilotbetrieb mit zwei bis drei Chören (einer ohne MusicXML),
+- **Vorschläge des Kritikers (K):** Am 4. Dezember 2026 entschieden: kein
+  Funktionsstopp, es geht nach dieser Roadmap weiter. Als Vorschläge
+  bleiben: ein Pilotbetrieb mit zwei bis drei Chören (einer ohne MusicXML),
   eine Sammelbestätigung der Rechte für den Normalfall „gekauft, auf
   Papier“, Voreinstellung „Einfach“ mit Rechten, Benachrichtigungen als
   eigener Abschnitt der Einstellungen, eine Seite „Deine erste Woche“

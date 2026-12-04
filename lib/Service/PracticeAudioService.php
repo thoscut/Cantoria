@@ -30,7 +30,8 @@ class PracticeAudioService {
 	public const ACTION = 'practice_audio';
 	public const FORMATS = ['wav', 'midi'];
 	/** all equal, focus voice louder, focus voice only (as in the score view) */
-	public const MODES = ['all', 'focus', 'solo'];
+	/** `without`: every voice but the chosen one (review of 4 December 2026, PD4) */
+	public const MODES = ['all', 'focus', 'solo', 'without'];
 	/** Tempo in percent of the score's tempo, as the score view offers it */
 	public const TEMPO_MIN = 25;
 	public const TEMPO_MAX = 200;
@@ -192,7 +193,7 @@ class PracticeAudioService {
 		}
 		$allVoices = Input::bool($values['all_voices'] ?? false, 'All voices');
 		if ($allVoices && $mode === 'all') {
-			throw new InvalidInputException('A file for every voice needs the mode "focus voice louder" or "focus voice only".');
+			throw new InvalidInputException('A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".');
 		}
 		if (!$allVoices && $mode !== 'all' && $voice === null) {
 			throw new InvalidInputException('Please choose the voice to emphasise.');

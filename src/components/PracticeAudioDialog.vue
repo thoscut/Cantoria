@@ -111,7 +111,7 @@ const playingSeconds = computed(() => ((countIn.value?.lead ?? 0) + timeline.val
 const scope = ref<'one' | 'all'>('one')
 const voiceKey = ref(props.mode === 'all' ? '' : props.focusKey)
 const singleMode = ref<PlayMode>(props.mode === 'all' || props.focusKey === '' ? 'focus' : props.mode)
-const allMode = ref<PlayMode>(props.mode === 'solo' ? 'solo' : 'focus')
+const allMode = ref<PlayMode>(props.mode === 'solo' || props.mode === 'without' ? props.mode : 'focus')
 const format = ref<PracticeFormat>('wav')
 const channels = ref<'1' | '2'>('1')
 
@@ -195,7 +195,7 @@ const request = computed<PracticeAudioInput>(() => {
 		measure_from: measureForServer(from.value, props.range?.start ?? 0),
 		measure_to: measureForServer(to.value, props.range?.end ?? props.model.measures.length - 1),
 		voice: scope.value === 'one' && part.voice ? voiceForServer(part.label) : null,
-		mode: scope.value === 'all' ? (allMode.value === 'solo' ? 'solo' : 'focus') : part.mode,
+		mode: scope.value === 'all' ? (allMode.value === 'all' ? 'focus' : allMode.value) : part.mode,
 		format: format.value,
 		all_voices: scope.value === 'all',
 		tempo: props.tempoPercent,
@@ -453,11 +453,13 @@ onBeforeUnmount(() => {
 					<NcRadioGroup v-if="voice" v-model="singleMode" :label="t('cantoria', 'Other voices')">
 						<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
 						<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
+						<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
 					</NcRadioGroup>
 				</template>
 				<NcRadioGroup v-else v-model="allMode" :label="t('cantoria', 'In the file of each voice')">
 					<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
 					<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
+					<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
 				</NcRadioGroup>
 
 				<NcRadioGroup v-model="format" :label="t('cantoria', 'Format')">

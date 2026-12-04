@@ -546,6 +546,7 @@ export const singular = {
 	'All equal': 'Alle gleich',
 	'Focus voice louder': 'Stimme betont',
 	'Focus voice only': 'Nur diese Stimme',
+	'Without focus voice': 'Ohne diese Stimme',
 	'Tempo: {percent} % ({mark})': 'Tempo: {percent} % ({mark})',
 	'{percent} % of the tempo': '{percent} % des Tempos',
 	'Tempo in the score: {mark}': 'Tempo in den Noten: {mark}',
@@ -655,7 +656,7 @@ export const singular = {
 		'Bitte geben Sie den ersten und den letzten Takt an.',
 	],
 	Mode: 'Modus',
-	'A file for every voice needs the mode "focus voice louder" or "focus voice only".': 'Eine Datei je Stimme braucht den Modus „Stimme betont“ oder „Nur diese Stimme“.',
+	'A file for every voice needs the mode "focus voice louder", "focus voice only" or "without focus voice".': 'Eine Datei je Stimme braucht den Modus „Stimme betont“, „Nur diese Stimme“ oder „Ohne diese Stimme“.',
 	'Please choose the voice to emphasise.': [
 		'Bitte wähle die Stimme, die betont werden soll.',
 		'Bitte wählen Sie die Stimme, die betont werden soll.',
@@ -2526,6 +2527,7 @@ export const singular = {
 	'Practice file': 'Übe-Datei',
 	'All voices equal, {tempo}': 'Alle Stimmen gleich, {tempo}',
 	'{voice} alone, {tempo}': '{voice} allein, {tempo}',
+	'Without {voice}, {tempo}': 'Ohne {voice}, {tempo}',
 	'{voice} louder, {tempo}': '{voice} betont, {tempo}',
 	MIDI: 'MIDI',
 	'Make practice file': 'Übe-Datei erstellen',
@@ -3383,9 +3385,9 @@ export const singular = {
 	],
 	'Measures and tempo': 'Takte und Tempo',
 	'More for practising': 'Mehr zum Üben',
-	'Starting tones, metronome, transposing, mixer, lyrics, your pitch, remembered passages and recording yourself.': [
-		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, deine Tonhöhe, gemerkte Stellen und Selbst aufnehmen.',
-		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, Ihre Tonhöhe, gemerkte Stellen und Selbst aufnehmen.',
+	'Starting tones, metronome, transposing, mixer, lyrics, your pitch and recording yourself.': [
+		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, deine Tonhöhe und Selbst aufnehmen.',
+		'Anfangstöne, Metronom, Transponieren, Mischpult, Text, Ihre Tonhöhe und Selbst aufnehmen.',
 	],
 	'Tap or click a note to play from there.': [
 		'Tippe oder klicke auf eine Note, um ab dort zu spielen.',

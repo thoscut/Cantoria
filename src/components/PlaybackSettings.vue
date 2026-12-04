@@ -146,6 +146,9 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 					<NcRadioGroupButton value="solo"
 						:label="t('cantoria', 'Focus voice only')"
 						:disabled="!hasFocus" />
+					<NcRadioGroupButton value="without"
+						:label="t('cantoria', 'Without focus voice')"
+						:disabled="!hasFocus" />
 				</NcRadioGroup>
 			</div>
 			<p v-if="canPlay && !hasFocus" class="playback-settings__hint">
@@ -198,6 +201,17 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 					{{ t('cantoria', '"Loop" plays the shown measures again and again.') }}
 				</template>
 			</p>
+			<!-- remembered passages beside the measures they choose: in the order of learning (review of 4 December 2026, PD3) -->
+			<section v-if="canPlay" class="playback-settings__tool" :aria-labelledby="toolIds.marks">
+				<h4 :id="toolIds.marks" class="playback-settings__tool-heading">
+					{{ t('cantoria', 'Remembered passages') }}
+				</h4>
+				<PracticeMarks :piece="marksKey"
+					:from="shownFrom"
+					:to="shownTo"
+					@apply="emit('applyMark', $event)"
+					@announce="emit('announce', $event)" />
+			</section>
 			<div v-if="canPlay" class="playback-settings__row">
 				<!-- the label holds the name only: the hint is the description and is not read twice (D-7) -->
 				<div class="playback-settings__slider">
@@ -252,7 +266,7 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 				</NcButton>
 			</div>
 			<p v-if="!moreShown" class="playback-settings__hint">
-				{{ t('cantoria', 'Starting tones, metronome, transposing, mixer, lyrics, your pitch, remembered passages and recording yourself.') }}
+				{{ t('cantoria', 'Starting tones, metronome, transposing, mixer, lyrics, your pitch and recording yourself.') }}
 			</p>
 			<!-- v-show: a running recording or the microphone go on while folded -->
 			<!-- each tool under a small heading of its own (D25) -->
@@ -291,16 +305,6 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 						:playing="playing"
 						:voice-label="pitchVoiceLabel"
 						:fifths="fifths"
-						@announce="emit('announce', $event)" />
-				</section>
-				<section class="playback-settings__tool" :aria-labelledby="toolIds.marks">
-					<h4 :id="toolIds.marks" class="playback-settings__tool-heading">
-						{{ t('cantoria', 'Remembered passages') }}
-					</h4>
-					<PracticeMarks :piece="marksKey"
-						:from="shownFrom"
-						:to="shownTo"
-						@apply="emit('applyMark', $event)"
 						@announce="emit('announce', $event)" />
 				</section>
 				<section class="playback-settings__tool" :aria-labelledby="toolIds.recorder">

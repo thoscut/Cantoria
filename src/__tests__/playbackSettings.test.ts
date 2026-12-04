@@ -80,7 +80,10 @@ describe('PlaybackSettings', () => {
 		await toggle.trigger('click')
 		expect(toggle.attributes('aria-expanded')).toBe('true')
 		const more = wrapper.find(`#${toggle.attributes('aria-controls')}`)
-		expect(more.findAll('h4').map((heading) => heading.text())).toEqual(['Tones and mixer', 'Lyrics', 'Your pitch while singing', 'Remembered passages', 'Record myself'])
+		expect(more.findAll('h4').map((heading) => heading.text())).toEqual(['Tones and mixer', 'Lyrics', 'Your pitch while singing', 'Record myself'])
+		// the remembered passages stand beside the measures they choose (review of 4 December 2026, PD3)
+		expect(wrapper.findAll('h4').map((heading) => heading.text())).toContain('Remembered passages')
+		expect(more.text()).not.toContain('Remembered passages')
 		for (const section of more.findAll('section')) {
 			const id = section.attributes('aria-labelledby')
 			expect(section.find(`h4#${CSS.escape(id ?? '')}`).exists()).toBe(true)

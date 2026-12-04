@@ -667,7 +667,7 @@ records the export:
 | `copy_id` | the copy shown; must belong to version `{id}` |
 | `measure_from`, `measure_to` | printed numbers of the first and last measure (digits, letters, dots; at most 16 characters) |
 | `voice` | name of the focus voice (at most 100 characters); `null` for a tutti or with `all_voices` |
-| `mode` | `all` (all voices equal), `focus` (focus voice louder), `solo` (focus voice only); `focus` and `solo` need a voice |
+| `mode` | `all` (all voices equal), `focus` (focus voice louder), `solo` (focus voice only), `without` (all but the focus voice); `focus`, `solo` and `without` need a voice |
 | `format` | `wav` or `midi` |
 | `all_voices` | one file per voice plus a tutti; needs `mode` `focus` or `solo` (default `false`) |
 | `tempo` | percent of the score's tempo, 25–200 (default 100) |

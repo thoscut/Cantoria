@@ -41,6 +41,14 @@ All notable changes to this app are documented in this file. The format follows
 - The guide for choir members explains how to learn a new piece and what
   the conductor sees.
 
+### Added
+
+- Playback "Without focus voice": every voice but the own one, to sing it
+  as in the rehearsal; also for practice files.
+- Learning the lyrics hides the lyrics under the notes as well, so they are
+  not read there.
+- The remembered passages stand beside "Measures and tempo".
+
 ## [0.18.0] - 2026-11-30
 
 The first version for the Nextcloud app store.

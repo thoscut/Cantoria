@@ -498,8 +498,9 @@ geladen.
    System „Tenor I/II“). Die hervorgehobene Stimme erscheint farbig mit
    kräftigeren Notenköpfen und Hälsen, die übrigen Stimmen in hellerem Grau;
    der Liedtext ihres Systems bleibt dunkel.
-3. Wähle unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**
-   oder **Nur diese Stimme**. **Tempo, Lautstärke und Üben** öffnet die Regler
+3. Wähle unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**,
+   **Nur diese Stimme** oder **Ohne diese Stimme** (alle anderen Stimmen,
+   zum Singen der eigenen Stimme wie in der Probe). **Tempo, Lautstärke und Üben** öffnet die Regler
    für Tempo und Lautstärke, die Schalter **Wiederholungen spielen** und
    **Mitscrollen** und die Werkzeuge zum Üben (siehe unten).
 4. **Abspielen**, **Pause** und **Stopp** steuern die Wiedergabe.
@@ -577,7 +578,8 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   einer Wiederholung kommt die nächste Strophe. **Text lernen** blendet
   Schritt für Schritt Buchstaben aus: **Einige ausgeblendet**, **Die meisten
   ausgeblendet** und **Nur Anfangsbuchstaben**, wo nur der erste Buchstabe
-  jedes Wortes bleibt.
+  jedes Wortes bleibt. Solange eine dieser Stufen gewählt ist, ist der Text
+  unter den Noten ausgeblendet, damit du ihn nicht dort abliest.
 - **Meine Tonhöhe zeigen** (mit einer hervorgehobenen Stimme) fragt nach dem Mikrofon
   und zeigt über den Noten die Töne der hervorgehobenen Stimme als Kästchen und deinen
   Gesang als Linie, dazu in Worten, etwa „Sopran: A4 · Gesungen: G4,
@@ -2234,10 +2236,10 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
    - **Takte und Tempo**: Gib **Von Takt** und **Bis Takt** an und wähle
      **Takte zeigen**; **Schleife** spielt die gezeigten Takte immer wieder,
      **Alle Takte** zeigt wieder alles. Darunter das Tempo und der
-     **Einzähler**, der einen oder zwei Takte vor der Musik klickt.
+     **Einzähler**, der einen oder zwei Takte vor der Musik klickt, und die
+     gemerkten Stellen.
    - **Mehr zum Üben** (zuerst eingeklappt): Anfangstöne, Metronom,
-     Transponieren, Mischpult, Text, deine Tonhöhe, gemerkte Stellen und
-     Selbst aufnehmen; sie arbeiten wie in der Notenansicht (siehe
+     Transponieren, Mischpult, Text, deine Tonhöhe und Selbst aufnehmen; sie arbeiten wie in der Notenansicht (siehe
      [So übst du mit Anfangstönen, Metronom, Tonhöhe, Mischpult, Stellen und Aufnahmen](#so-übst-du-mit-anfangstönen-metronom-tonhöhe-mischpult-stellen-und-aufnahmen)).
 
    Die Leertaste spielt und hält an. Ein Tipp oder Klick auf eine Note

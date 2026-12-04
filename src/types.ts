@@ -670,7 +670,7 @@ export interface PublicExcerpt {
 export interface MemberPracticeAudioInput {
 	/** name of the emphasised voice; null for all voices equal */
 	voice: string | null
-	mode: 'all' | 'focus' | 'solo'
+	mode: 'all' | 'focus' | 'solo' | 'without'
 	format: 'wav' | 'midi'
 	/** tempo in percent of the score's tempo */
 	tempo: number
@@ -688,7 +688,7 @@ export interface PracticeAudioInput {
 	measure_to: string
 	/** name of the focus voice; null for all voices equal or every voice */
 	voice: string | null
-	mode: 'all' | 'focus' | 'solo'
+	mode: 'all' | 'focus' | 'solo' | 'without'
 	format: 'wav' | 'midi'
 	/** one file per voice plus a tutti (ZIP) */
 	all_voices: boolean

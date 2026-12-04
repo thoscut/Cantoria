@@ -29,7 +29,7 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
 
 1. Tippe in der Leiste über den Noten auf **Stimme, Takte und Üben**.
 2. Unter **Meine Stimme** wählst du deine Stimme und **Stimme betont** (sie
-   ist lauter) oder **Nur diese Stimme**. Dieser Browser merkt sich deine
+   ist lauter), **Nur diese Stimme** oder **Ohne diese Stimme**. Dieser Browser merkt sich deine
    Stimme: Das nächste Stück öffnet mit ihr, außer sein Link nennt eine eigene;
    die Stimme Tenor findet auch Tenor 1.
 3. Unter **Takte und Tempo** gibst du **Von Takt** und **Bis Takt** ein,
@@ -58,8 +58,8 @@ Ein Weg, der für die meisten gut funktioniert; nimm dir, was dir hilft.
    *lu* oder summend, dann mit Text. Schneller wird es, wenn es langsam
    sicher sitzt.
 4. **Zusammensetzen:** Sing die Stellen aneinander, dann das ganze Stück.
-5. **Ohne Hilfe:** Stell am Ende unter **Mehr zum Üben** im **Mischpult**
-   deine eigene Stimme leise und sing sie allein zu den anderen.
+5. **Ohne Hilfe:** Wähle am Ende unter **Meine Stimme** **Ohne diese
+   Stimme** und sing deine Stimme allein zu den anderen.
    Das ist wie in der Probe.
 
 Lieber oft kurz als selten lang: Zehn Minuten an mehreren Tagen bringen
