@@ -157,8 +157,9 @@ zusammengeführt. **Geplant** heißt: noch nicht begonnen.
 | Werkverzeichnis zum Mitnehmen (Modul `portable_catalog`): eine HTML-Datei und ein statisches Paket mit Noten | auf `main`, Version 0.18.0; offen: Abnahme auf echten Geräten | PR #23 |
 | UX- und Design-Review vom 16. November 2026 | Version 0.18.0: 26 von 27 Befunden umgesetzt; offen: ein gemeinsames CSS der Notenansichten (siehe „Nach 1.0“) und die Prüfung auf Geräten und mit Screenreader | PR #21 |
 | Review vom 4. Dezember 2026 (Chorpraxis, Gestaltung, Psychologie, Pädagogik, Kritik, Technik) | die kleinen Punkte umgesetzt (Rechteprüfung von Programmheft und Übe-Audio, Tonhöhenanzeige, Bühnenansicht, Stimmwahl, Texte und Doku); der Rest steht unten als *Ergänzt am 4. Dezember 2026* | PR #26 |
-| Review vom 29. Dezember 2026, Runde 1 (Chorpraxis, Technik, Gestaltung, Psychologie, Pädagogik, Kritik) | die kleinen Punkte umgesetzt (Zahlen aus den Noten, Protokoll und Links der Chormitglieder, Tonhöhe in Lage-Worten, Musikfolge, Leihfrist im Programm, Wörter, „Deine erste Woche“, Gerätecheckliste); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runde 1)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
-| Review vom 29. Dezember 2026, Runde 2 (dieselben sechs Fächer) | die kleinen Punkte umgesetzt (Übe-Dateien ohne Namen auch bei Archivrolle, ehrliche Zusage zum Üben, kein Pfeil an der Tonhöhe, ein Wort je Abspielart, „Weiteres Exemplar dieser Fassung“, Importbericht, Fehlertexte, kürzerer Schnellstart, deutsche Geräte-Prüfung); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runde 2)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
+| Review vom 29. Dezember 2026, Runde 1 (Chorpraxis, Technik, Gestaltung, Psychologie, Pädagogik, Kritik) | die kleinen Punkte umgesetzt (Zahlen aus den Noten, Protokoll und Links der Chormitglieder, Tonhöhe in Lage-Worten, Musikfolge, Leihfrist im Programm, Wörter, „Deine erste Woche“, Gerätecheckliste); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runden 1 bis 3)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
+| Review vom 29. Dezember 2026, Runde 2 (dieselben sechs Fächer) | die kleinen Punkte umgesetzt (Übe-Dateien über „Mit mir geteilt“ ohne Namen, für Archivrollen im Archiv erst in Runde 3; Zusage zum Üben, kein Pfeil an der Tonhöhe, ein Wort je Abspielart, „Weiteres Exemplar dieser Fassung“, Importbericht, Fehlertexte, kürzerer Schnellstart, deutsche Geräte-Prüfung); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runden 1 bis 3)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
+| Review vom 29. Dezember 2026, Runde 3 (dieselben sechs Fächer, letzte Runde) | die kleinen Punkte umgesetzt (Übe-Dateien auf allen Wegen ohne Konto und Namen, auch im Archiv; „Weiteres Exemplar“ mit Fassung im Treffer und Regel; API v1 behält ihre Zahlen; Dauern aus Excel-Zeitzellen; Rückschritte aus Runde 2 behoben; kürzerer Changelog); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runden 1 bis 3)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
 | 1.0 Stabil | geplant; begonnen sind die Lasttests (Sicherung mit 120 000 Zeilen, „Mit mir geteilt“ mit 200 Links) | – |
 
 #### Nächste Version 0.19.0
@@ -166,13 +167,13 @@ zusammengeführt. **Geplant** heißt: noch nicht begonnen.
 Die Version 0.19.0 ist nicht der Meilenstein 0.19; der kam mit 0.18.0.
 In 0.19.0 kommen höchstens diese zehn Punkte (K4):
 
-1. PR #26 und den Zweig `claude/project-thread-ayp26e` nach `main`
-   zusammenführen (K2).
+1. Erster Schritt: diesen Zweig (`claude/project-thread-ayp26e`) und
+   PR #26 nach `main` bringen, als `0.19.0-beta.1` taggen, nicht für den
+   Store; keine weitere Review-Runde auf dem Zweig (K2; K1, Runde 3).
 2. Aus `feature/roles-table-playback-rights` die Rollen-Erklärung neu auf
    `main` setzen; die zwei Module zum Abspielen nur nach Entscheidung (K2).
 3. Strophe wählen für Mitlesen, Text-Lernmodus und gesungene Stimme (PD2).
-4. „Weiteres Exemplar“ im Neuzugang (E3) – *umgesetzt am 29. Dezember
-   2026 (Runde 2)*.
+4. „Weiteres Exemplar“ im Neuzugang (E3) – *umgesetzt (Runden 2 und 3)*.
 5. Voreinstellungen vereinfachen: nur die vier Szenarien in Oberfläche,
    Store-Text und README; „Archiv in Ordnung halten“ mit Neuzugang, Rechten
    und Zusammenführen (K9, K11). Leihmaterial im Neuzugang (E5) wartet.
@@ -182,34 +183,43 @@ In 0.19.0 kommen höchstens diese zehn Punkte (K4):
    das Protokoll sagt, wofür es da ist (P12).
 8. Doku-Test für Knopfnamen in den Abschnitten zum Üben (PD8).
 9. Bilder neu nach den Textänderungen (D17).
-10. Eine Geräteabnahme nach `docs/de/geraete-pruefung.md`, mit Protokoll (K10).
+10. Abnahme mit Menschen und Geräten (`docs/device-check.md`, deutsch
+    `docs/de/geraete-pruefung.md`) vor dem Store-Release, nicht vor dem
+    Merge; mit Protokoll (K10; K3, Runde 3).
 
 Fertig ist 0.19.0, wenn diese Punkte auf `main` sind, die CI grün ist und
-ein Protokoll der Geräteabnahme vorliegt. Was neu dazukommt, wartet auf
-die Version danach.
+ein Protokoll der Abnahme vorliegt. Was neu dazukommt, wartet auf die
+Version danach.
 
-**Offene Entscheidungen des Maintainers** (Review vom 29. Dezember 2026):
+**Offene Entscheidungen des Maintainers** (Runden 1 bis 3; Kürzel ohne
+Zusatz aus Runde 1). *Vorschlag (K12, Runde 3):* eine Frist setzen; was
+bis dahin offen ist, gilt wie vorgeschlagen.
 
-- Patch 0.18.1 nur mit X1, X2 und X5 (K1).
-- Reihenfolge der Zweige: erst PR #26, dann
+- Zweige (K2; K1, Runde 3): erst dieser Zweig, dann
   `feature/roles-table-playback-rights` neu schneiden,
-  `release/0.19.0-dev.1` löschen (K2).
-- `transcription_review` aus der Voreinstellung „Standard“ nehmen (K12).
-- Die fünf maschinellen Sprachen einfrieren; neue Texte erscheinen dort
-  englisch (K13).
-- Welche Felder beim neuen Stück Pflicht sind, etwa Titelquelle und
-  Herkunft (D14).
-- Ob die Konzertseite Rechte und Ordnung in zwei Stufen warnt (P8), auch
-  bei den Warnungen zum Exemplar (P15, Runde 2).
-- Spalten Signatur und Rechtestatus in der Musikfolge (E2).
-- Wortlaut des Abschnitts „Wer entscheidet über die Rechte?“ (P9).
-- *Runde 2:* Name im Protokoll bei Übe-Dateien von Archivrollen (P2
-  Teil 2)? Protokoll nur für Bestand, Betrieb und Lesen (P14)? Alte
-  Protokolldetails und Zählerstände per Reparaturschritt leeren oder nur
-  in der Anzeige kürzen (T2, K10)? Voreinstellungen aus der Oberfläche
-  nehmen (K9)? Wort für den Ausdruck „Notenliste“ (D15); Signatur auf
-  Etiketten als „5-12“ (E11); Dateinamen im Übergabeordner (E13); für
-  Kinder eigenes Konto oder eines je Familie (PD10).
+  `release/0.19.0-dev.1` löschen. Patch 0.18.1 mit X1, X2 und X5 oder
+  ausdrücklich streichen (K1).
+- Sprachen (K13; K10, Runde 3): die fünf maschinellen einfrieren und im
+  Store „unvollständig, rund 80 %“ nennen (539 Texte fehlen) oder einmal
+  vor 0.19.0 nachziehen, danach nur zum Release.
+- Voreinstellung „Standard“: ohne `transcription_review` (K12), mit dem
+  Jahresbericht (Modul „Auswertungen“, E14, Runde 3); nur die vier
+  Szenarien in der Oberfläche (K9, Runde 2).
+- Stück und Konzert: Pflichtfelder wie Titelquelle und Herkunft (D14);
+  Warnungen in zwei Stufen (P8; P15, Runde 2); Spalten Signatur und
+  Rechtestatus in der Musikfolge (E2); eine Dauer aus dem Programm auch an
+  die Fassung, von selbst oder per Kästchen (E8, Runde 3).
+- Protokoll: Übe-Dateien als Tagessumme je Fassung statt einzeln, dann
+  verrät auch die Reihenfolge im Export nichts (T2, Runde 3); Lesekreis
+  nur Bestand, Betrieb und Lesen (P14, Runde 2); alte Details und
+  Zählerstände per Reparaturschritt leeren oder nur in der Anzeige kürzen
+  (T2, K10, Runde 2). Den Namen bei Übe-Dateien von Archivrollen (P2
+  Teil 2, Runde 2) lässt Runde 3 schon weg.
+- Wörter: „Stumm“ statt „Ohne“ als vierte Abspielart (D5, Runde 3); ein
+  Wort für den Ausdruck „Notenliste“ (D15), Signatur auf Etiketten als
+  „5-12“ (E11), Dateinamen im Übergabeordner (E13), Kinder mit eigenem
+  Konto oder einem je Familie (PD10, alle Runde 2); Wortlaut von „Wer
+  entscheidet über die Rechte?“ (P9).
 
 #### Versionen und Reviews
 
@@ -241,13 +251,9 @@ Am 16. November 2026 haben ein UX- und ein Design-Review den Stand auf
 `main` (`0.18.0-dev.1`) noch einmal durchgesehen, diesmal nur die
 Oberfläche: 13 und 14 Befunde, keiner kritisch. Ihre Kürzel tragen einen
 Bindestrich (U-1 bis U-13, D-1 bis D-14) und stehen so auch in den
-Kommentaren im Code. Umgesetzt und auf `main` sind 26 davon: auf den
-geteilten Seiten Ende des Programms, ablaufende Links, leere Zustände,
-Umbruch statt „…“, Druck in Schwarz, Tempoansage und Haken an der Stimme
-(U-1, U-2, U-8 bis U-11, D-1, D-4 bis D-6, D-9); im Archiv die Karte und
-Ansicht für ablaufende Links, Dialoge zum Widerrufen und Verlängern,
-„Schutz“, der Kopf im niedrigen Fenster (WCAG 1.4.10), Regler, Szenarien
-und Raster (U-3 bis U-5, U-7, U-12, D-2, D-7, D-11 bis D-13).
+Kommentaren im Code. Umgesetzt und auf `main` sind 26 davon, alle außer
+D-14 (im CHANGELOG unter 0.18.0: geteilte Seiten, ablaufende Links,
+leere Zustände, Druck, Dialoge, niedriges Fenster, Szenarien).
 
 Offen bleibt D-14, ein gemeinsames CSS der Notenansichten (unter „Nach
 1.0“), und im Browser die Frage, ob im niedrigen Fenster der Fokus unter
@@ -285,43 +291,33 @@ Befund ist kritisch. Die Berichte liegen außerhalb des Repositorys unter
   unabhängig von den Rechten“ braucht vor dem Merge Tests mit einer
   Erhaltungskopie (X4) und angepasste Rechtsseiten (X10).
 
-Am 29. Dezember 2026 haben sechs Gutachten (Runde 1) den Stand von PR #26
-auf dem Zweig `claude/project-thread-ayp26e` gelesen: Chorpraxis (E),
+Am 29. Dezember 2026 haben sechs Gutachten in drei Runden den Zweig
+`claude/project-thread-ayp26e` (auf PR #26) gelesen: Chorpraxis (E),
 Technik (T), Gestaltung (D), Psychologie (P), Pädagogik (PD) und Kritik
-(K). Die Kürzel zählen neu, auch in Runde 2; ein gleiches Kürzel einer
-anderen Runde meint etwas anderes. Die Berichte liegen unter
-`reviews/2026-12-29-runde1/` und `reviews/2026-12-29-runde2/`.
-Die wichtigsten Aussagen der Runde 1:
+(K). Jede Runde prüfte, was die vorige umgesetzt hatte; die Kürzel zählen
+je Runde neu. Die Berichte liegen unter `reviews/2026-12-29-runde1/` bis
+`reviews/2026-12-29-runde3/`, die Gesamtübersicht in
+`reviews/2026-12-29-gesamt.md`. Die wichtigsten Aussagen:
 
-- **Umsetzung prüfen (T, P):** Veraltete Zahlen ohne Prüfsummen (T1),
-  Stimme und Takte der Chormitglieder im Protokoll (T2), gezählte Aufrufe
-  an Chor-Links (T3) und „etwas höher“ als Anweisung (P1); behoben.
-- **Lernen (PD), Archivpraxis (E):** Strophenlieder kennen nur Strophe 1
-  (PD2); ein weiteres Exemplar einer Fassung ließ sich nicht erfassen
-  (E3, in Runde 2 behoben); Punkte vom 4. Dezember fehlten in der Roadmap
-  (E9, nachgetragen).
-- **Wörter (D):** Eine Sache hatte bis zu vier Namen; fast alles ist mit
-  Texten behoben, die Regeln stehen in `docs/design.md`.
-- **Kritik (K):** 0.18.0 hat bekannte Rechtefehler, der Fix liegt in
-  PR #26 (K1); seit dem Release ist nichts zusammengeführt (K2); die
-  nächste Version hatte keinen Umfang (K4). Deshalb steht oben „Nächste
-  Version 0.19.0“.
-
-Runde 2 prüfte, was Runde 1 umgesetzt hat. Die wichtigsten Aussagen:
-
-- **Zusage zum Üben (T1, P2, K1):** Sie galt nicht für Sänger mit einer
-  Archivrolle. Jetzt stehen Übe-Dateien für alle ohne Konto und Namen im
-  Protokoll; der Satz lautet „… sieht nicht, wer von euch übt oder wie“.
-- **Neue Fehler aus Runde 1:** Pfeil an der Tonhöhe als Anweisung (P1,
-  D1), leere Werke durch den Hinweis zum weiteren Exemplar (E1, K2),
-  gespeicherte Aufnahme „nicht gespeichert“ (P5, T8); behoben.
-- **Archivpraxis (E5 bis E11):** Jahresbericht, Inventur und Etiketten
-  passen noch nicht zur Arbeit der Notenwartin; der Importbericht schon.
-- **Kritik (K4, K11):** Runde 1 hat erklärt statt vereinfacht (+42 Texte,
-  +6.239 Wörter Doku, Roadmap +144 Zeilen). Schnellstart und Anleitung
-  für Chormitglieder sind jetzt kürzer, 0.19.0 hat einen Platz für eine
-  Vereinfachung (K9), Prüfpunkte für Geräte stehen nur in der
-  Geräte-Prüfung.
+- **Zusage zum Üben:** Erst standen Stimme und Takte der Chormitglieder
+  im Protokoll (Runde 1, T2). Runde 2 kürzte das nur für „Mit mir
+  geteilt“; Sänger mit Archivrolle üben aber im Archiv (Runde 3, P1).
+  Seit Runde 3 stehen Übe-Dateien auf allen Wegen nur mit Tag, Exemplar
+  und Format im Protokoll, ohne Konto und Namen; Einträge des laufenden
+  Tages sehen Archivrollen nicht (T2).
+- **Neue Fehler aus eigenen Vorschlägen:** „etwas höher“ als Anweisung
+  (Runde 1, P1), dann der Pfeil (Runde 2, P1), leere Werke durch einen
+  Hinweis (Runde 2, E1), „Jedes zweite Wort fehlt“ paarweise und Tipp auf
+  ein Wort in der Bühnenansicht (Runde 3, PD1, T1); alle behoben.
+- **Archivpraxis (E):** „Weiteres Exemplar dieser Fassung“, Importbericht
+  und Dauern aus Excel stimmen jetzt. Strophen (PD2), Jahresbericht,
+  Inventur, Etiketten und Dauern im Programm stehen unten.
+- **Kritik (K):** Runde 1 hat erklärt statt vereinfacht (+42 Texte);
+  Runde 2 und 3 haben Schnellstart (−44 %), Changelog und Texte gekürzt.
+  Der Zweig umfasst 179 Dateien, und kein Mensch hat die gut 20
+  Änderungen an der Übe-Seite auf einem Handy gesehen (Runde 3, K1, K3).
+  Deshalb oben: erst zusammenführen, dann eine Runde mit Menschen und
+  Geräten statt mit Gutachtern.
 
 ### 0.1 Fundament
 
@@ -1227,12 +1223,10 @@ und in Chromium geprüft; der Rest gehört zur Geräte-Prüfung.*
 
 *Ergänzt am 4. Dezember 2026; geplant, außer wo „umgesetzt“ steht.*
 
-- **Tonhöhe beschreiben statt bewerten** (P1), **Bühnenansicht ohne
-  Überraschungen** (P2, P3), **ein Tipp auf die eigene Stimme macht sie
-  lauter** (PD1) – *umgesetzt in PR #26.*
-- **Text-Lernmodus im Notenbild:** Ab Stufe 1 auch den Text unter den
-  Noten ausblenden (P7, PD2) – *umgesetzt in PR #26.* Offen: ein Wort per
-  Tipp aufdecken, Stufe je Stück merken.
+- *Umgesetzt in PR #26:* Tonhöhe beschreiben statt bewerten (P1),
+  Bühnenansicht ohne Überraschungen (P2, P3), Tipp auf die eigene Stimme
+  macht sie lauter (PD1), Text unter den Noten ab Stufe 1 aus (P7, PD2).
+  Offen: ein Wort per Tipp aufdecken, Stufe je Stück merken.
 - **Zwei Aufnahmen vergleichen:** die vorige Aufnahme bleibt bis zum
   Verlassen des Stücks, „Vorige anhören“ (P6; ein Hinweis, dass eine neue
   Aufnahme die letzte ersetzt, ist in PR #26).
@@ -1246,7 +1240,7 @@ und in Chromium geprüft; der Rest gehört zur Geräte-Prüfung.*
   Konzertmappe, hervorgehoben ab sieben Tagen vorher (P9).
 - **Abnahme in einer echten Nextcloud:** Geräte-Prüfung, Teil 3 (X9, X).
 
-*Ergänzt am 29. Dezember 2026 (Runde 1); geplant.*
+*Ergänzt am 29. Dezember 2026 (Runden 1 bis 3); geplant.*
 
 - **Strophe wählen** für Mitlesen, Text-Lernmodus und gesungene Stimme;
   der Link setzt sie vor (PD2).
@@ -1254,19 +1248,17 @@ und in Chromium geprüft; der Rest gehört zur Geräte-Prüfung.*
   Stimm-Knöpfen, mit der kompakten Leiste (PD3).
 - **Eine Übe-Leiste** als gemeinsamer Baustein für Archiv und Sänger, mit
   Takt und Stimm-Chips auch im Archiv; das Tempo nur an einer Stelle (D10,
-  D9).
+  D9); ein Knopfpaar – / + am Transponieren, falls −2 am Handy schwer zu
+  treffen ist (PD2, Runde 3).
 - **Abweichungen auch im Archiv zeigen:** „Transponiert“ und „Mischpult
   geändert“ mit Zurücksetzen auch in der Notenansicht des Archivs (PD5).
 - **Bilder neu** nach den Textänderungen, vor 0.19.0 (D17).
 - **Geräte-Prüfung auf Deutsch** (K10) – *umgesetzt am 29. Dezember 2026
   (Runde 2)*; neue Prüfpunkte kommen dorthin, nicht in die Roadmap.
-
-*Ergänzt am 29. Dezember 2026 (Runde 2); geplant.*
-
-- **Ohne Noten lernen:** „Ganzer Text“ auch ohne Abspielrecht (PD12);
+- **Ohne Noten lernen (Runde 2):** „Ganzer Text“ auch ohne Abspielrecht (PD12);
   Stellen nach Wörtern benennen und finden (PD13b); eine Lernstufe
   „Auswendig“, die die Noten einklappt (PD14).
-- **Klein:** Anstimmzettel mit `beat-unit` („♩. = 60“, D19); ein Test in
+- **Klein (Runde 2):** Anstimmzettel mit `beat-unit` („♩. = 60“, D19); ein Test in
   `usePlayback.test.ts` prüft nur sich selbst (T11).
 
 ### 0.20 Einführen und umsteigen
@@ -1425,9 +1417,12 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   Benachrichtigungen haben schon seit dem 30. Oktober 2026 einen eigenen,
   eingeklappten Abschnitt der Einstellungen.
 
-*Ergänzt am 29. Dezember 2026 (Runde 1); geplant.*
+*Ergänzt am 29. Dezember 2026 (Runden 1 bis 3); geplant.*
 
-- **„Weiteres Exemplar“** (E3) – *umgesetzt am 29. Dezember 2026 (Runde 2)*.
+- **„Weiteres Exemplar“** (E3) – *umgesetzt am 29. Dezember 2026 (Runde 2,
+  geschärft in Runde 3)*. Ein Programmpunkt tauscht sein Exemplar
+  innerhalb derselben Fassung, die Leihwarnung nennt ein vorhandenes
+  (E9, Runde 3).
 - **Leihmaterial im Neuzugang:** „Geliehen von“ und „Zurück bis“; dann ist
   „Herkunft“ nicht Pflicht (E5).
 - **Begriffe in allen Sprachen:** englisch „Work group“ und „Music report“,
@@ -1459,25 +1454,28 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   (K11, Entscheidung K13); `tools/outreach` auslagern oder löschen (K12,
   K15). Vorschlag des Kritikers: auf jede neue Funktion eine Vereinfachung
   in derselben Version (K3).
-
-*Ergänzt am 29. Dezember 2026 (Runde 2); geplant.*
-
-- **Konzert:** Konzert-Detail ordnen, Zustandsschritt primär, „Ausgeben“
+- **Konzert (Runde 2):** Konzert-Detail ordnen, Zustandsschritt primär, „Ausgeben“
   an einem Ort (D4); „keine geltende Fassung“ auch im Katalogfilter nur
   bei mehreren Fassungen (P8); Fristen mit Stand („3 offen“), ohne Offenes
   keine Benachrichtigung, wer packt, steht am Programm (P9, mit F6); die
   Mappenliste druckt „Hefte“ und „Zurück bis“ (E12).
-- **Archiv:** Importbericht als CSV (E6); Etiketten mit Anzahl, ein
+- **Archiv (Runde 2):** Importbericht als CSV (E6); Etiketten mit Anzahl, ein
   kleines Format für Hefte, Zeile „Eigentum“ (E11); bei doppelten Titeln im
   Übergabeordner die Besetzung anhängen (E13).
-- **Chorleitung:** Notizen je Stück an den Chor, Rezept „Probe
+- **Chorleitung (Runde 2):** Notizen je Stück an den Chor, Rezept „Probe
   vorbereiten“ (PD9); Baustein „Information für Eltern“ in den
   Datenschutz-Vorlagen (PD10).
-- **Texte:** 403 je Ursache erklären (D7); eine Längenbremse, die nur
-  sinkt: `LONG_TEXTS` auf 75 mit Pluralen, Zeilengrenzen für Schnellstart
-  und Anleitung für Chormitglieder (K4). Doku-Reste: Benachrichtigungen im
+- **Texte (Runde 2):** 403 je Ursache erklären (D7); eine Längenbremse,
+  die nur sinkt: `LONG_TEXTS` auf 75 mit Pluralen (76 – *umgesetzt in
+  Runde 3*), Zeilengrenzen für Schnellstart und Anleitung für
+  Chormitglieder (K4). Doku-Reste: Benachrichtigungen im
   Administrationshandbuch (T13, P9), „keine Rolle im Notenarchiv“ (P11),
-  Jahresbericht im `user-guide.md` (E9), Anker (D17), zwei ungenutzte Bilder.
+  Anker (D17), zwei ungenutzte Bilder; Jahresbericht im `user-guide.md`
+  (E9) – *umgesetzt in Runde 3*.
+- **Runde 3:** Aufgaben-Status am Handy als Auswahl (D10); bei 412 auf
+  der Mitgliederseite „Deine Einstellungen und gemerkten Stellen
+  bleiben.“ (P5); „min“ im Werkverzeichnis zum Mitnehmen, „Neuzugang“ im
+  Glossar (D13).
 
 ### 1.0 Stabil
 
@@ -1535,27 +1533,29 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   Uhrzeit und Datum (G1, G7, G8, G9); der Nutzertest mit Ungeübten,
   Älteren und einem Jugendchor und mit Fragen nach erlebtem Druck und
   Vertrauen (P, PD); zweite Person im Projekt als Bedingung für 1.0 (K3).
-- *Ergänzt am 29. Dezember 2026 (Runde 1):* Nachträge vom 4. Dezember
-  (E9): ein Feld Anlass/Schlagworte am Werk mit Filter und Importspalte
-  (F9) und „Zurück bis“ bei der Ausgabe im Mappenbuch mit Fällig-Karte
-  (F13), beide vor der stabilen API; eine druckbare Differenzliste der
-  Inventur (F7); Fristen je Art des Auftritts und „Leihmaterial
-  zurückgeben“ nach dem Konzert (F6); bei geliehenem Material Anzahl
-  erhalten, Rückgabetag und Zustand (F1); Verlag und Bestellnummer als
-  eigene Felder, „Druckstation“ im Glossar (F11). Dazu: ein Stück in
-  mehrere Chormappen legen, auch aus dem Programm (E10, vor F7); eine
-  ungefähre Zahl der Sänger im Chorprofil und ein Hinweis im Programm, ob
-  die Noten reichen (E11); Studierbuchstaben als Sprungziel (PD8 vom
-  4. Dezember, PD9); die Katalogfilter aus der Navigation in die Liste
-  (D11, zu G1); `docs/api.md` mit erzeugter Routentabelle und Prüfung in
-  der CI, bis dahin `POST /api/persons/derive` nachtragen, die Eigenschaft
-  `planned` in `Modules.php` streichen (K14, K15).
-- *Ergänzt am 29. Dezember 2026 (Runde 2):* Jahresbericht mit Abgängen und
-  Bestand aus dem Jahresstand (E9); die Inventur fragt nach „vermisst“ und
-  „wieder aktiv“, mit F7 (E10); Protokoll: Zweck und Lesekreis (P12 aus
-  Runde 1, P14) und alte Details und Zählerstände (T2, K10), beide nach
-  Entscheidung; im Nutzertest beobachten, ob der Einzähler vor einem Tipp
-  auf eine Note stört (PD7).
+- *Ergänzt am 29. Dezember 2026 (Runden 1 bis 3):* Nachträge vom 4.
+  Dezember (E9): ein Feld Anlass/Schlagworte am Werk mit Filter und
+  Importspalte (F9) und „Zurück bis“ bei der Ausgabe im Mappenbuch mit
+  Fällig-Karte (F13), beide vor der stabilen API; eine druckbare
+  Differenzliste der Inventur (F7); Fristen je Art des Auftritts und
+  „Leihmaterial zurückgeben“ nach dem Konzert (F6); bei geliehenem
+  Material Anzahl erhalten, Rückgabetag und Zustand (F1); Verlag und
+  Bestellnummer als eigene Felder, „Druckstation“ im Glossar (F11). Dazu:
+  ein Stück in mehrere Chormappen legen, auch aus dem Programm (E10, vor
+  F7); eine ungefähre Zahl der Sänger im Chorprofil und ein Hinweis im
+  Programm, ob die Noten reichen (E11); Studierbuchstaben als Sprungziel
+  (PD8 vom 4. Dezember, PD9); die Katalogfilter aus der Navigation in die
+  Liste (D11, zu G1); `docs/api.md` mit erzeugter Routentabelle und
+  Prüfung in der CI, bis dahin `POST /api/persons/derive` nachtragen, die
+  Eigenschaft `planned` in `Modules.php` streichen (K14, K15). Runde 2:
+  Jahresbericht mit Abgängen und Bestand aus dem Jahresstand (E9); die
+  Inventur fragt nach „vermisst“ und „wieder aktiv“, mit F7 (E10);
+  Protokoll: Zweck und Lesekreis (P12 aus Runde 1, P14) und alte Details
+  und Zählerstände (T2, K10), beide nach Entscheidung; im Nutzertest
+  beobachten, ob der Einzähler vor einem Tipp auf eine Note stört (PD7).
+  Runde 3: den Tag der Übe-Einträge in der Zeitzone der Instanz kürzen
+  statt in UTC (T3); im Nutzertest fragen „Was glaubst du, sieht die
+  Chorleitung von deinem Üben?“ (P11).
 
 ### Nach 1.0
 
