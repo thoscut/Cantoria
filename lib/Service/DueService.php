@@ -152,7 +152,7 @@ class DueService {
 			// The rule of the concert page: a work with one version needs no
 			// choice (review of 29 December 2026, round 2, P8)
 			$withoutValid = [];
-			$perWork = ValidVersionRule::perWork($this->versions->findAllById());
+			$perWork = ValidVersionRule::perWork($this->versions->findAllById(), $this->copies->findAll());
 			foreach ($current as $version) {
 				if (ValidVersionRule::needsChoice($perWork[$version->getWorkId()] ?? null)) {
 					$withoutValid[$version->getWorkId()] = true;

@@ -92,14 +92,33 @@ const scanLabel = computed(() => {
 
 const root = ref<HTMLElement | null>(null)
 
-/** Bring the main switch into view and give it the focus, e.g. from a line at the top of the page (review of 29 December 2026, round 2, D2) */
+/**
+ * Bring the main switch into view and give it the focus, e.g. from a line
+ * at the top of the page (review of 29 December 2026, round 2, D2). A
+ * switch that cannot be changed now cannot take the focus: then the
+ * sentences that say why get it (round 3, T8).
+ */
 function focus(): void {
 	const input = root.value?.querySelector<HTMLInputElement>('input')
-	input?.scrollIntoView({ block: 'center' })
-	input?.focus({ preventScroll: true })
+	const target = input && !input.disabled ? input : root.value
+	target?.scrollIntoView({ block: 'center' })
+	target?.focus({ preventScroll: true })
 }
 
-defineExpose({ focus })
+/**
+ * Keep the piece, as the button at the top of the page says, then show the
+ * switch with its progress (round 3, D2). Before the first piece on an
+ * iPhone or iPad only the switch is shown: its hint about the home screen
+ * comes first.
+ */
+function keep(): void {
+	if (props.allowed && !props.kept && !disabled.value && !(homeScreen && props.firstKeep)) {
+		setKept(true)
+	}
+	focus()
+}
+
+defineExpose({ focus, keep })
 
 /**
  * The main switch.
@@ -124,7 +143,7 @@ function setScan(on: boolean): void {
 </script>
 
 <template>
-	<div ref="root" class="keep-offline">
+	<div ref="root" class="keep-offline" tabindex="-1">
 		<p v-if="!allowed" class="keep-offline__muted">
 			{{ denial || t('cantoria', 'Not available without a network: the rights do not allow downloading it.') }}
 		</p>
@@ -169,6 +188,11 @@ function setScan(on: boolean): void {
 
 .keep-offline p {
 	margin: 0;
+}
+
+/* focused from the top of the page only when the switch cannot take it (T8) */
+.keep-offline:focus {
+	outline: none;
 }
 
 /* the scan belongs to the switch above it */

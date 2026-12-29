@@ -70,7 +70,7 @@ use OCP\IDBConnection;
  *     rows: int, created: int, changed: int, unchanged: int, fieldsChanged: int, notInCsv: list<string>, withMusicxml: int,
  *     preservationCopies: int, rule1Assumed: int, workGroups: int, groupedCopies: int,
  *     distribution: array{rightsStatus: array<string, int>, repertoire: array<string, int>, publication: array<string, int>, status: array<string, int>},
- *     mergeGroups: int, skipped: int, warnings: list<Warning>}
+ *     mergeGroups: int, skipped: int, exampleRow: ?string, warnings: list<Warning>}
  */
 class ImportService {
 	/** Rows of a sheet in which the header with "Signatur" is looked for */
@@ -81,7 +81,6 @@ class ImportService {
 	 * (review of 29 December 2026, round 2, E6).
 	 */
 	private const SKIPPED = [
-		'Row %s is the example row of the template and was not imported.',
 		'Row %s: shelf mark "%s" is a date, not binder and number, and was skipped. Please format the column "Signatur" as text and type the shelf mark again.',
 		'Row %s: shelf mark "%s" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.',
 		'Row %s: shelf mark %s occurs twice and was skipped.',
@@ -141,6 +140,8 @@ class ImportService {
 
 		/** @var list<Warning> $warnings */
 		$warnings = [];
+		// the example row of the template is no skipped row, but a note (review of 29 December 2026, round 3, E6)
+		$exampleRow = null;
 		if ($csv['sheet'] !== null) {
 			$warnings[] = ['Only the sheet "%s" was read; the other sheets of the file are left out.', [$csv['sheet']]];
 		}
@@ -207,7 +208,7 @@ class ImportService {
 					$cells[$name] ??= $fields[$i] ?? '';
 				}
 				if (CatalogCsv::isTemplateExample($cells)) {
-					$warnings[] = ['Row %s is the example row of the template and was not imported.', [$row]];
+					$exampleRow ??= $row;
 					continue;
 				}
 				$where = trim($cells['Signatur'] ?? '') === '' ? $row : $row . ' (' . mb_substr(trim($cells['Signatur']), 0, 20) . ')';
@@ -432,6 +433,7 @@ class ImportService {
 			'distribution' => $distribution,
 			'mergeGroups' => $mergeGroups,
 			'skipped' => count(array_filter($warnings, fn (array $warning): bool => $rank($warning) === 0)),
+			'exampleRow' => $exampleRow,
 			'warnings' => $warnings,
 		];
 	}
@@ -595,6 +597,9 @@ class ImportService {
 		if ($field === 'duration' && preg_match('/^(\d{1,3}):([0-5]\d)$/', trim($text), $m) === 1) {
 			// a duration as m:ss, as the song order writes it (review of 29 December 2026, round 2, E8)
 			$text = (string)((int)$m[1] * 60 + (int)$m[2]);
+		} elseif ($field === 'duration' && preg_match('/^(\d{1,3}):([0-5]\d):([0-5]\d)$/', trim($text), $m) === 1) {
+			// h:mm:ss, also from a cell in a time format (round 3, E5, T10)
+			$text = (string)((int)$m[1] * 3600 + (int)$m[2] * 60 + (int)$m[3]);
 		}
 		$value = match ($info['type']) {
 			Fields::TYPE_NUMBER => preg_match('/^-?\d+$/', trim($text)) === 1 ? (int)trim($text) : $text,

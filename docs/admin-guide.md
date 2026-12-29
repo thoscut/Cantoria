@@ -336,13 +336,7 @@ accession**.
 
    ![The report of a repeated dry run: "Dry run – nothing has been changed yet", 23 rows, no new or changed copies, 7 with MusicXML, 1 internal preservation copy, the distribution of rights status, repertoire and publication, and one warning.](screenshots/import-report.png)
 
-   The picture shows the catalog file of the demo archive imported a second
-   time: all 23 rows are unchanged, and the warning says that a value set
-   in the app is kept.
-
-2. Check the report: rows, new and changed copies, copies with MusicXML,
-   internal preservation copies, the distribution of rights status,
-   repertoire and publication, and warnings.
+2. Check the report, above all the skipped rows and the warnings.
 3. **Import now**. Before an import into a catalog that already holds data,
    the app stores a snapshot of the previous state: in `_cantoria-app`
    without accounts and internal preservation copies, and complete in the
@@ -379,6 +373,10 @@ accession**.
    catalog then holds it twice, and the valid version cannot be chosen.
    Open **Merge** (module "Merging works", off in the preset **Simple**) and
    merge what is one work (user guide, "Merging works and moving copies").
+7. **Derive contributors:** **Archive management** → **Import persons** →
+   **Derive contributors from the catalog**
+   ([below](#deriving-contributors-from-the-catalog)). Only then does the
+   app propose protection terms.
 
 > [!IMPORTANT]
 > An import never takes the decisions that belong to people: it does not
@@ -488,7 +486,7 @@ skipped as unknown; rename it like this:
 | `copy.copies_count` | number of copies | `6` |
 | `version.scoring` | scoring | `SATB` |
 | `version.language` | language | `German` |
-| `version.duration` | duration in seconds or as minutes:seconds | `210` or `3:30` |
+| `version.duration` | duration in seconds, as m:ss or h:mm:ss, also from cells in a time format (there `3:30` means three hours: write `0:03:30`) | `210`, `3:30` or `0:03:30` |
 | `version.society_work_no` | work number (GEMA) | |
 
 MusicXML that a notation scanner produced, for example a score MuseScore
@@ -662,8 +660,8 @@ notifications. A notification is withdrawn when the matter is resolved.
 | License ending or ended | catalog role | daily check: ends within 30 days or has ended |
 | New question or task | the addressed role | when it is created |
 | Answer to apply | catalog role | when a task is answered |
-| Concert deadline | conductor and catalog role | 10, 8 and 6 weeks before a planned concert |
-| Confirm what was sung | conductor | after the date of the concert |
+| Concert deadline | conductor and catalog role; "Clarify the rights of all pieces" catalog role only | 10, 8 (rights) and 6 weeks before a planned concert |
+| Confirm what was sung | conductor and catalog role | after the date of the concert |
 | Protection term ended | catalog role | daily check: marked protected, but public domain by the life dates |
 | Public domain in doubt | catalog role | daily check: confirmed public domain, but protected by the suggestion after a change of persons or life dates |
 | File changed without modification | catalog role | when the checksum job finds a deviation |
@@ -816,10 +814,10 @@ What the app stores about people:
   in the app; the name stays as long as a version needs it for the rights.
 - **Choir members.** The folder book (section 15) stores the name or the
   Nextcloud account of the person who has a choir folder and notes about
-  the loan. Practice audio files of choir members are recorded with the role,
-  the copy and the format only, without account or name (since 0.11; older
-  entries were anonymised on the update) and without voice, measures or
-  tempo, with the day instead of the time. Internal and public links count
+  the loan. Practice files are recorded with the day, the copy and the
+  format only, without account or name, also when an archive role makes
+  them, and without voice, measures or tempo; the audit log shows the
+  entries of the current day only from the next day on. Internal and public links count
   calls without recording who opened them; links for choir members count
   none.
 - **On the devices.** Practice settings and pieces kept "available without
@@ -1153,8 +1151,8 @@ GDPR), check where the data are processed (Art. 44 ff. GDPR) and record the
 agent in your register of processing activities. With the role "Proposals
 (tools)" the agent reads the catalog, the register of persons (for living
 persons only the year of birth) and the audit log without the folder book;
-practice audio of choir members appears there only with copy and format,
-without account or name.
+practice files appear there only with copy and format, without account or
+name.
 
 To stop all agents at once, switch the module off: the interface answers
 404 immediately. Deleting an app password or the account ends the access of
@@ -1424,8 +1422,8 @@ this device** removes everything from the device. For the e-mail
 invitation you can give the parents' address.
 
 One account per child or one per family: both work. With a family account,
-siblings in the same browser share the remembered voice and the practice
-settings. Which of the two the guide recommends is not decided yet.
+siblings in the same browser share the remembered voice, the practice
+settings and what is marked **New**: whoever opens first sees it.
 
 ## 15. Folder book: retention period
 

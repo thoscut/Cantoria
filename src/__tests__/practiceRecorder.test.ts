@@ -77,7 +77,7 @@ describe('PracticeRecorder', () => {
 		})
 		await button('Record again').trigger('click')
 		await flushPromises()
-		dialogButton('Save first').click()
+		dialogButton('Save and record again').click()
 		await flushPromises()
 		click.mockRestore()
 		expect(downloads).toEqual(['Abendlied_recording.webm'])
@@ -98,6 +98,26 @@ describe('PracticeRecorder', () => {
 		await flushPromises()
 		expect(started).toBe(2)
 		expect(document.body.textContent).not.toContain('A new recording replaces it.')
+	})
+
+	it('waits for "Record again" after saving on an iPhone, where the download asks in a sheet (round 3, D8)', async () => {
+		const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+		try {
+			const { wrapper, button } = await recorded()
+			await button('Record again').trigger('click')
+			await flushPromises()
+			dialogButton('Save and record again').click()
+			await flushPromises()
+			expect(started).toBe(1)
+			expect(document.activeElement?.textContent?.trim()).toBe('Record myself')
+			// where to look, instead of "save it" (round 3, K7)
+			expect(wrapper.text()).toContain('Saved? Look for the recording in "Files"')
+			expect(wrapper.text()).not.toContain('save it to keep it')
+		} finally {
+			agent.mockRestore()
+			click.mockRestore()
+		}
 	})
 
 	it('gives one thing to listen for', async () => {

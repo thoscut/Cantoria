@@ -108,7 +108,8 @@ creates an account and refuses to run when the catalog is not empty.
   - [SECURITY.md](SECURITY.md) describes the design.
 - A schema change or a new route needs a new version in `appinfo/info.xml`,
   `package.json` and `package-lock.json`; see [docs/release.md](docs/release.md).
-- Add user-visible changes to `CHANGELOG.md` under `[Unreleased]`.
+- Add what users notice to `CHANGELOG.md` under `[Unreleased]`, briefly and
+  without review codes; replace an older line on the same thing.
 - Update the documentation in `docs/` when you change what users see, always
   in both languages: the user guide and the administration guide exist in
   English (`docs/user-guide.md`, `docs/admin-guide.md`) and German

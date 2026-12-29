@@ -61,12 +61,15 @@ export function heardVoice(voice: Voice | null, mode: string): string | null {
 }
 
 /**
- * Whether the mixer changes anything.
+ * Whether the mixer changes anything. The voice that plays louder or alone
+ * stays at 100 % whatever is stored for it, so it changes nothing (review
+ * of 29 December 2026, round 3, T8, D9).
  *
  * @param mix - level per voice in percent
+ * @param heard - key of that voice, from heardVoice()
  */
-export function mixChanged(mix: Mix): boolean {
-	return Object.values(mix).some((level) => level !== 100)
+export function mixChanged(mix: Mix, heard: string | null = null): boolean {
+	return Object.entries(mix).some(([key, level]) => key !== heard && level !== 100)
 }
 
 /**

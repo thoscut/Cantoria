@@ -97,6 +97,7 @@ final class DueServiceTest extends TestCase {
 		$copyMapper = $this->createStub(CopyMapper::class);
 		$copyMapper->method('countReturnDue')->willReturnCallback(fn (string $until): int => count(array_filter($copies,
 			fn (Copy $copy): bool => $copy->getReturnDate() !== null && $copy->getReturnDate() <= $until && $copy->getStatus() !== 'retired')));
+		$copyMapper->method('findAll')->willReturn($copies);
 		$versionMapper = $this->createStub(WorkVersionMapper::class);
 		$versionMapper->method('findAllById')->willReturn($versions);
 		$workMapper = $this->createStub(WorkMapper::class);
@@ -201,14 +202,18 @@ final class DueServiceTest extends TestCase {
 			$works[$id]->setRepertoireImport('aktuell');
 		}
 		$versions = [];
-		// work 1: one version; work 2: two, none valid; work 3: two, one valid
-		foreach ([11 => [1, false], 21 => [2, false], 22 => [2, false], 31 => [3, true], 32 => [3, false]] as $id => [$work, $valid]) {
+		$copies = [];
+		// work 1: one version and one left empty (round 3, K5); work 2: two, none valid; work 3: two, one valid
+		foreach ([11 => [1, false], 12 => [1, false], 21 => [2, false], 22 => [2, false], 31 => [3, true], 32 => [3, false]] as $id => [$work, $valid]) {
 			$versions[$id] = new WorkVersion();
 			$versions[$id]->setId($id);
 			$versions[$id]->setWorkId($work);
 			$versions[$id]->setValidSince($valid ? '2026-01-01' : null);
+			if ($id !== 12) {
+				$copies[] = Copy::fromParams(['id' => $id, 'versionId' => $id, 'status' => 'active']);
+			}
 		}
-		$cards = $this->service([Roles::CONDUCTOR], versions: $versions, works: $works)->forUser('carla')['cards'];
+		$cards = $this->service([Roles::CONDUCTOR], copies: $copies, versions: $versions, works: $works)->forUser('carla')['cards'];
 		$valid = array_values(array_filter($cards, fn (array $card): bool => $card['key'] === 'valid_missing'));
 		self::assertSame(1, $valid[0]['count'] ?? null, 'only work 2');
 		self::assertFalse(ValidVersionRule::needsChoice(null));

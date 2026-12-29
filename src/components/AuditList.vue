@@ -15,7 +15,7 @@ import { computed, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import { displayAuditValue, formatDateTime } from '../format.ts'
+import { displayAuditValue, formatDate, formatDateTime } from '../format.ts'
 import { MODE_WORDS } from '../practiceLabels.ts'
 import { reviewStatusLabel } from '../review.ts'
 import { fieldInfo, fieldLabel } from '../store.ts'
@@ -201,6 +201,23 @@ function value(entry: AuditEntry, value: string | null): string {
 	return displayAuditValue(info, value)
 }
 
+/**
+ * Entries of choir members keep only the day, cut at 00:00 UTC by the
+ * server (milestone 0.11): the day of that, without a time, which would
+ * read as "01:00" or a day too early in the local zone (review of
+ * 29 December 2026, round 3, T3).
+ *
+ * @param entry - the entry
+ */
+function when(entry: AuditEntry): { iso: string, text: string } {
+	const iso = new Date(entry.time * 1000).toISOString()
+	if (entry.roles === 'member') {
+		const day = iso.slice(0, 10)
+		return { iso: day, text: formatDate(day) }
+	}
+	return { iso, text: formatDateTime(entry.time) }
+}
+
 function who(entry: AuditEntry): string {
 	if (!entry.user_name && !entry.user_id && entry.roles === 'member') {
 		// Choir members are recorded without account or name (milestone 0.11)
@@ -224,7 +241,7 @@ function who(entry: AuditEntry): string {
 			<li v-for="entry in shown" :key="entry.id" class="audit-list__item">
 				<div class="audit-list__head">
 					<strong :title="entry.user_id ?? undefined">{{ who(entry) }}</strong>
-					<time :datetime="new Date(entry.time * 1000).toISOString()">{{ formatDateTime(entry.time) }}</time>
+					<time :datetime="when(entry).iso">{{ when(entry).text }}</time>
 				</div>
 				<div class="audit-list__subject">
 					{{ subject(entry) }}

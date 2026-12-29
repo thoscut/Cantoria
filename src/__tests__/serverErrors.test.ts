@@ -53,7 +53,21 @@ describe('messages for failed requests', () => {
 
 	it('do not show the raw text of a fault in the browser', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {})
-		expect(errorMessage(new TypeError('Failed to fetch'))).toBe('An unexpected error occurred.')
+		// not the person's fault, with the next step (round 3, P6)
+		expect(errorMessage(new TypeError('Failed to fetch'))).toBe('That did not work; it is not your fault. Reload the page; if it happens again, say when it was.')
 		expect(errorMessage(new Error('Please enter a date.'))).toBe('Please enter a date.')
+	})
+
+	it('say "no connection" for a fault without a network, as for keeping pieces (round 3, K11)', () => {
+		const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+		try {
+			expect(errorMessage(new TypeError('Failed to fetch'))).toBe('The server cannot be reached. Please check your connection.')
+		} finally {
+			online.mockRestore()
+		}
+	})
+
+	it('give the next step first for an expired token (round 3, P5)', () => {
+		expect(statusMessage(412)).toBe('Please reload the page and try again; if you just typed something, copy it first.')
 	})
 })

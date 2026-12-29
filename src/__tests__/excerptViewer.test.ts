@@ -77,6 +77,8 @@ const MODEL = {
 		{ key: '2.1', name: 'Alt', part: 'Alt', number: 1, members: [{ staff: 2, layer: 1 }], notes: 1 },
 	],
 	notesByMeasure: [[], []],
+	straightOrder: [0, 1],
+	timing: { measures: [], notes: new Map() },
 	ties: [],
 	pickup: false,
 	signatures: { fifths: 0, time: '4/4' },
@@ -99,6 +101,7 @@ vi.mock('../score/model.ts', async (original) => ({
 }))
 
 const { default: ExcerptViewer } = await import('../sharing/ExcerptViewer.vue')
+const { default: PracticeLyrics } = await import('../components/PracticeLyrics.vue')
 
 /**
  * The view of a piece, loaded.
@@ -146,6 +149,15 @@ describe('ExcerptViewer', () => {
 		await alt.trigger('click')
 		expect(alt.attributes('aria-pressed')).toBe('false')
 		expect(wrapper.text()).toContain('No voice chosen: all voices play equally.')
+	})
+
+	it('adds no word to the chosen chip for "All equal" (round 3, P12)', async () => {
+		const wrapper = await viewer()
+		await chip(wrapper, 'Alt').trigger('click')
+		await wrapper.findAll('input[type="radio"]').find((input) => input.attributes('value') === 'all')!.setValue(true)
+		await nextTick()
+		expect(chip(wrapper, 'Alt').attributes('aria-pressed')).toBe('true')
+		expect(chip(wrapper, 'Alt').find('.excerpt-viewer__chip-mode').exists()).toBe(false)
 	})
 
 	it('remembers the way of playing per piece (PD4)', async () => {
@@ -205,6 +217,19 @@ describe('ExcerptViewer', () => {
 		expect(FakePlayer.all.some((player) => player.isPlaying)).toBe(true)
 	})
 
+	it('makes no sound on stage or while recording by a tap on a word (round 3, T1, D12)', async () => {
+		const wrapper = await viewer({ stage: true })
+		await chip(wrapper, 'Alt').trigger('click')
+		const lyrics = () => wrapper.findComponent(PracticeLyrics)
+		expect(lyrics().props('playable')).toBe(false)
+		await wrapper.setProps({ stage: false })
+		expect(lyrics().props('playable')).toBe(true)
+		const vm = wrapper.vm as unknown as { $: { setupState: { recorderState: string } } }
+		vm.$.setupState.recorderState = 'recording'
+		await nextTick()
+		expect(lyrics().props('playable')).toBe(false)
+	})
+
 	it('says "Pickup" for the measure 0 (D9)', async () => {
 		MODEL.measures[0].number = '0'
 		try {
@@ -243,7 +268,7 @@ describe('ExcerptViewer', () => {
 
 	it('says to choir members what the conductor does not see, beside the voice (round 2, P4, K1)', async () => {
 		const member = await viewer({ rememberVoice: true })
-		expect(member.find('.excerpt-viewer__controls').text()).toContain('The conductor does not see who of you practises or how.')
+		expect(member.find('.excerpt-viewer__controls').text()).toContain('The conductor does not see who practises.')
 		member.unmount()
 		const elsewhere = await viewer()
 		expect(elsewhere.text()).not.toContain('The conductor does not see')

@@ -41,11 +41,13 @@ none of it changes or deletes a file.
 3. **File sync:** **Archive management** → **Run file sync**. Many files
    that cannot be assigned to a copy almost always mean: the names do not
    start with the shelf mark. Rename them and run the sync again.
-4. **Confirm the first ten pieces:** take the pieces the choir is singing
+4. **Derive contributors:** **Archive management** → **Import persons** →
+   **Derive contributors from the catalog**. Then the app proposes
+   protection terms.
+5. **Confirm the first ten pieces:** take the pieces the choir is singing
    now and confirm their rights (see [Confirming rights](#confirming-rights)).
-   The rest can wait.
-5. **What comes next:** for confirmed pieces the conductor can play the
-   score, make practice files and, where switched on, share with the choir.
+   The rest can wait. Then the conductor can play them, make practice files
+   and, where switched on, share them with the choir.
 
 More on the import, also on duplicates and the way back, is in the
 [administration guide](admin-guide.md#4-first-import).
@@ -79,9 +81,9 @@ German copyright law; they are no legal advice.
 2. Choose the **Archive binder**. The app suggests the next free number;
    numbers are never given again.
 3. Enter title, composer, title source, date of accession and provenance.
-   If the form names a piece with a similar title by the same composer,
-   check whether you only hold another copy of it. If the app suggests an
-   existing version, record it there.
+   If the form names a similar piece: only bought more booklets? Then raise
+   **Number of originals** there. A stack of its own with its own shelf
+   mark, such as hired material: **Further copy of this version**.
 4. Choose **Record accession**. The label goes onto the label sheet below.
 
 ### Backup

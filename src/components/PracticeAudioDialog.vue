@@ -357,7 +357,7 @@ async function create(): Promise<void> {
 			console.error('Practice audio: the file could not be made', caught)
 			finish(caught instanceof RangeError
 				? t('cantoria', 'The files are too large. Please choose fewer measures.')
-				: t('cantoria', 'The file could not be made in this browser.'))
+				: t('cantoria', 'The file could not be made in this browser. Please try MIDI instead of WAV, or another browser.'))
 		}
 	} finally {
 		controller = null

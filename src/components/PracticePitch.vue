@@ -257,7 +257,8 @@ const words = computed(() => {
 				: t('cantoria', 'Show my pitch') }}
 		</NcCheckboxRadioSwitch>
 		<!-- two sentences at most: before switching on what it uses, once on what helps;
-		     the headphones once for the pitch and the recording below (review of 29 December 2026, round 2, P6, D12) -->
+		     the headphones are said once above the pitch and the recording, also while
+		     the pitch is on (review of 29 December 2026, round 2, P6, D12; round 3, P10) -->
 		<p class="practice-pitch__hint">
 			<template v-if="voiceLabel && shown">
 				{{ t('cantoria', 'The line sways with vibrato and at the start of a tone; that is normal. Other voices in the room disturb the display.') }}
@@ -266,7 +267,6 @@ const words = computed(() => {
 				{{ voiceLabel
 					? t('cantoria', 'Uses the microphone while it is on; nothing is recorded or kept.')
 					: t('cantoria', 'Choose a voice to compare your pitch with it.') }}
-				{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
 			</template>
 		</p>
 		<p v-if="problem" class="practice-pitch__hint">

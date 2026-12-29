@@ -54,8 +54,9 @@ const emit = defineEmits<{
 			<NcButton variant="tertiary" @click="emit('discard')">
 				{{ t('cantoria', 'Record again without saving') }}
 			</NcButton>
+			<!-- two steps, both in the name (round 3, D8) -->
 			<NcButton variant="primary" @click="emit('save')">
-				{{ t('cantoria', 'Save first') }}
+				{{ t('cantoria', 'Save and record again') }}
 			</NcButton>
 		</template>
 		<template v-else #actions>

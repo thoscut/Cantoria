@@ -17,6 +17,7 @@ use OCA\Cantoria\Db\PersonMapper;
 use OCA\Cantoria\Db\WorkMapper;
 use OCA\Cantoria\Db\WorkVersion;
 use OCA\Cantoria\Db\WorkVersionMapper;
+use OCA\Cantoria\Exception\InvalidInputException;
 use OCA\Cantoria\Exception\NotFoundException;
 use OCA\Cantoria\Service\AppSettings;
 use OCA\Cantoria\Service\AuditLog;
@@ -31,6 +32,7 @@ use OCP\IL10N;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,6 +75,70 @@ final class FurtherCopyTest extends TestCase {
 		$this->expectException(NotFoundException::class);
 		$this->service($versions, $this->createStub(WorkMapper::class), $this->createStub(CopyMapper::class))
 			->create(self::DATA, null, 'librarian');
+	}
+
+	public function testAPreservationCopyGetsNoFurtherCopy(): void {
+		// The new copy would become a preservation copy too and vanish for the
+		// singers, also a bought print (review of 29 December 2026, round 3, E3/T4).
+		$version = new WorkVersion();
+		$version->setId(7);
+		$version->setWorkId(3);
+		$version->setPreservationCopy(true);
+		$versions = $this->createMock(WorkVersionMapper::class);
+		$versions->method('find')->willReturn($version);
+		$versions->expects(self::never())->method('update');
+		$copies = $this->createMock(CopyMapper::class);
+		$copies->expects(self::never())->method('insert');
+		$this->expectException(InvalidInputException::class);
+		$this->expectExceptionMessage('An internal preservation copy gets no further copies. Enter the new copy as a new piece.');
+		$this->service($versions, $this->createStub(WorkMapper::class), $copies)->create(self::DATA, null, 'librarian');
+	}
+
+	/**
+	 * @return iterable<string, array{0: string, 1: string}>
+	 */
+	public static function fieldsOfTheVersion(): iterable {
+		yield 'rights status' => ['rights_status', 'Rights status'];
+		yield 'kind of version' => ['version_kind', 'Kind of version'];
+		yield 'arranger' => ['arranger_text', 'Arranger / lyrics'];
+		yield 'publisher' => ['publisher', 'Publisher / order no.'];
+	}
+
+	#[DataProvider('fieldsOfTheVersion')]
+	public function testFieldsOfTheVersionAreRefusedNotDropped(string $field, string $label): void {
+		$version = new WorkVersion();
+		$version->setId(7);
+		$version->setWorkId(3);
+		$versions = $this->createMock(WorkVersionMapper::class);
+		$versions->method('find')->willReturn($version);
+		$versions->expects(self::never())->method('update');
+		$value = $field === 'rights_status' ? 'protected' : ($field === 'version_kind' ? 'arrangement' : 'Someone');
+		try {
+			$this->service($versions, $this->createStub(WorkMapper::class), $this->createStub(CopyMapper::class))
+				->create(self::DATA + [$field => $value], null, 'librarian');
+			self::fail('refused');
+		} catch (InvalidInputException $e) {
+			self::assertSame('"%s" belongs to the version and cannot be given for a further copy.', $e->getMessage());
+			self::assertSame([$label], $e->getParameters());
+		}
+	}
+
+	public function testEmptyFieldsOfTheVersionAreFine(): void {
+		$version = new WorkVersion();
+		$version->setId(7);
+		$version->setWorkId(3);
+		$versions = $this->createStub(WorkVersionMapper::class);
+		$versions->method('find')->willReturn($version);
+		$versions->method('update')->willReturnArgument(0);
+		$copies = $this->createStub(CopyMapper::class);
+		$copies->method('findAll')->willReturn([]);
+		$copies->method('insert')->willReturnCallback(function (Copy $copy): Copy {
+			$copy->setId(11);
+			return $copy;
+		});
+		$result = $this->service($versions, $this->createStub(WorkMapper::class), $copies)
+			->create(self::DATA + ['publisher' => '', 'arranger_text' => null], null, 'librarian');
+		self::assertSame(7, $result['versionId']);
 	}
 
 	private function service(WorkVersionMapper $versions, WorkMapper $works, CopyMapper $copies): CopyAssistantService {

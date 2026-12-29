@@ -74,6 +74,32 @@ class AuditLog {
 	}
 
 	/**
+	 * Prepares entries for reading (the audit list, the history of a piece):
+	 * practice audio files recorded without an account leave out their id,
+	 * whose order would place them between entries with a time, and those of
+	 * the current day are not shown yet, so that nobody can watch them come in
+	 * (review of 29 December 2026, round 3, T2). Their id becomes a negative
+	 * number taken from the random operation id: unique, but in no order.
+	 *
+	 * @param list<AuditEntry> $entries
+	 * @return list<AuditEntry>
+	 */
+	public static function forReaders(array $entries, int $now): array {
+		$today = $now - $now % 86400;
+		$shown = [];
+		foreach ($entries as $entry) {
+			if ($entry->getUserId() === null && $entry->getAction() === PracticeAudioService::ACTION) {
+				if ($entry->getTime() >= $today) {
+					continue;
+				}
+				$entry->setId(-1 - crc32($entry->getOperation()));
+			}
+			$shown[] = $entry;
+		}
+		return $shown;
+	}
+
+	/**
 	 * @param list<string> $roles
 	 */
 	private function write(string $operation, ?string $uid, array $roles, int $time, string $objectType, ?int $objectId, string $action,

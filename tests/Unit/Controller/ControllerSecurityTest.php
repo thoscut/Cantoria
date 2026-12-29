@@ -580,8 +580,17 @@ final class ControllerSecurityTest extends TestCase {
 
 		$off = $this->pageController(false, true, false)->index();
 		self::assertSame(Http::STATUS_FORBIDDEN, $off->getStatus(), 'module switched off: no page');
+		// The heading says what is the case, only the guide for choir members
+		// (review of 29 December 2026, round 3, D15, P3)
+		self::assertSame('Switched off at the moment', $off->getParams()['heading'] ?? null);
+		self::assertArrayNotHasKey('guideUrl', $off->getParams());
+		self::assertArrayNotHasKey('archiveMessage', $off->getParams());
 		$stranger = $this->pageController(false, false, true)->index();
 		self::assertSame(Http::STATUS_FORBIDDEN, $stranger->getStatus());
+		self::assertSame('Not activated yet', $stranger->getParams()['heading'] ?? null);
+		self::assertArrayHasKey('membersGuideUrl', $stranger->getParams());
+		self::assertArrayHasKey('archiveMessage', $stranger->getParams());
+		self::assertArrayHasKey('guideUrl', $stranger->getParams());
 		$both = $this->pageController(true, true, true)->index();
 		self::assertSame('index', $both->getTemplateName(), 'an archive role gets the archive');
 	}

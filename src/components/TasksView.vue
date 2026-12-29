@@ -75,7 +75,7 @@ const STATUS_CHOICES = computed(() => [
 	{ value: 'open', label: t('cantoria', 'Only open') },
 	{ value: 'answered', label: t('cantoria', 'Only answered') },
 	{ value: 'closed', label: t('cantoria', 'Closed') },
-	{ value: 'all', label: t('cantoria', 'All') },
+	{ value: 'all', label: t('cantoria', 'All statuses') },
 ])
 
 const status = computed({
@@ -85,11 +85,14 @@ const status = computed({
 	},
 })
 
-/** The filters in words, for the header of the printout */
+/**
+ * The filters in words, for the header of the printout: "All roles · All
+ * statuses", never "All, All" (review of 29 December 2026, round 3, D10).
+ */
 const printFilter = computed(() => [
-	taskFilters.scope === 'all' ? t('cantoria', 'All') : t('cantoria', 'For my roles'),
+	taskFilters.scope === 'all' ? t('cantoria', 'All roles') : t('cantoria', 'For my roles'),
 	STATUS_CHOICES.value.find((choice) => choice.value === status.value)?.label ?? '',
-].join(', '))
+].join(' · '))
 
 /**
  * Whether a task needs one of my roles: addressed to it, or answered and
@@ -131,7 +134,7 @@ function showAll(): void {
 		<div class="tasks-view__filters no-print">
 			<NcRadioGroup v-model="scope" :label="t('cantoria', 'Whose tasks')">
 				<NcRadioGroupButton value="mine" :label="t('cantoria', 'For my roles')" />
-				<NcRadioGroupButton value="all" :label="t('cantoria', 'All')" />
+				<NcRadioGroupButton value="all" :label="t('cantoria', 'All roles')" />
 			</NcRadioGroup>
 			<NcRadioGroup v-model="status" :label="t('cantoria', 'Status')">
 				<NcRadioGroupButton v-for="choice in STATUS_CHOICES"

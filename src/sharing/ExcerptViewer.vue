@@ -45,12 +45,12 @@ import NcRadioGroupButton from '@nextcloud/vue/components/NcRadioGroupButton'
 import PlaybackSettings from '../components/PlaybackSettings.vue'
 import PracticeLyrics from '../components/PracticeLyrics.vue'
 import PracticePitch from '../components/PracticePitch.vue'
-import { measureText, MODE_WORDS, PART_WORDS, transposeText } from '../practiceLabels.ts'
+import { exportErrorText, measureText, MODE_WORDS, PART_WORDS, transposeText } from '../practiceLabels.ts'
 import { countInFor } from '../score/countIn.ts'
 import { markFocus } from '../score/emphasis.ts'
 import { followMeasure, turnSystem } from '../score/follow.ts'
-import { loadScore, playbackTimeline, renderPages, selectMeasures } from '../score/model.ts'
-import { lyricSyllables } from '../score/lyrics.ts'
+import { loadScore, playbackTimeline, renderPages, selectMeasures, timelineFor } from '../score/model.ts'
+import { lyricSyllables, wordsBefore } from '../score/lyrics.ts'
 import { timbre } from '../score/sungVoice.ts'
 import { eventVowels } from '../score/vowels.ts'
 import { groupOf, voiceColor } from '../score/voiceGroups.ts'
@@ -385,11 +385,12 @@ function toggleVoice(key: string): void {
 
 /**
  * The way of playing of the chosen voice at its chip, the word of the
- * settings (review of 29 December 2026, PD3; round 2, PD4, P7)
+ * settings (review of 29 December 2026, PD3; round 2, PD4, P7); none for
+ * "All equal", which would contradict the pressed chip (round 3, P12, D5)
  */
-const modeWord = computed(() => MODE_WORDS[mode.value]())
+const modeWord = computed(() => mode.value === 'all' ? '' : MODE_WORDS[mode.value]())
 
-/** What is heard with the chosen voice, for the screen reader */
+/** What is heard with the chosen voice, for the screen reader and below the choice in the settings (round 3, P2) */
 const voiceText = computed(() => {
 	const voice = focusVoice.value
 	if (!voice) {
@@ -400,7 +401,8 @@ const voiceText = computed(() => {
 	case 'solo':
 		return t('cantoria', 'Your voice {voice} plays alone.', { voice: label })
 	case 'without':
-		return t('cantoria', 'All voices play without your voice {voice}.', { voice: label })
+		// "Without" says whom: you sing it yourself (round 3, P2)
+		return t('cantoria', 'All voices play without your voice {voice}: you sing it yourself.', { voice: label })
 	case 'focus':
 		return t('cantoria', 'Your voice {voice} plays louder.', { voice: label })
 	default:
@@ -497,6 +499,8 @@ const learningLyrics = computed(() => lyricsShown.value && lyricsStep.value !== 
 
 /** Syllables of that voice along the playback (milestone 0.14) */
 const syllables = computed(() => model.value && lyricsVoice.value ? lyricSyllables(model.value, timeline.value, lyricsVoice.value) : [])
+/** Words of the whole piece before each measure: "every second word missing" takes turns in any range (round 3, PD1) */
+const lyricsWordsBefore = computed(() => model.value && lyricsVoice.value ? wordsBefore(lyricSyllables(model.value, timelineFor(model.value, model.value.straightOrder), lyricsVoice.value)) : [])
 
 /** Singing along with the pitch display, and why the microphone did not work */
 const pitchShown = ref(false)
@@ -563,7 +567,7 @@ watch([tempoPercent, transpose, metronome, mix, mode], () => {
  * the way back (review of 29 December 2026, PD5).
  */
 const transposedText = computed(() => transpose.value === 0 ? '' : t('cantoria', 'Transposed: {change}', { change: transposeText(transpose.value) }))
-const mixerChanged = computed(() => mixChanged(mix.value))
+const mixerChanged = computed(() => mixChanged(mix.value, heardVoice(focusVoice.value, mode.value)))
 
 /**
  * The button "Reset" goes away with the focus: the focus goes to the other
@@ -784,7 +788,7 @@ const description = computed(() => {
 		n('cantoria', '%n voice: {voices}', '%n voices: {voices}', loaded.voices.length, { voices: loaded.voices.map(labelOf).join(', ') }),
 		focusVoice.value
 			? t('cantoria', 'The focus voice {voice} is shown in color with bold note heads and stems, the other voices in a lighter gray.', { voice: labelOf(focusVoice.value) })
-			: t('cantoria', 'No focus voice'),
+			: t('cantoria', 'No voice chosen'),
 	]
 	if (props.verse) {
 		sentences.push(t('cantoria', 'Verse {verse}', { verse: props.verse }))
@@ -924,9 +928,7 @@ async function makePracticeFile(): Promise<void> {
 			exportStatus.value = t('cantoria', 'Cancelled. No file was made.')
 		} else {
 			exportStatus.value = ''
-			exportError.value = error instanceof RangeError
-				? t('cantoria', 'The file is too large for this browser. Please try MIDI instead of WAV.')
-				: (error instanceof Error && error.message !== '' ? error.message : t('cantoria', 'The file could not be made in this browser.'))
+			exportError.value = exportErrorText(error)
 		}
 	} finally {
 		exporting.value = false
@@ -1139,7 +1141,7 @@ onBeforeUnmount(() => {
 						@click="toggleVoice(chip.key)">
 						<span class="excerpt-viewer__chip-letter" aria-hidden="true">{{ chip.group ?? '·' }}</span>
 						<!-- the name of the button stays; the live region says the way of playing (round 2, T7, D13) -->
-						{{ chip.label }} <span v-if="chip.key === focusKey && canPlay" class="excerpt-viewer__chip-mode" aria-hidden="true">· {{ modeWord }}</span>
+						{{ chip.label }} <span v-if="chip.key === focusKey && canPlay && modeWord" class="excerpt-viewer__chip-mode" aria-hidden="true">· {{ modeWord }}</span>
 					</button>
 				</div>
 				<!-- Remembered changes of the sound, with the way back (PD5) -->
@@ -1207,6 +1209,8 @@ onBeforeUnmount(() => {
 					:syllables="syllables"
 					:position="position"
 					:voice-label="labelOf(lyricsVoice)"
+					:words-before="lyricsWordsBefore"
+					:playable="!stage && recorderState !== 'recording'"
 					@play="playFrom" />
 				<PracticePitch v-if="canPlay"
 					v-model:shown="pitchShown"
@@ -1244,7 +1248,8 @@ onBeforeUnmount(() => {
 					v-model:pitch-problem="pitchProblem"
 					v-model:recorder="recorderState"
 					singer
-					:voice-note="rememberVoice ? t('cantoria', 'The conductor does not see who of you practises or how.') : ''"
+					:voice-note="rememberVoice ? t('cantoria', 'The conductor does not see who practises.') : ''"
+					:voice-text="voiceText"
 					:voice-options="voiceOptions"
 					:can-play="canPlay"
 					:range-active="range !== null"
@@ -1515,6 +1520,8 @@ onBeforeUnmount(() => {
 .excerpt-viewer__chip-mode {
 	margin-inline-start: calc(var(--default-grid-baseline) / 2);
 	font-weight: 400;
+	/* the added word small, the name of the voice first (round 3, D5): "Alt · louder" */
+	text-transform: lowercase;
 }
 
 .excerpt-viewer__changed {

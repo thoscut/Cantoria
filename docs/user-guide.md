@@ -226,21 +226,18 @@ the card for hired copies to return, and **More filters** → **Hired material
 to return (30 days)** lists them. Once the material is back, set the copy to
 **Retired** and write as the reason "returned to … on …". Then it no longer
 counts as stock, and the audit log keeps when it went back. Do not clear
-**Return by** instead: the material of others would then stay in the
-inventory and the reports as active stock of your own.
+**Return by** instead, or the material of others still counts as your own.
 
 From practice:
 
 - Give hired material an archive binder of its own with high numbers (say
-  900 to 999), so that it does not take shelf marks of your own stock and
-  is easy to tell apart in reports. Under **New accession**, enter binder 900
-  and your own binders in **Binders open for new copies** and save. Without
-  a saved choice only the highest binder counts as open, and that would be
-  900: new pieces of your own would get shelf marks in the binder for hired
-  material.
+  900 to 999). Then, under **New accession**, enter binder 900 and your own
+  binders in **Binders open for new copies** and save; otherwise only the
+  highest binder counts as open, that is 900.
 - The form **Record a new piece** does not know **Hired from** and **Return
   by** yet. Record the piece, enter the lender as the origin and then the
-  two fields on the copy.
+  two fields on the copy. If the version is in the archive already, use
+  **Further copy of this version**.
 - Note the number of the hire slip and where it is filed in the reason or
   under **Notes**. Do not put the hire slip into the archive folder with the
   shelf mark at the start of its name: the file sync would link it to the
@@ -539,10 +536,9 @@ about your practising is stored on the server.
   example "Starting tones: Bass F3, Tenor A3, Alto C4, Soprano F4".
 - **Metronome** clicks every beat while the music plays, the first beat of
   each bar higher, like the count-in.
-- **Transpose** moves the sound up to six semitones higher or lower, for
-  example to sing a piece in a lower key. The notes stay as written.
-  Practice files take it, too. Practise a high passage two semitones lower
-  first and then in the original key; that spares the voice.
+- **Transpose** moves the sound up to an octave higher or lower, for
+  example to sing lower while the voice is changing. The notes stay as
+  written. Practice files take it, too.
 - **Mixer** opens a slider for every voice. It works on top of **Louder**,
   **Alone** and **Without**: at 0 % a voice is muted, at 50 % it is half as loud.
   **All voices at 100 %** resets it. A practice file of a shared piece
@@ -569,9 +565,9 @@ about your practising is stored on the server.
   with the sung syllable bold and underlined, and the next line below. In a
   repeat it shows the next verse. **Learn the lyrics** leads in steps to
   singing by heart: **Whole text**, **Every second word missing**, **First
-  letters** (only the first letter of every word stays) and **No
-  text**. While a step after the whole text is chosen, the lyrics under the
-  notes are hidden, so that you do not read them there.
+  letters** and **No
+  text**; from the second step on, the lyrics under the notes are hidden. A
+  tap on a word plays from there (not in the stage view).
 - **Show my pitch** (with a focus voice) asks for the microphone and shows
   above the score the tones of the focus voice as boxes and your singing as
   a line, and in words, for example "Soprano: A4 · You: G4, below". The
@@ -633,7 +629,8 @@ warning.
 > made for confirmed public domain versions and for versions with a valid
 > license for practice audio, never for internal preservation copies. Without
 > the right, the reason is shown instead of the button. Every export is
-> recorded in the audit log of the version (measures, voice, mode, format).
+> recorded in the audit log with the day, the copy and the format only,
+> without account or name.
 
 The sound is synthetic and no substitute for a recording. The files are only
 for practising in the choir, as far as the rights or the license allow.
@@ -718,7 +715,7 @@ Music librarians, operations and the conductor share from the score viewer
    starts with the excerpt when the score viewer shows a range of measures.
 5. Check verse and tempo (the dialog takes it from the score view) and the
    **Valid until** date (at most six months). **Note (optional)**: the choir members see this note, for
-   example "Please practise until Thursday".
+   example "Measures 17–32 with words, we will take them on Thursday".
 6. Where the copy has a scan, **Include the scan (PDF)** offers it too (with
    several scans, choose one under **Which scan?**). The recipients see the
    scan in the page. Whoever sees the scan can also save
@@ -732,9 +729,11 @@ Music librarians, operations and the conductor share from the score viewer
    find it under "Shared with me" anyway, until it expires.
 
 **Practice assignment:** share an excerpt, leave the voice empty and
-choose the tempo on purpose. Write exactly one task into the note, such as
-"Measures 17–32 with words, by Thursday", let the link last until after
-the concert and announce it in the rehearsal.
+choose the tempo on purpose. Write exactly one task into the first line of
+the note (only that line is in the list), as an aim for the rehearsal, not a
+duty. Let the link last until after the concert and announce it in the
+rehearsal. For children's and youth choirs see the
+[administration guide](admin-guide.md#childrens-and-youth-choirs).
 
 A link for choir members is only possible for a version **released for the
 singers' portal**: confirmed public domain, or a valid license with the use
@@ -1691,9 +1690,8 @@ it into review points instead of linking it as a score file.
    reused, not even those of retired copies.
 3. Fill in title, composer, title source, accession date and origin; **More
    details** holds arranger, publisher, rights and counts. While you type the
-   title, the form names the copies that may be the same piece already (same
-   title, also with another article or accents, and the same composer where
-   both are given); a click opens one. Recording it is still up to you.
+   title, the form names copies that may be the same piece; a click opens
+   one. On **Further copy of this version** see below.
 4. Optionally **Link a file (optional) …** from the archive folder.
 5. **Record accession**. Work, version and copy are created, and the label
    is added to the sheet below.
@@ -1702,17 +1700,19 @@ Next, confirm the rights and add the persons involved on the rights tab. New
 copies go only into the **Binders open for new copies**; open a new binder
 when the current one is full.
 
-Two cases are not a step of their own yet (see the roadmap):
+**Further copy or a higher count?** Only bought more booklets that go into
+the same place as the others: raise **Number of originals** on the copy and
+write the date and the receipt into the **Reason for the change**. A stack
+of its own with its own shelf mark and label, such as hired material or a
+second set elsewhere: **Further copy of this version**. A version with an
+internal preservation copy does not offer the button.
 
-- **Choir books and collections:** record the book once as a copy with its
-  count. For each setting you sing, create a piece of its own with its own
-  shelf mark and enter where it is under **Relation to other shelf marks**,
-  for example "in choir book 7-3, p. 45"; the count is only on the book.
-  Inventory and licenses do not understand this link yet.
-- **Buying more:** when the choir buys more booklets of a version that is
-  already in the archive, do not record a new piece. Change **Number of
-  originals** on the existing copy and write the date and the receipt into
-  the **Reason for the change**.
+**Choir books and collections** are not a step of their own yet (see the
+roadmap): record the book once as a copy with its count. For each setting
+you sing, create a piece of its own with its own shelf mark and enter where
+it is under **Relation to other shelf marks**, for example "in choir book
+7-3, p. 45"; the count is only on the book. Inventory and licenses do not
+understand this link yet.
 
 **Shelf labels:** enter shelf marks (separated by commas or line breaks;
 `10-70..75` stands for 10-70 to 10-75) and **Add labels**. Choose the first
@@ -2074,7 +2074,9 @@ and answers the tasks addressed to it. It changes nothing.
 
 ![The statistics of the demo archive: the period, links to the sections stock, rights, repertoire and performances, maintenance and annual report, and the table of key figures with a bar beside each number.](screenshots/statistics.png)
 
-**Statistics** (under *Archive*) is open to every archive role. Choose the
+**Statistics** (under *Archive*) is open to every archive role, where the
+module **Statistics and annual report** is on (off in "Standard": ask the
+administration). Choose the
 period with **From year** and **To year** (default: the last ten years);
 figures without a year are those of today. Each figure is a number in a
 table; the bars beside it are only for a quick comparison.
@@ -2111,8 +2113,9 @@ general meeting: a cover, the year in large figures, the concerts as a
 timeline and the tables. It is made in your browser.
 
 > [!NOTE]
-> Open rights questions and the stock are always those of today, because the
-> archive keeps no earlier states of them.
+> Open rights questions and the stock are figures of today, not of the end
+> of the year. The state at the turn of the year is kept by
+> [Annual snapshots](#annual-snapshots).
 
 ## As a choir member
 
@@ -2121,7 +2124,8 @@ has switched on links for choir members, they see only the page **Shared
 with me** with the pieces and excerpts shared with the choir. For passing
 on to the choir there is the one-page
 [guide for choir members](for-choir-members.md). If you do not see Cantoria
-at all, see [No access to the music archive](#no-access-to-the-music-archive).
+at all, or only "Not activated yet", see
+[No access to the music archive](#no-access-to-the-music-archive).
 
 ### Shared with me
 
@@ -2177,10 +2181,8 @@ device** forgets it, too.
    voice and **Louder**, **Alone** or **Without** under
    **Voice, measures and practising**, then under **Practice file** the
    format **WAV (audio)** or **MIDI** and **Make practice file**. The file
-   covers the shown measures; it is made in your browser. Every practice
-   file is recorded in the audit log of the music archive, only with the
-   day, the copy and the format, without account, name, voice, measures or
-   tempo.
+   covers the shown measures; it is made in your browser. The audit log
+   keeps only the day, the copy and the format.
 
 Your browser remembers the tempo, **Transpose**, **Metronome**, the
 **Mixer**, how the voices sound, and the passages of each piece, also for
@@ -2259,12 +2261,12 @@ what you notice, and says what to do. Problems of the setup are in the
 ### No access to the music archive
 
 *"You have no access to the music archive."* Your account has no role in the
-music archive; the app, or the page "Not activated yet", says so. Roles are
-bound to Nextcloud groups, not to persons. Ask the administration to add your
-account to the group of your role (see the
+music archive. Ask the administration to add your account to the group of
+your role (see the
 [administration guide](admin-guide.md#2-roles-and-groups)). Choir members
-have no role: they see only **Shared with me**, and only while links for
-choir members are switched on.
+need no role in the archive, only the group of choir members: the page
+"Not activated yet" means it is missing, or that links for choir members
+are switched off. Either way, the conductor helps.
 
 ### "The score cannot be shown"
 

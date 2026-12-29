@@ -130,9 +130,31 @@ describe('"Shared with me"', () => {
 		wrapper.unmount()
 	})
 
+	it('shows the note of a whole programme once under its heading, and "New note" once (round 3, PD6)', async () => {
+		const pieces = (note: string) => [link('a', 'Der Mond ist aufgegangen'), link('b', 'Großer Gott'), link('c', 'Tochter Zion')].map((piece) => ({ ...piece, note }))
+		const first = await mountPage(pieces('Bitte bis zum Konzert auswendig.'))
+		expect(first.findAll('.member-app__item-note').map((note) => note.text())).toEqual(['Bitte bis zum Konzert auswendig.'])
+		expect(first.find('.member-app__group-note').exists()).toBe(true)
+		first.unmount()
+		document.body.innerHTML = ''
+		vi.resetModules()
+		const wrapper = await mountPage(pieces('Bitte bis Donnerstag auswendig.'))
+		expect(wrapper.findAll('.member-app__new').map((mark) => mark.text())).toEqual(['New note'])
+		expect(wrapper.find('.member-app__group-title').text()).toContain('New note')
+		expect(wrapper.findAll('.member-app__open').map((button) => button.text())).not.toContain('Großer Gott, New note')
+		wrapper.unmount()
+		document.body.innerHTML = ''
+		vi.resetModules()
+		// one piece with a note of its own: each keeps its note
+		const own = await mountPage([...pieces('Bitte bis Donnerstag auswendig.').slice(0, 2), { ...link('c', 'Tochter Zion'), note: 'Alt: T. 9' }])
+		expect(own.find('.member-app__group-note').exists()).toBe(false)
+		expect(own.findAll('.member-app__item-note')).toHaveLength(3)
+		own.unmount()
+	})
+
 	it('says once what the conductor does not see, and no "Playback: no" beside the card (round 2, P4, D10)', async () => {
 		const wrapper = await mountPage([{ ...link('a', 'Der Mond ist aufgegangen'), canPlay: false }, link('b', 'Großer Gott')])
-		expect(wrapper.find('.member-app__intro').text()).toContain('The conductor does not see who of you practises or how.')
+		expect(wrapper.find('.member-app__intro').text()).toContain('The conductor does not see who practises.')
 		await wrapper.findAll('.member-app__open')[0].trigger('click')
 		await flushPromises()
 		// with a piece open the sentence stands at the voice in the view of the piece, not twice

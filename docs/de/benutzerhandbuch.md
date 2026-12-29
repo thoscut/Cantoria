@@ -238,22 +238,19 @@ Archivverwaltung die Karte der geliehenen Exemplare, die zurückzugeben sind,
 und **Weitere Filter** → **Leihmaterial zurückzugeben (30 Tage)** listet sie.
 Ist das Material zurück, setze das Exemplar auf **ausgemustert** und schreib
 als Grund „an … zurückgegeben am …“. So zählt es nicht mehr zum Bestand, und
-im Protokoll bleibt, wann es zurückging. Leere **Zurück bis** dafür nicht:
-Dann stünde fremdes Material weiter als aktiver eigener Bestand in Inventur
-und Auswertungen.
+im Protokoll bleibt, wann es zurückging. Leere dafür nicht **Zurück bis**,
+sonst zählt fremdes Material weiter als eigener Bestand.
 
 Aus der Praxis:
 
 - Gib Leihmaterial eine eigene Archivmappe mit hohen Nummern (etwa 900 bis
-  999), damit es die Signaturen des eigenen Bestands nicht belegt und in
-  Auswertungen leicht zu erkennen ist. Trage unter **Neues Stück** bei
-  **Offene Archivmappen für neue Exemplare** die Mappe 900 und deine
-  eigenen Mappen ein und speichere. Ohne gespeicherte Auswahl gilt nur die
-  höchste Mappe als offen, und das wäre dann 900: Neue eigene Stücke
-  bekämen dann Signaturen in der Mappe für Leihmaterial.
+  999). Trage dann unter **Neues Stück** bei **Offene Archivmappen für neue
+  Exemplare** die Mappe 900 und deine eigenen Mappen ein und speichere;
+  sonst gilt nur die höchste Mappe als offen, also 900.
 - Das Formular **Neues Stück erfassen** kennt **Geliehen von** und **Zurück
   bis** noch nicht. Erfasse das Stück, trag als Herkunft den Verleih ein und
-  danach am Exemplar die beiden Felder.
+  danach am Exemplar die beiden Felder. Ist die Fassung schon im Archiv,
+  nimm **Weiteres Exemplar dieser Fassung**.
 - Notiere Nummer und Ablageort des Leihscheins im Grund oder in der
   Anmerkung. Lege den Leihschein nicht mit der Signatur am Dateianfang in
   den Archivordner: Der Dateiabgleich ordnet ihn sonst dem Exemplar als
@@ -576,10 +573,9 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   Beispiel „Anfangstöne: Bass F3, Tenor A3, Alt C4, Sopran F4“.
 - **Metronom** klickt während der Musik jede Zählzeit, die erste jedes Takts
   höher, wie der Einzähler.
-- **Transponieren** verschiebt den Klang um bis zu sechs Halbtöne nach oben oder
-  unten, zum Beispiel um ein Stück tiefer zu singen. Die Noten bleiben, wie
-  sie notiert sind. Übe-Dateien übernehmen das. Eine hohe Stelle übst du
-  so erst zwei Halbtöne tiefer und dann im Original; das schont die Stimme.
+- **Transponieren** verschiebt den Klang um bis zu einer Oktave nach oben oder
+  unten, zum Beispiel um im Stimmwechsel tiefer zu singen. Die Noten bleiben, wie sie notiert sind. Übe-Dateien
+  übernehmen das.
 - **Mischpult** öffnet einen Regler je Stimme. Er wirkt zusätzlich zu
   **Lauter**, **Allein** und **Ohne**: Bei 0 % ist eine Stimme stumm, bei 50 % halb so
   laut. **Alle Stimmen auf 100 %** setzt es zurück. Eine Übe-Datei eines
@@ -608,9 +604,10 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   gesungene Silbe fett und unterstrichen, darunter die nächste Zeile. Bei
   einer Wiederholung kommt die nächste Strophe. **Text lernen** führt in
   Stufen zum Auswendigsingen: **Ganzer Text**, **Jedes zweite Wort fehlt**,
-  **Anfangsbuchstaben** (nur der erste Buchstabe jedes Wortes bleibt) und
-  **Ohne Text**. Solange eine Stufe nach dem ganzen Text gewählt ist, ist
-  der Text unter den Noten ausgeblendet, damit du ihn nicht dort abliest.
+  **Anfangsbuchstaben** und
+  **Ohne Text**; ab der zweiten Stufe ist der Text unter den Noten
+  ausgeblendet. Ein Tipp auf ein Wort spielt ab dort (nicht in der
+  Bühnenansicht).
 - **Meine Tonhöhe zeigen** (mit einer hervorgehobenen Stimme) fragt nach dem Mikrofon
   und zeigt über den Noten die Töne der hervorgehobenen Stimme als Kästchen und deinen
   Gesang als Linie, dazu in Worten, etwa „Sopran: A4 · Gesungen: G4,
@@ -673,8 +670,8 @@ bekommen eine Warnung.
 > Der Server prüft vor jedem Export die Rechte: Übe-Dateien gibt es nur für
 > bestätigt gemeinfreie Fassungen und für Fassungen mit einer gültigen Lizenz
 > für Übe-Audio, nie für interne Erhaltungskopien. Ohne das Recht steht
-> statt der Schaltfläche der Grund da. Jeder Export steht im Protokoll der
-> Fassung (Takte, Stimme, Modus, Format).
+> statt der Schaltfläche der Grund da. Jeder Export steht im Protokoll, nur
+> mit Tag, Exemplar und Format, ohne Konto und Namen.
 
 Der Klang ist synthetisch und ersetzt keine Einspielung. Die Dateien sind nur
 zum Üben im Chor, soweit die Rechte oder die Lizenz es erlauben. Lade sie
@@ -765,7 +762,7 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
    dem Ausschnitt.
 5. Prüfe Strophe und Tempo (der Dialog übernimmt es aus der Notenansicht)
    sowie das Datum **Gültig bis** (höchstens sechs Monate). **Notiz (optional)**: Die Chormitglieder sehen diese Notiz,
-   zum Beispiel „Bitte bis Donnerstag üben“.
+   zum Beispiel „Takt 17–32 mit Text, das nehmen wir uns Donnerstag vor“.
 6. Hat das Exemplar einen Scan, gibt **Scan (PDF) mitgeben** ihn ebenfalls
    mit (bei mehreren Scans wählst du einen unter **Welcher Scan?**). Wer den
    Link hat, sieht den Scan in der Seite. Wer den Scan sieht,
@@ -780,9 +777,11 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
    geteilt“, bis der Link abläuft.
 
 **Übe-Auftrag:** Teile einen Ausschnitt, lass die Stimme leer und wähle das
-Tempo bewusst. Schreib in die Notiz genau eine Aufgabe, etwa „Takt 17–32
-mit Text, bis Donnerstag“, lass den Link bis nach dem Konzert gelten und
-kündige ihn in der Probe an.
+Tempo bewusst. Schreib genau eine Aufgabe in die erste Zeile der Notiz (nur
+sie steht in der Liste), als Ziel für die Probe, nicht als Pflicht. Lass den
+Link bis nach dem Konzert gelten und kündige ihn in der Probe an. Für
+Kinder- und Jugendchöre siehe das
+[Administrationshandbuch](administrationshandbuch.md#kinder--und-jugendchor).
 
 Ein Link für Chormitglieder ist nur für eine Fassung möglich, die **für das
 Chorportal freigegeben** ist: bestätigt gemeinfrei oder mit einer gültigen
@@ -1801,7 +1800,7 @@ bleibt, wie auch immer die Datei heißt. Eine Datei, deren Name auf
 `bericht.json` endet, ist der Bericht einer Übertragung: Der Abgleich liest
 ihn als Prüfpunkte ein, statt ihn als Notendatei zu verknüpfen.
 
-### Neuzugänge und Etiketten
+### Neues Stück und Etiketten
 
 ![Das Formular „Neues Stück erfassen“: Archivmappe und Nummer mit der vorgeschlagenen nächsten freien Nummer, die daraus folgende Signatur, Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft sowie eine Schaltfläche, um eine Datei zu verknüpfen.](../screenshots/de/accession-form.png)
 
@@ -1812,10 +1811,8 @@ ihn als Prüfpunkte ein, statt ihn als Notendatei zu verknüpfen.
 3. Trage Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft ein;
    unter **Weitere Angaben (Bearbeitung, Verlag, Rechte, Anzahl)** stehen
    Bearbeitung, Verlag, Rechte und Anzahl. Schon beim Tippen des Titels nennt
-   das Formular die Exemplare, die vielleicht dasselbe Stück sind (gleicher
-   Titel, auch mit anderem Artikel oder Akzenten, und gleiche Komposition, wo
-   beide angegeben sind); ein Klick öffnet eines. Ob du erfasst, entscheidest
-   weiter du.
+   das Formular die Exemplare, die vielleicht dasselbe Stück sind; ein Klick
+   öffnet eines; zu **Weiteres Exemplar dieser Fassung** siehe unten.
 4. Wähle auf Wunsch mit **Datei verknüpfen (optional) …** eine Datei aus dem
    Archivordner.
 5. **Stück erfassen**. Werk, Fassung und Exemplar werden angelegt, und das
@@ -1825,17 +1822,19 @@ Bestätige danach im Reiter „Rechte“ die Rechte und füge die beteiligten
 Personen hinzu. Neue Exemplare kommen nur in die **Offenen Archivmappen für
 neue Exemplare**; eröffne eine neue Archivmappe, wenn die aktuelle voll ist.
 
-Zwei Fälle kennt die App noch nicht als eigenen Vorgang (siehe Roadmap):
+**Weiteres Exemplar oder Anzahl erhöhen?** Nur Hefte nachgekauft, die zu
+den vorhandenen ins Fach kommen: Erhöhe am Exemplar **Anzahl Originale** und
+schreib Datum und Beleg in die **Begründung der Änderung**. Ein eigener
+Stapel mit eigener Signatur und eigenem Etikett, etwa Leihmaterial oder ein
+zweiter Satz an anderem Ort: **Weiteres Exemplar dieser Fassung**. An einer
+Fassung mit interner Erhaltungskopie gibt es den Knopf nicht.
 
-- **Chorbücher und Sammelbände:** Erfasse das Buch einmal als Exemplar mit
-  seiner Anzahl. Für jeden Satz, den ihr singt, legst du ein eigenes Stück
-  mit eigener Signatur an und trägst unter **Bezug zu anderen Signaturen**
-  ein, wo es steht, etwa „in Chorbuch 7-3, S. 45“; die Anzahl steht nur am
-  Buch. Inventur und Lizenzen verstehen diese Verbindung noch nicht.
-- **Nachkauf:** Kauft der Chor weitere Hefte einer Fassung, die schon im
-  Archiv ist, lege kein neues Stück an. Ändere am vorhandenen Exemplar
-  **Anzahl Originale** und schreib Datum und Beleg in die **Begründung der
-  Änderung**.
+**Chorbücher und Sammelbände** kennt die App noch nicht als eigenen Vorgang
+(siehe Roadmap): Erfasse das Buch einmal als Exemplar mit seiner Anzahl. Für
+jeden Satz, den ihr singt, legst du ein eigenes Stück mit eigener Signatur
+an und trägst unter **Bezug zu anderen Signaturen** ein, wo es steht, etwa
+„in Chorbuch 7-3, S. 45“; die Anzahl steht nur am Buch. Inventur und
+Lizenzen verstehen diese Verbindung noch nicht.
 
 **Etiketten:** Trage Signaturen ein (durch Kommas oder Zeilenumbrüche
 getrennt; `10-70..75` steht für 10-70 bis 10-75) und wähle **Etiketten
@@ -2219,7 +2218,9 @@ beantwortet die Aufgaben, die an sie gerichtet sind. Sie ändert nichts.
 
 ![Die Auswertungen des Demo-Archivs: der Zeitraum, Links zu den Abschnitten Bestand, Rechte, Repertoire und Aufführungen, Pflege und Jahresbericht sowie die Tabelle der Kennzahlen mit einem Balken neben jeder Zahl.](../screenshots/de/statistics.png)
 
-**Auswertungen** (unter *Archiv*) steht jeder Archivrolle offen. Wähle den
+**Auswertungen** (unter *Archiv*) steht jeder Archivrolle offen, wo das
+Modul **Auswertungen und Jahresbericht** an ist (in „Standard“ aus: Bitte
+die Administration darum). Wähle den
 Zeitraum mit **Ab Jahr** und **Bis Jahr** (Voreinstellung: die letzten zehn
 Jahre); Zahlen ohne Jahr gelten für heute. Jede Zahl steht als Zahl in einer
 Tabelle; die Balken daneben dienen nur dem schnellen Vergleich.
@@ -2258,8 +2259,9 @@ die Mitgliederversammlung: eine Titelseite, das Jahr in großen Zahlen, die
 Konzerte als Zeitleiste und die Tabellen. Es entsteht in deinem Browser.
 
 > [!NOTE]
-> Offene Rechtefragen und der Bestand gelten immer für heute, weil das
-> Archiv keine früheren Stände davon aufbewahrt.
+> Offene Rechtefragen und der Bestand sind Zahlen von heute, nicht vom
+> Jahresende. Den Stand zum Jahreswechsel halten die
+> [Jahresstände](#jahresstände) fest.
 
 ## Für Chormitglieder
 
@@ -2268,7 +2270,8 @@ Links für Chormitglieder eingeschaltet hat, sehen sie nur die Seite **Mit
 mir geteilt** mit den Stücken und Ausschnitten, die mit dem Chor geteilt
 sind. Zum Weitergeben an den Chor gibt es die einseitige
 [Anleitung für Chormitglieder](fuer-chormitglieder.md). Siehst du Cantoria
-gar nicht, lies [Kein Zugang zum Notenarchiv](#kein-zugang-zum-notenarchiv).
+gar nicht oder nur „Noch nicht freigeschaltet“, lies
+[Kein Zugang zum Notenarchiv](#kein-zugang-zum-notenarchiv).
 
 ### Mit mir geteilt
 
@@ -2325,9 +2328,8 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
    **Stimme, Takte und Üben** die Stimme und **Lauter**, **Allein**
    oder **Ohne** ein, dann unter **Übe-Datei** das Format **WAV
    (Audio)** oder **MIDI** und **Übe-Datei erstellen**. Die Datei umfasst
-   die gezeigten Takte; sie entsteht in deinem Browser. Jede Übe-Datei wird
-   im Protokoll des Notenarchivs festgehalten, nur mit Tag, Exemplar und
-   Format, ohne Konto, Namen, Stimme, Takte oder Tempo.
+   die gezeigten Takte; sie entsteht in deinem Browser. Das Protokoll hält
+   nur Tag, Exemplar und Format fest.
 
 Dein Browser merkt sich das Tempo, **Transponieren**, **Metronom**, das
 **Mischpult**, wie die Stimmen klingen, und die Stellen jedes Stücks, auch
@@ -2407,12 +2409,14 @@ ist. Probleme der Einrichtung stehen im
 ### Kein Zugang zum Notenarchiv
 
 *„Du hast keinen Zugang zum Notenarchiv.“* Dein Konto hat keine Rolle im
-Notenarchiv; die App oder die Seite „Noch nicht freigeschaltet“ sagt dir das. Rollen
-hängen an Nextcloud-Gruppen, nicht an Personen. Bitte die Administration,
-dein Konto in die Gruppe deiner Rolle aufzunehmen (siehe das
+Notenarchiv. Bitte die Administration, dein Konto in die Gruppe deiner
+Rolle aufzunehmen
+(siehe das
 [Administrationshandbuch](administrationshandbuch.md#2-rollen-und-gruppen)).
-Chormitglieder haben keine Rolle: Sie sehen nur **Mit mir geteilt**,
-und das nur, solange Links für Chormitglieder eingeschaltet sind.
+Chormitglieder brauchen keine Rolle im Notenarchiv, nur die Gruppe der
+Chormitglieder: „Noch nicht freigeschaltet“ heißt, sie fehlt, „Gerade
+ausgeschaltet“, die Links für Chormitglieder sind aus. Beides klärt die
+Chorleitung.
 
 ### „Die Noten können nicht angezeigt werden“
 
@@ -2576,4 +2580,4 @@ Jahresstände und die Auswertungen. Ein Programm druckt als Programm, als
 Konzertmappenliste mit Spalten zum Abhaken oder als Notenliste; Programme,
 Auswertungen und der Jahresbericht auch in großer Schrift. Etiketten drucken
 auf Etikettenbögen (siehe
-[Neuzugänge und Etiketten](#neuzugänge-und-etiketten)).
+[Neues Stück und Etiketten](#neues-stück-und-etiketten)).

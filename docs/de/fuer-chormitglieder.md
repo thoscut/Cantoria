@@ -16,8 +16,9 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
    Ein Link aus einer Nachricht der Chorleitung öffnet das Stück direkt.
 2. Unter **Mit mir geteilt** stehen die Stücke für den Chor, die eines
    Konzerts in der Reihenfolge des Programms. **Neu** markiert, was seit
-   deinem letzten Besuch dazugekommen ist. Wähle eines; die Noten erscheinen
-   darunter oder daneben.
+   deinem letzten Besuch dazugekommen ist, **Neue Notiz** eine neue Aufgabe;
+   von einer Notiz siehst du die erste Zeile. Wähle ein Stück; die Noten
+   erscheinen darunter oder daneben.
 3. **Alle Stücke** unter dem Titel führt zurück zur Liste.
 4. **Bühnenansicht** zeigt nur die Noten, für die Probe; **Bühnenansicht
    verlassen** oder die Escape-Taste beendet sie.
@@ -26,23 +27,25 @@ steht es im [Benutzerhandbuch](benutzerhandbuch.md#für-chormitglieder).
 
 1. Tippe in der Leiste über den Noten auf **Stimme, Takte und Üben**.
 2. Unter **Meine Stimme** wählst du deine Stimme und **Lauter**, **Allein**,
-   **Ohne** oder **Alle gleich**. Dieser Browser merkt sich beides: Das
-   nächste Stück öffnet mit deiner Stimme, außer sein Link nennt eine eigene.
+   **Ohne** oder **Alle gleich**. Dieser Browser merkt sich deine Stimme für
+   alle Stücke und je Stück, wie sie klingt; ein neues Stück beginnt mit
+   **Lauter**.
 3. Unter **Takte und Tempo** gibst du **Von Takt** und **Bis Takt** ein,
    tippst auf **Takte zeigen** und schaltest **Schleife** ein: Die Stelle läuft
    immer wieder. Direkt darunter stehen deine **Gemerkten Stellen**. Der
    **Einzähler** (anfangs 1 Takt) gibt dir den Einsatz.
-4. **Abspielen** startet; ein Tipp auf eine Note startet dort.
+4. **Abspielen** startet; ein Tipp auf eine Note oder ein Wort im Text
+   startet dort.
 5. Unter **Mehr zum Üben** findest du Anfangstöne, Metronom, Transponieren,
    Mischpult, Text, deine eigene Tonhöhe und **Selbst aufnehmen**.
 
-Die Leiste über den Noten zeigt den Takt, der gerade läuft; mit
-**Langsamer** und **Schneller** änderst du das Tempo. Jede Stimme hat dort
-eine Schaltfläche in ihrer Farbe: Ein Tipp wählt sie, neben dem Namen steht,
-wie sie klingt (etwa **lauter**); ein zweiter Tipp nimmt sie zurück. Hast du
+Die Leiste über den Noten zeigt den Takt, der gerade läuft; mit **–** und
+**+** neben der Prozentzahl änderst du das Tempo. Jede Stimme hat dort eine
+Schaltfläche in ihrer Farbe: Ein Tipp wählt sie, neben dem Namen steht, wie
+sie klingt (etwa **Lauter**); ein zweiter Tipp nimmt sie zurück. Hast du
 transponiert oder das Mischpult verändert, sagt es die Leiste, und
 **Zurücksetzen** stellt es zurück. Sind dir die Noten zu klein, mach sie mit
-**Größer** größer, oder frag die Chorleitung nach einer Großdruck-Stimme.
+der Lupe **+** größer, oder frag die Chorleitung nach einer Großdruck-Stimme.
 
 ## So lernst du ein neues Stück
 
@@ -58,14 +61,16 @@ Ein Weg, der für die meisten gut funktioniert; nimm dir, was dir hilft.
    merkst du dir unter **Gemerkte Stellen**.
 4. **Mit den anderen:** Wähle **Lauter**, später **Alle gleich**, und bring
    das Tempo Schritt für Schritt auf 100 %.
-5. **Ohne Hilfe:** Wähle **Ohne** und sing deine Stimme allein zu den
-   anderen, wie in der Probe.
-6. **Text:** Unter **Mehr zum Üben** → **Text** gehst du die Stufen durch:
-   **Ganzer Text**, **Jedes zweite Wort fehlt**, **Anfangsbuchstaben**,
-   **Ohne Text**.
-7. **Auswendig:** In der Woche vor dem Konzert singst du das ganze Stück mit
-   **Ohne** und **Ohne Text**, dann legst du das Handy weg: nur hören und
-   singen.
+5. **Ohne Hilfe:** Wähle **Ohne**: Die anderen Stimmen spielen, deine
+   singst du selbst, wie in der Probe.
+6. **Text:** Unter **Mehr zum Üben** → **Text** schaltest du **Text
+   mitlesen** ein und gehst die Stufen durch: **Ganzer Text**, **Jedes
+   zweite Wort fehlt**, **Anfangsbuchstaben**, **Ohne Text**. Die Stufe
+   wählst du bei jedem Öffnen neu.
+7. **Auswendig:** Schon ab der Mitte der Probenzeit singst du Stellen, die du
+   kannst, mit **Ohne** und **Ohne Text**. Wo es hakt, schaust du kurz nach;
+   so lernt das Gedächtnis. In der Woche vor dem Konzert singst du so das
+   ganze Stück.
 
 Lieber oft kurz als selten lang: Zehn Minuten an mehreren Tagen bringen mehr
 als eine Stunde am Abend vor der Probe.
@@ -77,15 +82,13 @@ Die Chorleitung sieht nicht, wer von euch übt oder wie. Deine Stimme,
 Link öffnest, zählt die App nicht. Lädst du eine Übe-Datei herunter, steht
 im Protokoll des Notenarchivs nur der Tag, das Exemplar und das Format: ohne
 Konto und Namen, ohne Stimme, Takte oder Tempo. In einer kleinen Stimmgruppe
-kann man daraus unter Umständen auf dich schließen. Tonhöhe und Aufnahmen
-bleiben in deinem Browser.
+kann man daraus unter Umständen auf dich schließen.
 
 ## Ohne Netz üben
 
 Wo es eingeschaltet ist, schaltest du bei einem Stück **Ohne Netz
 verfügbar** ein, solange du Netz hast. Danach öffnest du die Seite wie
-gewohnt auch im Zug oder in der Kirche ohne WLAN. Geht es auf deinem Handy
-nicht, sag der Chorleitung Bescheid.
+gewohnt auch im Zug oder in der Kirche ohne WLAN.
 
 - **iPhone oder iPad:** Lege die Seite *zuerst* auf den Home-Bildschirm
   (Teilen → **Zum Home-Bildschirm**), öffne sie von dort, melde dich an und
@@ -108,9 +111,8 @@ nicht, sag der Chorleitung Bescheid.
   sagt, entferne die Stücke: **Alles auf diesem Gerät löschen**, und lösche
   Übe-Dateien und Scans, die du gespeichert hast.
 - **Meine Tonhöhe zeigen** und **Selbst aufnehmen** nutzen das Mikrofon nur,
-  solange du sie nutzt. Tonhöhe und Aufnahme bleiben in deinem Browser, außer
-  du speicherst eine Aufnahme selbst. Nichts davon geht an den Server oder an
-  die Chorleitung.
+  solange du sie nutzt. Nichts davon geht an den Server oder an die
+  Chorleitung.
 
 ## Wenn etwas nicht geht
 
@@ -145,8 +147,5 @@ höher singen.
   besonders für Kinderstimmen.
 - Nach etwa zehn Durchgängen derselben Stelle machst du eine Pause. Kratzt
   der Hals, hör für heute auf.
-- Bist du im Stimmwechsel, sing die Linie in der Oktave, die bequem ist.
-
-Für die Chorleitung: Nach **Mit dem Chor teilen …** schreibt die App selbst
-eine Nachricht mit den Links, die du vor dem Kopieren ändern kannst. Die
-Seite **Mit mir geteilt** verlinkt diese Anleitung.
+- Bist du im Stimmwechsel, sing die Linie in der Oktave, die bequem ist;
+  mit **Transponieren** stellst du die Wiedergabe eine Oktave tiefer.

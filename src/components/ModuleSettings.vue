@@ -43,6 +43,12 @@ const busy = ref(false)
 const statusText = ref('')
 /** Module whose switch made the last change: the result shows next to it (review of 29 December 2026, D6) */
 const changedKey = ref<string | null>(null)
+/**
+ * Modules switched on together with another one: marked "newly on" until
+ * the page is loaded again, because they often stand in another group, far
+ * from the switch that was used (review of 29 December 2026, round 3, D11).
+ */
+const newlyOn = ref(new Set<string>())
 
 const modules = computed<ModuleInfo[]>(() => settings.value?.modules ?? [])
 
@@ -133,6 +139,11 @@ function announce(changes: ModuleChanges): void {
 		parts.push(t('cantoria', 'Working again: {modules}.', { modules: labelsOf(changes.activated) }))
 	}
 	statusText.value = parts.length > 0 ? parts.join(' ') : t('cantoria', 'Nothing has changed.')
+	const marked = new Set([...newlyOn.value, ...changes.alsoEnabled])
+	for (const key of changes.disabled) {
+		marked.delete(key)
+	}
+	newlyOn.value = marked
 }
 
 /**
@@ -459,6 +470,7 @@ function alsoOnText(module: ModuleInfo): string {
 								:disabled="busy"
 								@update:model-value="onToggle(module, $event)">
 								{{ module.label }}
+								<span v-if="newlyOn.has(module.key)" class="module-settings__new">{{ t('cantoria', 'newly on') }}</span>
 								<template #description>
 									<span class="module-settings__description">{{ module.description }}</span>
 									<span v-if="needsText(module)" class="module-settings__description">{{ needsText(module) }}</span>
@@ -485,6 +497,7 @@ function alsoOnText(module: ModuleInfo): string {
 							:disabled="busy"
 							@update:model-value="onToggle(module, $event)">
 							{{ module.label }}
+							<span v-if="newlyOn.has(module.key)" class="module-settings__new">{{ t('cantoria', 'newly on') }}</span>
 							<template #description>
 								<span class="module-settings__description">{{ module.description }}</span>
 								<span v-if="needsText(module)" class="module-settings__description">{{ needsText(module) }}</span>
@@ -715,6 +728,15 @@ function alsoOnText(module: ModuleInfo): string {
 	margin-inline-start: calc(var(--default-clickable-area) + var(--default-grid-baseline) * 2);
 	color: var(--color-success-text);
 	font-weight: bold;
+}
+
+.module-settings__new {
+	margin-inline-start: var(--default-grid-baseline);
+	padding: 0 var(--default-grid-baseline);
+	border: 1px solid var(--color-success-text);
+	border-radius: var(--border-radius-small, 4px);
+	color: var(--color-success-text);
+	font-size: var(--font-size-small, 13px);
 }
 
 .module-settings__description--inactive {

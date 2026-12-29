@@ -73,11 +73,11 @@ import TaskDialog from './TaskDialog.vue'
 import { adminSettingsUrl, errorMessage, errorReason, fetchFileContent, fetchReview, isPermanentHttpError, REASON_NOT_SHARED, scanUrl } from '../api.ts'
 import { translateLabel } from '../format.ts'
 import { measureText } from '../practiceLabels.ts'
-import { renderPages, selectMeasures, loadScore } from '../score/model.ts'
+import { renderPages, selectMeasures, loadScore, timelineFor } from '../score/model.ts'
 import { markFocus } from '../score/emphasis.ts'
 import { followMeasure, turnSystem } from '../score/follow.ts'
 import { ArchiveLimitError, readScoreText } from '../score/mxl.ts'
-import { lyricSyllables } from '../score/lyrics.ts'
+import { lyricSyllables, wordsBefore } from '../score/lyrics.ts'
 import { groupOf, voiceColor } from '../score/voiceGroups.ts'
 import { targetNotes } from '../score/pitch.ts'
 import { usePlayback } from '../score/usePlayback.ts'
@@ -415,9 +415,9 @@ function selectPoint(point: ReviewPoint): void {
 	const voice = matchVoice(loaded.voices, point.voice, labelOf)
 	focusKey.value = voice?.key ?? ''
 	if (voice) {
-		parts.push(t('cantoria', 'Focus voice: {voice}', { voice: labelOf(voice) }))
+		parts.push(t('cantoria', 'Voice: {voice}', { voice: labelOf(voice) }))
 	} else if (canonicalVoice(point.voice) !== null) {
-		parts.push(t('cantoria', 'The voice "{voice}" is not in the score; no focus voice.', { voice: point.voice ?? '' }))
+		parts.push(t('cantoria', 'The voice "{voice}" is not in the score; no voice chosen.', { voice: point.voice ?? '' }))
 	}
 	announce(parts.join('. '))
 }
@@ -734,7 +734,7 @@ function labelOf(voice: Voice): string {
 }
 
 const voiceOptions = computed<VoiceOption[]>(() => [
-	{ id: '', label: t('cantoria', 'No focus voice') },
+	{ id: '', label: t('cantoria', 'No voice chosen') },
 	...(model.value?.voices ?? []).map((voice) => ({ id: voice.key, label: labelOf(voice) })),
 ])
 
@@ -896,6 +896,8 @@ const learningLyrics = computed(() => lyricsShown.value && lyricsStep.value !== 
 
 /** Syllables of that voice along the playback (milestone 0.14) */
 const syllables = computed(() => model.value && lyricsVoice.value ? lyricSyllables(model.value, timeline.value, lyricsVoice.value) : [])
+/** Words of the whole piece before each measure: "every second word missing" takes turns in any range (round 3, PD1) */
+const lyricsWordsBefore = computed(() => model.value && lyricsVoice.value ? wordsBefore(lyricSyllables(model.value, timelineFor(model.value, model.value.straightOrder), lyricsVoice.value)) : [])
 
 /** Singing along with the pitch display, and why the microphone did not work */
 const pitchShown = ref(false)
@@ -1150,7 +1152,7 @@ const summary = computed(() => {
 		return ''
 	}
 	const parts = [rangeText.value, n('cantoria', '%n voice', '%n voices', loaded.voices.length)]
-	parts.push(focusVoice.value ? t('cantoria', 'Focus voice: {voice}', { voice: labelOf(focusVoice.value) }) : t('cantoria', 'No focus voice'))
+	parts.push(focusVoice.value ? t('cantoria', 'Voice: {voice}', { voice: labelOf(focusVoice.value) }) : t('cantoria', 'No voice chosen'))
 	return parts.join(' · ')
 })
 
@@ -1165,7 +1167,7 @@ const description = computed(() => {
 		n('cantoria', '%n voice: {voices}', '%n voices: {voices}', loaded.voices.length, { voices: voiceList.value }),
 		focusVoice.value
 			? t('cantoria', 'The focus voice {voice} is shown in color with bold note heads and stems, the other voices in a lighter gray.', { voice: labelOf(focusVoice.value) })
-			: t('cantoria', 'No focus voice'),
+			: t('cantoria', 'No voice chosen'),
 	]
 	if (keyText.value !== '') {
 		sentences.push(keyText.value)
@@ -1386,6 +1388,8 @@ onBeforeUnmount(() => {
 						:syllables="syllables"
 						:position="position"
 						:voice-label="labelOf(lyricsVoice)"
+						:words-before="lyricsWordsBefore"
+						:playable="recorderState !== 'recording'"
 						@play="playFrom" />
 					<PracticePitch v-if="canPlay"
 						v-model:shown="pitchShown"

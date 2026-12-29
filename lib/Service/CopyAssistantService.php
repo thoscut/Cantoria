@@ -138,8 +138,9 @@ class CopyAssistantService {
 	 * into the notes of the version.
 	 *
 	 * With `version_id`, the copy is a further copy of that existing version:
-	 * no work or version is created, title, composer and the fields of the
-	 * version are not needed (and ignored), and the accession note is added
+	 * no work or version is created, title and composer are not needed (and
+	 * ignored), the fields of the version are refused, a version marked as
+	 * internal preservation copy is refused, and the accession note is added
 	 * to the notes of that version.
 	 *
 	 * @param array<array-key, mixed> $data field => value (request data)
@@ -162,6 +163,18 @@ class CopyAssistantService {
 				$target = $this->versions->find($versionId);
 			} catch (DoesNotExistException) {
 				throw new NotFoundException('Not found.');
+			}
+			// The copy would become a preservation copy too and vanish for the
+			// singers, also a bought print (review of 29 December 2026, round 3, E3, T4).
+			if ($target->getPreservationCopy() === true) {
+				throw new InvalidInputException('An internal preservation copy gets no further copies. Enter the new copy as a new piece.');
+			}
+			// The fields of the version stay as they are: say so instead of dropping them.
+			foreach (['rights_status' => 'rights_status', 'version_kind' => 'kind', 'arranger_text' => 'arranger_text', 'publisher' => 'publisher'] as $key => $field) {
+				if (($data[$key] ?? null) !== null && $data[$key] !== '') {
+					throw new InvalidInputException('"%s" belongs to the version and cannot be given for a further copy.',
+						[Fields::all()[Fields::VERSION][$field]['label']]);
+				}
 			}
 		}
 		$open = $this->openBinders();

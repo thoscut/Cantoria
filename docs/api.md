@@ -252,15 +252,16 @@ of file and of cell text, as for a CSV file:
   "snapshot": null, "rows": 25, "created": 25, "changed": 0, "unchanged": 0,
   "fieldsChanged": 0, "notInCsv": [], "withMusicxml": 23, "preservationCopies": 0,
   "distribution": { "rightsStatus": { "public_domain": 25 }, "repertoire": { "aktuell": 8 }, "publication": {} },
-  "mergeGroups": 0, "skipped": 0, "warnings": [] }
+  "mergeGroups": 0, "skipped": 0, "exampleRow": null, "warnings": [] }
 ```
 
 `warnings` (translated) name a row as the spreadsheet program shows it,
 with its shelf mark where it has one ("Row 57 (5-12), column …"). The first
 `skipped` of them are rows left out, then values not taken over, then the
 rest; normalized shelf marks and missing columns of the template are one
-warning each. `mergeGroups` counts the groups of works that "Merge" proposes
-after the import (`GET /api/merges/candidates`).
+warning each. `exampleRow` is the row of the template's example row, which is
+left out without a warning (`null` when there is none). `mergeGroups` counts the
+groups of works that "Merge" proposes after the import (`GET /api/merges/candidates`).
 
 `POST /api/file-sync` returns a report:
 
@@ -324,7 +325,10 @@ version of the app. Please update the app first.` and
 (table, row number from 1, column). Only columns that exist in the installed
 schema are written; others are left out.
 
-`GET /api/audit?limit=200` returns the newest entries first.
+`GET /api/audit?limit=200` returns the newest entries first. Practice audio
+files recorded without an account (action `practice_audio`, `user_id` `null`)
+appear only from the next day, here and in the `audit` of an entry, and with a
+negative `id` that tells nothing about their order.
 
 ## Settings
 
@@ -699,11 +703,12 @@ The answer is `{ "ok": true }`. Without it the UI makes no file. Refusals:
   allowed.`, `The copy does not belong to this version.`, …). The rights are
   checked first.
 
-An allowed export is recorded in the audit log of the version: action
-`practice_audio`, `field` `null`, `new_value` a JSON object such as
-`{"copy":"2-2","measures":"0-11","voice":"Tenor 1","mode":"focus","format":"wav","tempo":80,"repeats":true}`
-(`voice` is `"*"` for every voice, `null` for a tutti). Refused requests are not
-recorded. A cancelled rendering in the browser does not remove the entry.
+An allowed export is recorded in the audit log of the version like one of a
+choir member, whatever the roles of the account: action `practice_audio`,
+`user_id` and `user_name` `null`, `roles` `member`, `time` the start of the day
+(UTC), `field` `null`, `new_value` only copy and format, such as
+`{"copy":"2-2","format":"wav"}`. Voice, measures, mode and tempo would tell in
+a small section who practises what. Refused requests are not recorded. A cancelled rendering in the browser does not remove the entry.
 
 ## Concerts, song lists and repertoire (milestone 0.4)
 
@@ -888,8 +893,11 @@ number at or below the highest used one is refused. `rights_status` defaults
 to `open`. Accession date and origin are written into the notes of the
 version ("Accession on … from: …", in the librarian's language). With
 `version_id`, the copy is a further copy of that existing version: no work
-or version is created, `title`, `composer` and the version fields are not
-needed, and the note (with the shelf mark in front) is added to the notes of
+or version is created, `title` and `composer` are not needed, the version
+fields (`rights_status`, `version_kind`, `arranger_text`, `publisher`) are
+refused with 400 (`"%s" belongs to the version and cannot be given for a
+further copy.`), a version marked as internal preservation copy is refused with
+400, and the note (with the shelf mark in front) is added to the notes of
 that version. `fileId`
 (optional) is the Nextcloud id of a file inside the archive folder; it is
 linked by hand (see below). Response:

@@ -13,11 +13,12 @@ import type { RecordingProblem } from '../score/recording.ts'
 
 import { mdiContentSaveOutline, mdiDeleteOutline, mdiMicrophone, mdiPlay, mdiRecordCircleOutline, mdiStop } from '@mdi/js'
 import { t } from '../l10n.ts'
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { fileNamePart } from '../score/practice.ts'
 import DiscardRecording from '../sharing/DiscardRecording.vue'
+import { appleMobile } from '../offline/platform.ts'
 import { problemOf, recordingExtension, recordingProblem, SelfRecorder } from '../score/recording.ts'
 
 const props = defineProps<{
@@ -60,6 +61,8 @@ const together = ref(false)
 /** "Record again" waits for an answer: the recording is not saved (P10) */
 const confirmAgain = ref(false)
 const recorder = new SelfRecorder()
+/** The button "Record myself" / "Record again" */
+const recordButton = ref<{ $el?: HTMLElement } | null>(null)
 /** Where the running recording started, seconds of the timeline */
 let startedAt = 0
 
@@ -92,8 +95,13 @@ function recordAgain(): void {
 	record()
 }
 
-/** "Save first": the same download as "Save recording", then the new recording (D11) */
-function saveAndRecord(): void {
+/**
+ * "Save and record again": the same download as "Save recording", then the
+ * new recording (D11). An iPhone or iPad asks about the download in a sheet
+ * of its own: there the new recording waits for "Record again", so that it
+ * does not run behind the sheet (round 3, D8).
+ */
+async function saveAndRecord(): Promise<void> {
 	if (recording.value) {
 		const { url } = recording.value
 		const link = document.createElement('a')
@@ -104,6 +112,13 @@ function saveAndRecord(): void {
 		// the download reads the recording after the click: freed later, not at once
 		recording.value = null
 		setTimeout(() => URL.revokeObjectURL(url), 60000)
+	}
+	if (appleMobile()) {
+		confirmAgain.value = false
+		state.value = 'idle'
+		await nextTick()
+		recordButton.value?.$el?.focus()
+		return
 	}
 	recordAgain()
 }
@@ -199,6 +214,7 @@ onBeforeUnmount(() => {
 	<div class="practice-recorder" role="group" :aria-label="t('cantoria', 'Record myself')">
 		<div class="practice-recorder__row">
 			<NcButton v-if="state !== 'recording'"
+				ref="recordButton"
 				:disabled="playing || state === 'starting'"
 				@click="askRecord">
 				<template #icon>
@@ -251,9 +267,12 @@ onBeforeUnmount(() => {
 				</NcButton>
 			</div>
 		</template>
-		<!-- two sentences at most; the headphones are said once, at the pitch above (review of 29 December 2026, round 2, P6, D12) -->
+		<!-- two sentences at most; the headphones are said once above the pitch and the recording (review of 29 December 2026, round 2, P6, D12; round 3, P10).
+		     Once saved, where to look instead of "save it": a browser may only ask (round 3, K7) -->
 		<p class="practice-recorder__hint">
-			{{ t('cantoria', 'The recording stays in this browser until you leave the piece; save it to keep it.') }}
+			{{ saved
+				? t('cantoria', 'Saved? Look for the recording in "Files" or in the downloads of the browser.')
+				: t('cantoria', 'The recording stays in this browser until you leave the piece; save it to keep it.') }}
 			<!-- review of 4 December 2026, P12, and 29 December 2026, P10: a word against the shock of the own voice, and one thing to listen for -->
 			{{ t('cantoria', 'Your own voice sounds strange in a recording to almost everyone; listen for one thing, such as the entries or the words.') }}
 		</p>

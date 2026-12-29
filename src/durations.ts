@@ -9,7 +9,8 @@
  * and printouts in words, so that they are not read as a time of day
  * (docs/design.md, "Words"). Pure functions.
  */
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getLanguage } from '@nextcloud/l10n'
+import { n, t } from './l10n.ts'
 
 /**
  * "3:05" for 185 seconds; "1:02:03" from one hour on; '' for no value.
@@ -34,17 +35,20 @@ export function formatDuration(seconds: number | null | undefined): string {
 /**
  * A duration in words with the units of the language: "17 min 40 sec" for
  * 1060 seconds, "1 hr 15 min" from one hour on (seconds left out), "0 min"
- * for none (German "17 Min. 40 Sek.", "1 Std. 15 Min.").
+ * for none (German "17 Min. 40 Sek.", "1 Std. 15 Min."). From one hour on
+ * it is rounded to whole minutes first: 1:59:30 is "2 hr", never
+ * "1 hr 60 min" (review of 29 December 2026, round 3, D1).
  *
  * @param seconds - duration in seconds
- * @param locale - BCP 47 locale; by default that of the account
+ * @param locale - BCP 47 language; by default the language of the account
  */
 export function formatDurationWords(seconds: number | null | undefined, locale = userLocale()): string {
 	const total = seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds < 0 ? 0 : Math.round(seconds)
 	const unit = (value: number, name: 'hour' | 'minute' | 'second') => new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value)
-	const hours = Math.floor(total / 3600)
-	if (hours > 0) {
-		const minutes = Math.round((total % 3600) / 60)
+	if (total >= 3600) {
+		const all = Math.round(total / 60)
+		const hours = Math.floor(all / 60)
+		const minutes = all % 60
 		return minutes > 0 ? `${unit(hours, 'hour')} ${unit(minutes, 'minute')}` : unit(hours, 'hour')
 	}
 	const minutes = Math.floor(total / 60)
@@ -55,12 +59,16 @@ export function formatDurationWords(seconds: number | null | undefined, locale =
 	return minutes > 0 ? `${unit(minutes, 'minute')} ${unit(rest, 'second')}` : unit(rest, 'second')
 }
 
-/** Locale of the account, German if it is not known. */
+/**
+ * Language of the account, German if it is not known. The units are words
+ * of the language, not of the regional format: German with the format
+ * "en_US" says "17 Min. 40 Sek." (review of 29 December 2026, round 3, D6).
+ */
 function userLocale(): string {
 	try {
-		return getCanonicalLocale()
+		return getLanguage().replace('_', '-') || 'de'
 	} catch {
-		return 'de-DE'
+		return 'de'
 	}
 }
 
@@ -85,4 +93,20 @@ export function parseDuration(input: string): number | null | undefined {
 		return undefined
 	}
 	return hours * 3600 + minutes * 60 + Number.parseInt(match[3], 10)
+}
+
+/**
+ * "Total duration: 52 min" for a printout. The server adds up the known
+ * durations only: with pieces still without one, the total is a lower bound
+ * and says so, "Total duration: at least 52 min (3 pieces without a
+ * duration)" (review of 29 December 2026, round 3, E7).
+ *
+ * @param seconds - sum of the known durations
+ * @param missing - pieces without a duration
+ */
+export function totalDurationLine(seconds: number, missing: number): string {
+	const duration = formatDurationWords(seconds)
+	return missing > 0
+		? n('cantoria', 'Total duration: at least {duration} (%n piece without a duration)', 'Total duration: at least {duration} (%n pieces without a duration)', missing, { duration })
+		: t('cantoria', 'Total duration: {duration}', { duration })
 }

@@ -172,7 +172,7 @@ function onCreated(event: ChoirEvent): void {
 					<template #icon>
 						<NcIconSvgWrapper :path="mdiCalendarPlusOutline" />
 					</template>
-					{{ t('cantoria', 'Add upcoming concerts to my calendar') }}
+					{{ t('cantoria', 'Add upcoming concerts to my calendar …') }}
 				</NcButton>
 				<NcButton :href="calendarFileUrl(null, withDeadlines)" download>
 					<template #icon>

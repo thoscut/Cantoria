@@ -21,8 +21,8 @@ const SYLLABLES = [
 	{ text: 'ge', start: 4, slot: 1, measure: 1, wordEnd: true },
 ]
 
-function lyrics(step: '0' | '1' | '2' | '3') {
-	return mount(PracticeLyrics, { props: { syllables: SYLLABLES, position: 0, voiceLabel: 'Alt', part: 'text', shown: true, step } })
+function lyrics(step: '0' | '1' | '2' | '3', playable = true) {
+	return mount(PracticeLyrics, { props: { syllables: SYLLABLES, position: 0, voiceLabel: 'Alt', part: 'text', shown: true, step, playable } })
 }
 
 describe('PracticeLyrics', () => {
@@ -50,5 +50,20 @@ describe('PracticeLyrics', () => {
 		const word = wrapper.findAll('.practice-lyrics__now [data-start]').find((syllable) => syllable.text() === 'Mond')!
 		await word.trigger('click')
 		expect(wrapper.emitted('play')).toEqual([[1]])
+		// a syllable within a word plays from the start of the word (round 3, D12)
+		await wrapper.findAll('.practice-lyrics__now [data-start]').find((syllable) => syllable.text() === 'ge')!.trigger('click')
+		expect(wrapper.emitted('play')?.[1]).toEqual([3])
+	})
+
+	it('makes no sound when a word is tapped on stage or while recording (round 3, T1, D12)', async () => {
+		const wrapper = lyrics('0', false)
+		await wrapper.find('.practice-lyrics__now [data-start]').trigger('click')
+		expect(wrapper.emitted('play')).toBeUndefined()
+		expect(wrapper.find('.practice-lyrics__text--playable').exists()).toBe(false)
+	})
+
+	it('says once under "Learn the lyrics" that a word can be tapped (round 3, PD7)', () => {
+		const choices = mount(PracticeLyrics, { props: { syllables: SYLLABLES, position: 0, voiceLabel: 'Alt', part: 'choices', shown: true, step: '0' } })
+		expect(choices.find('.practice-lyrics__hint').text()).toBe('Tap a word to play from there.')
 	})
 })

@@ -71,18 +71,26 @@ class PageController extends Controller {
 			$memberPageOff = $this->userId !== null && $this->roles->isMember($this->userId);
 			// Often the first page a new singer sees: the singers first, in
 			// their words, then the roles of the archive (review of 29
-			// December 2026, round 2, P11).
+			// December 2026, round 2, P11). The heading says what is the case,
+			// and the page switched off for all is no step back for one singer
+			// (round 3, D15, P3, P4); two short texts instead of a long one (K2).
 			$language = $this->l->getLanguageCode();
-			$response = new TemplateResponse(Application::APP_ID, 'forbidden', [
-				'heading' => $this->l->t('Not activated yet'),
+			$parameters = [
+				'heading' => $memberPageOff ? $this->l->t('Switched off at the moment') : $this->l->t('Not activated yet'),
 				'message' => $memberPageOff
 					? $this->l->t('The page for choir members is switched off at the moment. Please ask the conductor.')
-					: $this->l->t('If you sing in the choir, your account is not activated for your pieces yet: tell the conductor. If you have a task in the music archive, ask the administration to add your account to the group of your role.'),
+					: $this->l->t('You sing in the choir? Tell the conductor so that they activate your account.'),
 				'membersGuideUrl' => self::membersGuideUrl($language),
 				'membersGuideLabel' => $this->l->t('Guide for choir members (opens in a new tab)'),
-				'guideUrl' => self::noAccessGuideUrl($language),
-				'guideLabel' => $this->l->t('No access to the music archive (guide, opens in a new tab)'),
-			], TemplateResponse::RENDER_AS_ERROR);
+			];
+			if (!$memberPageOff) {
+				$parameters += [
+					'archiveMessage' => $this->l->t('You have a task in the music archive? Ask the administration to add your account to the group of your role.'),
+					'guideUrl' => self::noAccessGuideUrl($language),
+					'guideLabel' => $this->l->t('For tasks in the music archive (guide, opens in a new tab)'),
+				];
+			}
+			$response = new TemplateResponse(Application::APP_ID, 'forbidden', $parameters, TemplateResponse::RENDER_AS_ERROR);
 			$response->setStatus(Http::STATUS_FORBIDDEN);
 			return $response;
 		}

@@ -101,18 +101,18 @@ const summary = computed(() => {
 	}
 	const rows = [
 		{ label: t('cantoria', 'Concerts sung'), value: r.totals.concerts },
-		{ label: t('cantoria', 'Planned concerts'), value: r.totals.planned },
+		{ label: t('cantoria', 'Planned concerts'), value: r.totals.planned, hideZero: true },
 		{ label: t('cantoria', 'Pieces sung'), value: r.totals.pieces },
 		{ label: t('cantoria', 'Different works'), value: r.totals.works },
 		{ label: t('cantoria', 'New accessions'), value: r.additions.accession },
-		{ label: t('cantoria', 'From the catalog import'), value: r.additions.import },
-		{ label: t('cantoria', 'Other new copies'), value: r.additions.other },
+		{ label: t('cantoria', 'From the catalog import'), value: r.additions.import, hideZero: true },
+		{ label: t('cantoria', 'Other new copies'), value: r.additions.other, hideZero: true },
 		{ label: t('cantoria', 'Licenses valid on {date}', { date: formatDate(r.licenses.validOn) }), value: r.licenses.valid },
 		{ label: t('cantoria', 'Licenses that started in {year}', { year: r.year }), value: r.licenses.started.length },
 		{ label: t('cantoria', 'Licenses that end in {year}', { year: r.year }), value: r.licenses.ended.length },
 	]
 	// Figures that are always zero for most choirs only when they are not
-	return rows.filter((row, index) => row.value > 0 || ![1, 5, 6].includes(index))
+	return rows.filter((row) => row.value > 0 || !row.hideZero).map(({ label, value }) => ({ label, value }))
 })
 
 const openRights = computed(() => {
@@ -183,12 +183,14 @@ async function makeBooklet(): Promise<void> {
 				{ label: t('cantoria', 'Concerts sung'), value: r.totals.concerts },
 				{ label: t('cantoria', 'Pieces sung'), value: r.totals.pieces },
 				{ label: t('cantoria', 'Different works'), value: r.totals.works },
-				// The catalog import is no purchase: apart, and only in its year (review of 29 December 2026, round 2, E9)
-				{ label: t('cantoria', 'New accessions'), value: r.additions.accession + r.additions.other },
-				{ label: t('cantoria', 'From the catalog import'), value: r.additions.import },
+				// The catalog import is no purchase: apart, and only in its year (review of 29 December 2026, round 2, E9).
+				// "New accessions" means the same as on the screen and in the CSV (round 3, E10).
+				{ label: t('cantoria', 'New accessions'), value: r.additions.accession },
+				{ label: t('cantoria', 'From the catalog import'), value: r.additions.import, hideZero: true },
+				{ label: t('cantoria', 'Other new copies'), value: r.additions.other, hideZero: true },
 				{ label: t('cantoria', 'Active copies'), value: r.stock.active },
 				{ label: t('cantoria', 'Licenses valid on {date}', { date: formatDate(r.licenses.validOn) }), value: r.licenses.valid },
-			].filter((figure, index) => index !== 4 || figure.value > 0)
+			].filter((figure) => !figure.hideZero || figure.value > 0)
 				.map((figure) => ({ label: figure.label, value: formatNumber(figure.value) })),
 			concertsHeading: t('cantoria', 'Concerts'),
 			concerts: r.concerts.map((concert) => ({

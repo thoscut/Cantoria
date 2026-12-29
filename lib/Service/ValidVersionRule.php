@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Cantoria\Service;
 
+use OCA\Cantoria\Db\Copy;
 use OCA\Cantoria\Db\WorkVersion;
 
 /**
@@ -21,13 +22,23 @@ use OCA\Cantoria\Db\WorkVersion;
 final class ValidVersionRule {
 	/**
 	 * Per work: the number of its versions and the version marked as valid.
+	 * Only versions with a copy count: one left empty by moving its copies
+	 * is no choice (review of 29 December 2026, round 3, K5).
 	 *
 	 * @param iterable<WorkVersion> $versions all versions
+	 * @param iterable<Copy> $copies all copies
 	 * @return array<int, WorkVersions> work id => versions
 	 */
-	public static function perWork(iterable $versions): array {
+	public static function perWork(iterable $versions, iterable $copies): array {
+		$withCopies = [];
+		foreach ($copies as $copy) {
+			$withCopies[$copy->getVersionId()] = true;
+		}
 		$perWork = [];
 		foreach ($versions as $version) {
+			if (!isset($withCopies[$version->getId()])) {
+				continue;
+			}
 			$work = $version->getWorkId();
 			$perWork[$work] ??= ['versions' => 0, 'valid' => null];
 			$perWork[$work]['versions']++;

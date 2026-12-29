@@ -61,6 +61,11 @@ class XlsxReader {
 	private const BUILT_IN_DATE_FORMATS = [14 => false, 15 => false, 16 => false, 17 => false, 22 => true,
 		27 => false, 28 => false, 29 => false, 30 => false, 31 => false, 36 => false,
 		50 => false, 51 => false, 52 => false, 53 => false, 54 => false, 57 => false, 58 => false];
+	/** Built-in formats of a time alone (h:mm, h:mm:ss, mm:ss, [h]:mm:ss, …) */
+	private const BUILT_IN_TIME_FORMATS = [18 => self::TIME, 19 => self::TIME, 20 => self::TIME, 21 => self::TIME, 45 => self::TIME,
+		46 => self::TIME, 47 => self::TIME];
+	/** The kind of a cell style that shows a time alone, e.g. a duration typed as 3:30 */
+	public const TIME = 'time';
 
 	private int $cells = 0;
 	private int $bytes = 0;
@@ -154,9 +159,10 @@ class XlsxReader {
 
 	/**
 	 * The cell styles (`s` of a cell, an index into `cellXfs`) whose number
-	 * format shows a date: true when it shows a time of day, too.
+	 * format shows a date: true when it shows a time of day, too; TIME when
+	 * it shows a time alone.
 	 *
-	 * @return array<int, bool>
+	 * @return array<int, bool|self::TIME>
 	 */
 	private function dateStyles(BoundedZip $zip): array {
 		$data = $zip->part('xl/styles.xml');
@@ -164,9 +170,10 @@ class XlsxReader {
 			return [];
 		}
 		$xpath = self::xpath($data);
-		$formats = self::BUILT_IN_DATE_FORMATS;
+		$formats = self::BUILT_IN_DATE_FORMATS + self::BUILT_IN_TIME_FORMATS;
 		foreach (self::elements($xpath, '/m:styleSheet/m:numFmts/m:numFmt') as $format) {
-			$kind = self::dateFormat($format->getAttribute('formatCode'));
+			$code = $format->getAttribute('formatCode');
+			$kind = self::dateFormat($code) ?? (self::timeFormat($code) ? self::TIME : null);
 			$id = (int)$format->getAttribute('numFmtId');
 			if ($kind === null) {
 				unset($formats[$id]);
@@ -200,6 +207,30 @@ class XlsxReader {
 	}
 
 	/**
+	 * Whether a number format code shows a time alone (hours or seconds, no
+	 * day or year), as Excel formats a cell into which "3:30" was typed.
+	 */
+	public static function timeFormat(string $code): bool {
+		$code = strtolower(preg_replace('/"[^"]*"|\\\\.|_.|\*./', '', explode(';', $code)[0]) ?? '');
+		// [h] counts elapsed hours; other sections in brackets are colors or locales
+		$code = preg_replace('/\[(?![hms]+\])[^\]]*\]/', '', $code) ?? '';
+		return preg_match('/[dy]/', $code) !== 1 && preg_match('/[hs]/', $code) === 1;
+	}
+
+	/**
+	 * A time of Excel (a fraction of a day; more than one day for elapsed
+	 * hours) as h:mm:ss, e.g. 0.14583… as 3:30:00 (review of 29 December
+	 * 2026, round 3, E5, T10).
+	 */
+	public static function serialTime(string $value): ?string {
+		if (preg_match('/^\d+(\.\d+)?([eE][-+]?\d+)?$/', $value) !== 1) {
+			return null;
+		}
+		$seconds = (int)round((float)$value * 86400.0);
+		return sprintf('%d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+	}
+
+	/**
 	 * A serial number of Excel as ISO date: days since 30 December 1899
 	 * (Excel counts a 29 February 1900 that never was, so the days before
 	 * 1 March 1900 are one day off), or since 1 January 1904 in a workbook
@@ -229,7 +260,7 @@ class XlsxReader {
 
 	/**
 	 * @param list<string> $shared
-	 * @param array<int, bool> $dates cell styles that show a date (dateStyles)
+	 * @param array<int, bool|self::TIME> $dates cell styles that show a date or a time (dateStyles)
 	 * @param list<int> $numbers is set to the number of each row in the sheet
 	 * @return list<list<string>>
 	 */
@@ -276,11 +307,17 @@ class XlsxReader {
 	}
 
 	/**
-	 * A number as it is stored, or as ISO date in a cell formatted as a date
-	 * (`$date`: whether with the time of day; null: no date).
+	 * A number as it is stored, as ISO date in a cell formatted as a date
+	 * (`$date`: whether with the time of day; null: no date), or as h:mm:ss
+	 * in a cell formatted as a time alone (`$date` TIME).
+	 *
+	 * @param bool|self::TIME|null $date
 	 */
-	private static function number(string $value, ?bool $date, bool $date1904): string {
-		return $date === null || $value === '' ? $value : (self::serialDate($value, $date, $date1904) ?? $value);
+	private static function number(string $value, bool|string|null $date, bool $date1904): string {
+		if ($date === null || $value === '') {
+			return $value;
+		}
+		return (is_string($date) ? self::serialTime($value) : self::serialDate($value, $date, $date1904)) ?? $value;
 	}
 
 	/**

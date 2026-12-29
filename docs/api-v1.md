@@ -269,6 +269,10 @@ gives the programme with `warnings` per line and `total_duration` (seconds).
 licenses, repertoire classes, concerts and pieces per year, the most
 performed works and composers, open tasks and proposals. Lists that name
 copies (works not sung for a long time, protection terms) stay in the app.
+`stock.works`, `stock.versions`, `rights.status` and `rights.valid_versions`
+count works and versions without any copy too, as always in v1. The figures
+of the app, without them, are `stock.works_with_copies`,
+`stock.versions_with_copies` and `rights.status_with_copies`.
 
 ### Review of transcriptions
 

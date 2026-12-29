@@ -106,7 +106,8 @@ These rules hold for every new text (review of 29 December 2026, D16):
   repeats the verb of its title ("Close task", "Confirm as sung"), never a
   bare "OK" or "Confirm". "Close" only closes a window.
 - **"…" at the end of a button** exactly when a dialog asks something
-  before anything happens.
+  before anything happens. "New concert", "New task" and the like open an
+  empty form and have none: the form is the thing itself, not a question.
 - **Messages** name the piece first, then what is the matter, then what to
   do. They say what cannot be done, not everything that can.
 - **No "Sie" after a colon** in German: "Kopie: Sie wird …" reads as the
@@ -114,7 +115,8 @@ These rules hold for every new text (review of 29 December 2026, D16):
   (`translations.test.mjs` checks it).
 - **Lower case after the colon** of a message that starts with the piece or
   the concert, as in English: "9-47 Ave verum: die Lizenz endet am …",
-  "… am 3. Mai: bitte lege das Programm fest".
+  "… am 3. Mai: bitte lege das Programm fest" (`translations.test.mjs`
+  checks the small words of a sentence start).
 - **Durations in words** in running text and printouts ("17 min 40 s",
   `formatDurationWords()` in `src/durations.ts`); `m:ss` only in inputs and
   in table columns with the unit in the heading.

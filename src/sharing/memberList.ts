@@ -30,6 +30,19 @@ export interface MemberGroups {
 }
 
 /**
+ * The note that all links of a programme share, '' when they differ or
+ * have none: shared with the programme it applies to every piece, so the
+ * page shows it once under the programme, not with each piece (review of
+ * 29 December 2026, round 3, PD6).
+ *
+ * @param links - the links of one programme
+ */
+export function commonNote(links: readonly MemberLink[]): string {
+	const note = (links[0]?.note ?? '').trim()
+	return links.length > 1 && note !== '' && links.every((link) => (link.note ?? '').trim() === note) ? note : ''
+}
+
+/**
  * The links by programme. A link of two programmes stands in both.
  *
  * @param links - the links of the page, in the order of the server

@@ -6,13 +6,12 @@
 
 **English** | [Deutsch](de/geraete-pruefung.md)
 
-A checklist to print, for testing Cantoria on real devices. One sheet per
-device, about one hour each, at most 25 ticks. Anyone helpful can do it,
-for example a choir member with an iPhone; you do not need to know the code.
+A checklist to print, for testing Cantoria on real devices: one sheet per
+device, about one hour. Anyone helpful can do it, for example a choir member
+with an iPhone; you do not need to know the code.
 
-New points for devices go into this list, not into the roadmap. Keep each
-part at 25 points or fewer: if one is added, merge or drop another. Change
-the German version too.
+New points for devices go here, not into the roadmap; at most 25 per part,
+so merge or drop one for each new one. Change the German version too.
 
 ## Before you start
 
@@ -58,48 +57,53 @@ Safari, iPad with Safari, Android with Chrome, Android with Firefox.
 - [ ] 5. Enter measures, **Show measures**, **Loop**: the passage plays again
   and again; the **Count-in** clicks one bar first.
 - [ ] 6. A tap on a note starts the playback there.
-- [ ] 7. **More for practising** → **Show my pitch**: the browser asks for
+- [ ] 7. **Read the lyrics along**, tap a word: the playback starts there;
+  moving the text with a finger does not make it jump.
+- [ ] 8. **More for practising** → **Show my pitch**: the browser asks for
   the microphone, and the line follows your singing.
-- [ ] 8. **Record myself**, stop, listen: the recording plays back; with
+- [ ] 9. **Record myself**, stop, listen: the recording plays back; with
   headphones the accompaniment is not in it.
-- [ ] 9. **Show the scan (PDF)** opens the scan inside the page and can be
+- [ ] 10. **Save recording**: the file is then in "Files" (iPhone, iPad) or
+  "Downloads" (Android).
+- [ ] 11. Do not save a recording and tap **Record again**: the app asks
+  first.
+- [ ] 12. **Show the scan (PDF)** opens the scan inside the page and can be
   closed again.
-- [ ] 10. Turn the device to landscape and back: the notes and the bar stay
+- [ ] 13. Turn the device to landscape and back: the notes and the bar stay
   usable, nothing is cut off.
 
 **Without a network**
 
-- [ ] 11. iPhone and iPad only: add the page to the home screen first and
+- [ ] 14. iPhone and iPad only: add the page to the home screen first and
   open it from there; the page says why before the first piece.
-- [ ] 12. Switch on **Available without a network** for two pieces, one of
+- [ ] 15. Switch on **Available without a network** for two pieces, one of
   them with the scan; the progress and the space used are shown.
-- [ ] 13. Switch on flight mode and open the page from the bookmark or the
+- [ ] 16. Switch on flight mode and open the page from the bookmark or the
   home screen: the two pieces open, play and loop.
-- [ ] 14. Without a network, **Practice file** says that it needs a network
+- [ ] 17. Without a network, **Practice file** says that it needs a network
   instead of failing.
-- [ ] 15. Switch the network on again and reload: the note about the
+- [ ] 18. Switch the network on again and reload: the note about the
   pieces from the device goes away.
-- [ ] 16. **Delete everything on this device**: it asks first, then the
+- [ ] 19. **Delete everything on this device**: it asks first, then the
   pieces, passages and settings are gone.
-- [ ] 17. Keep a piece again, sign out of Nextcloud, open the page again
+- [ ] 20. Keep a piece again, sign out of Nextcloud, open the page again
   without a network: the piece is gone (on Chrome and Android at the latest
   after opening Cantoria once more).
 
 **Stage view and concert folder**
 
-- [ ] 18. **Stage view** fills the screen; **Leave the stage view** ends it.
-- [ ] 19. With a pedal (or Page Down and Page Up): the score turns by one
+- [ ] 21. **Stage view** fills the screen, the notes start at the top, not
+  under the bar; **Leave the stage view** ends it.
+- [ ] 22. With a pedal (or Page Down and Page Up): the score turns by one
   system, also right after switching to the next piece.
-- [ ] 20. In the stage view the notes start at the top of the screen, not
-  under the bar.
-- [ ] 21. As conductor, open the concert folder and add it to the home
+- [ ] 23. As conductor, open the concert folder and add it to the home
   screen: the symbol opens the concert folder, not the archive.
-- [ ] 22. The back gesture (swipe or back button) leads to the list, not out
+- [ ] 24. The back gesture (swipe or back button) leads to the list, not out
   of the page.
 
 **Portable catalog**
 
-- [ ] 23. Open the portable catalog (HTML file or package) on the device:
+- [ ] 25. Open the portable catalog (HTML file or package) on the device:
   search and the list work; the scores of the package open without a
   network.
 

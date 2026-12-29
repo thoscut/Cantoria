@@ -451,13 +451,13 @@ class EventService {
 		$day = $this->rights->today($uid);
 		$versions = $this->versions->findAllById();
 		$works = $this->works->findAllById();
-		$perWork = ValidVersionRule::perWork($versions);
 		$copies = [];
 		$copiesPerVersion = [];
 		foreach ($this->copies->findAll() as $copy) {
 			$copies[$copy->getId()] = $copy;
 			$copiesPerVersion[$copy->getVersionId()][] = $copy;
 		}
+		$perWork = ValidVersionRule::perWork($versions, $copies);
 		$licenses = $this->licenses->findAllByVersion();
 		$lines = [];
 		foreach ($this->items->findByEvent($eventId) as $item) {
@@ -516,6 +516,21 @@ class EventService {
 			}
 		}
 		return $texts;
+	}
+
+	/**
+	 * The translation for warningTexts(): a date among the parameters is
+	 * written as the language writes it, "1. März 2027" instead of
+	 * "2027-03-01" (review of 29 December 2026, round 3, E12, T11).
+	 *
+	 * @return \Closure(string, list<string>): string
+	 */
+	public static function warningTranslator(IL10N $l): \Closure {
+		return static fn (string $text, array $parameters): string => $l->t($text, array_map(
+			static fn (string $value): string => FieldValue::isDate($value)
+				? (string)$l->l('date', new \DateTime($value . ' 12:00:00', new \DateTimeZone('UTC')), ['width' => 'long'])
+				: $value,
+			$parameters));
 	}
 
 	/**

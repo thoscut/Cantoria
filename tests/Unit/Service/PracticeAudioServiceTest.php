@@ -31,8 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The gatekeeper for practice audio files: the rights policy decides, an
- * allowed export is recorded in the audit log with measures, voice, mode and
- * format, a refused or invalid one is not.
+ * allowed export is recorded in the audit log without account and name, with
+ * copy and format only, a refused or invalid one is not.
  */
 #[CoversClass(PracticeAudioService::class)]
 #[UsesClass(Input::class)]
@@ -100,28 +100,22 @@ final class PracticeAudioServiceTest extends TestCase {
 		self::assertSame(self::COPY_ID, $this->copySeen?->getId(), 'review of 4 December 2026, X2');
 	}
 
-	public function testAnAllowedExportIsRecorded(): void {
-		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null, [
+	public function testAnAllowedExportIsRecordedWithoutAccountNameOrDetails(): void {
+		// The way of the archive too: singers with a role practise here, and the
+		// promise "the conductor does not see who practises or how" holds for
+		// them (review of 29 December 2026, round 3, P1).
+		$this->audit->expects(self::never())->method('record');
+		$this->audit->expects(self::once())->method('recordForMember')->with('op-1', 'version', self::VERSION_ID, 'practice_audio', null, null, [
 			'copy' => '2-2',
-			'measures' => '0-11',
-			'voice' => 'Tenor 1',
-			'mode' => 'focus',
 			'format' => 'wav',
-			'tempo' => 80,
-			'repeats' => true,
 		]);
 		self::assertSame(['ok' => true], $this->service()->authorize(self::VERSION_ID, self::request(), self::UID));
 	}
 
-	public function testAFileForEveryVoiceIsRecordedAsSuch(): void {
-		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null, [
+	public function testAFileForEveryVoiceIsRecordedTheSameWay(): void {
+		$this->audit->expects(self::once())->method('recordForMember')->with('op-1', 'version', self::VERSION_ID, 'practice_audio', null, null, [
 			'copy' => '2-2',
-			'measures' => '1-4',
-			'voice' => '*',
-			'mode' => 'solo',
 			'format' => 'midi',
-			'tempo' => 100,
-			'repeats' => false,
 		]);
 		$request = ['copy_id' => (string)self::COPY_ID, 'measure_from' => 1, 'measure_to' => '4', 'mode' => 'solo', 'format' => 'midi',
 			'all_voices' => true, 'repeats' => false];
@@ -129,25 +123,18 @@ final class PracticeAudioServiceTest extends TestCase {
 	}
 
 	public function testAFileWithoutTheChosenVoiceIsAllowed(): void {
-		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null,
-			self::callback(static fn (array $values): bool => $values['mode'] === 'without' && $values['voice'] === 'Tenor 1'));
+		$this->audit->expects(self::once())->method('recordForMember');
 		$this->service()->authorize(self::VERSION_ID, self::request(['mode' => 'without']), self::UID);
 	}
 
 	public function testATuttiNeedsNoVoice(): void {
-		$this->audit->expects(self::once())->method('record');
+		$this->audit->expects(self::once())->method('recordForMember');
 		$this->service()->authorize(self::VERSION_ID, self::request(['voice' => null, 'mode' => 'all']), self::UID);
-	}
-
-	public function testATuttiIsRecordedWithoutAVoice(): void {
-		$this->audit->expects(self::once())->method('record')->with('op-1', self::UID, 'version', self::VERSION_ID, 'practice_audio', null, null,
-			self::callback(fn (array $details): bool => $details['voice'] === null && $details['mode'] === 'all'));
-		$this->service()->authorize(self::VERSION_ID, self::request(['mode' => 'all']), self::UID);
 	}
 
 	public function testARefusedExportIsNotRecorded(): void {
 		$this->denial = 'Protected version: playback needs a license for practice audio.';
-		$this->audit->expects(self::never())->method('record');
+		$this->audit->expects(self::never())->method('recordForMember');
 		$this->expectException(AccessDeniedException::class);
 		$this->expectExceptionMessage('Protected version: playback needs a license for practice audio.');
 		$this->service()->authorize(self::VERSION_ID, self::request(), self::UID);
@@ -161,14 +148,14 @@ final class PracticeAudioServiceTest extends TestCase {
 	}
 
 	public function testAnUnknownVersionIsRefused(): void {
-		$this->audit->expects(self::never())->method('record');
+		$this->audit->expects(self::never())->method('recordForMember');
 		$this->expectException(InvalidInputException::class);
 		$this->expectExceptionMessage('Not found.');
 		$this->service()->authorize(99, self::request(), self::UID);
 	}
 
 	public function testTheCopyMustBelongToTheVersion(): void {
-		$this->audit->expects(self::never())->method('record');
+		$this->audit->expects(self::never())->method('recordForMember');
 		$this->expectException(InvalidInputException::class);
 		$this->expectExceptionMessage('The copy does not belong to this version.');
 		$this->service()->authorize(self::VERSION_ID, self::request(['copy_id' => 36]), self::UID);
@@ -202,7 +189,7 @@ final class PracticeAudioServiceTest extends TestCase {
 	 */
 	#[DataProvider('invalidRequests')]
 	public function testInvalidRequestsAreRefused(array $changes, string $message): void {
-		$this->audit->expects(self::never())->method('record');
+		$this->audit->expects(self::never())->method('recordForMember');
 		$this->expectException(InvalidInputException::class);
 		$this->expectExceptionMessage($message);
 		$this->service()->authorize(self::VERSION_ID, self::request($changes), self::UID);

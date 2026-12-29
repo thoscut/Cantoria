@@ -54,7 +54,8 @@ What is covered:
 | `Db/LicenseTest` | `License::covers()` (uses, first and last day) |
 | `Service/RightsServiceTest` | releases for the singers' portal and the print station, licenses, confirmation, portal workflow, transactions |
 | `Service/RightsPolicyTest` | viewing and playback of scores, practice audio files (roles, confirmed public domain or license), preservation copies |
-| `Service/PracticeAudioServiceTest` | the gatekeeper for practice audio files: an allowed export is recorded with measures, voice, mode and format; refused and invalid requests are not |
+| `Service/PracticeAudioServiceTest` | the gatekeeper for practice audio files: an allowed export is recorded with the day, the copy and the format only, without account or name; refused and invalid requests are not |
+| `Service/AuditLogForReadersTest` | the log as the archive roles read it: practice files of today left out, older ones without an id that gives away their order |
 | `Service/ImportServiceTest` | CSV import: invalid values skipped, decision fields and a confirmed rights status never overwritten, shelf marks normalized, dry run rolled back, snapshot before a real import, work groups become one work, status and kind of version translated, "Gilt für den Chor" read only into an empty catalog, "lizenziert" as protected, "ZU PRÜFEN" as working assumption |
 | `Service/ProposalServiceTest` | proposed values stored exactly (also `0`, `false`, `""`), accepting applies them |
 | `Service/LifeDatesTest` | life dates from free text with their precision (ranges, full dates, "ca.", "?", living, a birth marker without a death, before Christ) |

@@ -14,6 +14,7 @@ use OCA\Cantoria\Attribute\RequiresModule;
 use OCA\Cantoria\Db\AuditEntryMapper;
 use OCA\Cantoria\Exception\InvalidInputException;
 use OCA\Cantoria\Exception\UserFacingException;
+use OCA\Cantoria\Service\AuditLog;
 use OCA\Cantoria\Service\CatalogService;
 use OCA\Cantoria\Service\ExportService;
 use OCA\Cantoria\Service\FileSyncService;
@@ -264,7 +265,7 @@ class ApiController extends Controller {
 			$this->roles->requireAccess($uid);
 			// The entries of the folder book name choir members: only for the roles that read it.
 			$hidden = $this->roles->hasAnyRole($uid, FolderBookService::READERS) ? [] : FolderBookService::OBJECT_TYPES;
-			return $this->auditEntries->findLatest(max(1, min($limit, 1000)), $hidden);
+			return AuditLog::forReaders($this->auditEntries->findLatest(max(1, min($limit, 1000)), $hidden), $this->time->getTime());
 		});
 	}
 }

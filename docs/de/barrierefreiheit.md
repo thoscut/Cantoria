@@ -57,7 +57,8 @@ Was die App tut:
   barrierefreie Alternative.
 - Das **Notenbild** in der Notenansicht ist eine Zeichnung. Sein Inhalt steht
   als Textbeschreibung und über das Abspielen zur Verfügung, nicht als
-  Notenschrift selbst.
+  Notenschrift selbst. Ein Tipp auf eine Note oder ein Wort spielt ab dort;
+  per Tastatur die Pfeiltasten (taktweise).
 - Die **Tonhöhen-Anzeige** zeichnet die gesungene Tonhöhe als Linie neben
   den Tönen der Stimme. Darunter steht dasselbe in Worten (der zu singende
   Ton, der gesungene und wie weit er abweicht, z. B. „etwas zu hoch“). Die

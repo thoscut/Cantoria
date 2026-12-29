@@ -6,14 +6,13 @@
 
 [English](../device-check.md) | **Deutsch**
 
-Eine Liste zum Ausdrucken, um Cantoria auf echten Geräten zu prüfen. Ein
-Blatt je Gerät, etwa eine Stunde, höchstens 25 Haken. Jede hilfsbereite
-Person kann das, zum Beispiel ein Chormitglied mit iPhone; den Code musst du
-nicht kennen.
+Eine Liste zum Ausdrucken, um Cantoria auf echten Geräten zu prüfen: ein
+Blatt je Gerät, etwa eine Stunde. Jede hilfsbereite Person kann das, zum
+Beispiel ein Chormitglied mit iPhone; den Code musst du nicht kennen.
 
-Neue Prüfpunkte für Geräte kommen in diese Liste, nicht in die Roadmap.
-Jeder Teil bleibt bei höchstens 25 Punkten: Kommt einer dazu, fasse zwei
-zusammen oder streiche einen. Ändere die englische Fassung mit.
+Neue Prüfpunkte kommen hierher, nicht in die Roadmap; je Teil höchstens 25,
+fasse also für jeden neuen zwei zusammen oder streiche einen. Ändere die
+englische Fassung mit.
 
 ## Bevor du anfängst
 
@@ -59,51 +58,55 @@ Safari, iPad mit Safari, Android mit Chrome, Android mit Firefox.
 - [ ] 5. Takte eingeben, **Takte zeigen**, **Schleife**: Die Stelle läuft
   immer wieder; der **Einzähler** klickt vorher einen Takt.
 - [ ] 6. Ein Tipp auf eine Note startet die Wiedergabe dort.
-- [ ] 7. **Mehr zum Üben** → **Meine Tonhöhe zeigen**: Der Browser fragt
+- [ ] 7. **Text mitlesen**, ein Wort antippen: Die Wiedergabe beginnt dort;
+  den Text mit dem Finger verschieben lässt sie nicht springen.
+- [ ] 8. **Mehr zum Üben** → **Meine Tonhöhe zeigen**: Der Browser fragt
   nach dem Mikrofon, und die Linie folgt deinem Gesang.
-- [ ] 8. **Selbst aufnehmen**, anhalten, anhören: Die Aufnahme spielt ab;
+- [ ] 9. **Selbst aufnehmen**, anhalten, anhören: Die Aufnahme spielt ab;
   mit Kopfhörern ist die Begleitung nicht darin.
-- [ ] 9. **Scan (PDF) zeigen** öffnet den Scan in der Seite und lässt sich
+- [ ] 10. **Aufnahme speichern**: Die Datei liegt danach in „Dateien“
+  (iPhone, iPad) oder „Downloads“ (Android).
+- [ ] 11. Eine Aufnahme nicht speichern und **Noch einmal aufnehmen**
+  tippen: Die App fragt zuerst.
+- [ ] 12. **Scan (PDF) zeigen** öffnet den Scan in der Seite und lässt sich
   wieder schließen.
-- [ ] 10. Gerät quer und wieder hochkant drehen: Noten und Leiste bleiben
+- [ ] 13. Gerät quer und wieder hochkant drehen: Noten und Leiste bleiben
   bedienbar, nichts ist abgeschnitten.
 
 **Ohne Netz**
 
-- [ ] 11. Nur iPhone und iPad: die Seite zuerst auf den Home-Bildschirm
+- [ ] 14. Nur iPhone und iPad: die Seite zuerst auf den Home-Bildschirm
   legen und von dort öffnen; die Seite sagt vor dem ersten Stück, warum.
-- [ ] 12. **Ohne Netz verfügbar** für zwei Stücke einschalten, eines davon
+- [ ] 15. **Ohne Netz verfügbar** für zwei Stücke einschalten, eines davon
   mit Scan; Fortschritt und belegter Platz werden angezeigt.
-- [ ] 13. Flugmodus ein, die Seite über das Lesezeichen oder den
+- [ ] 16. Flugmodus ein, die Seite über das Lesezeichen oder den
   Home-Bildschirm öffnen: Die zwei Stücke öffnen, spielen und laufen in
   Schleife.
-- [ ] 14. Ohne Netz sagt **Übe-Datei**, dass sie Netz braucht, statt
+- [ ] 17. Ohne Netz sagt **Übe-Datei**, dass sie Netz braucht, statt
   fehlzuschlagen.
-- [ ] 15. Netz wieder ein und neu laden: Der Hinweis zu den Stücken vom
+- [ ] 18. Netz wieder ein und neu laden: Der Hinweis zu den Stücken vom
   Gerät verschwindet.
-- [ ] 16. **Alles auf diesem Gerät löschen**: Es fragt zuerst, dann sind
+- [ ] 19. **Alles auf diesem Gerät löschen**: Es fragt zuerst, dann sind
   Stücke, Stellen und Einstellungen weg.
-- [ ] 17. Ein Stück wieder behalten, bei Nextcloud abmelden, die Seite ohne
+- [ ] 20. Ein Stück wieder behalten, bei Nextcloud abmelden, die Seite ohne
   Netz öffnen: Das Stück ist weg (in Chrome und Android spätestens nach
   einem weiteren Öffnen von Cantoria).
 
 **Bühnenansicht und Konzertmappe**
 
-- [ ] 18. **Bühnenansicht** füllt den Bildschirm; **Bühnenansicht
-  verlassen** beendet sie.
-- [ ] 19. Mit Pedal (oder Bild ab und Bild auf): Die Noten blättern um ein
+- [ ] 21. **Bühnenansicht** füllt den Bildschirm, die Noten beginnen oben,
+  nicht unter der Leiste; **Bühnenansicht verlassen** beendet sie.
+- [ ] 22. Mit Pedal (oder Bild ab und Bild auf): Die Noten blättern um ein
   System weiter, auch direkt nach dem Wechsel zum nächsten Stück.
-- [ ] 20. In der Bühnenansicht beginnen die Noten oben am Bildschirm, nicht
-  unter der Leiste.
-- [ ] 21. Als Chorleitung die Konzertmappe öffnen und auf den
+- [ ] 23. Als Chorleitung die Konzertmappe öffnen und auf den
   Home-Bildschirm legen: Das Symbol öffnet die Konzertmappe, nicht das
   Archiv.
-- [ ] 22. Die Zurück-Geste (Wischen oder Zurück-Taste) führt zur Liste,
+- [ ] 24. Die Zurück-Geste (Wischen oder Zurück-Taste) führt zur Liste,
   nicht aus der Seite.
 
 **Werkverzeichnis zum Mitnehmen**
 
-- [ ] 23. Das Werkverzeichnis zum Mitnehmen (HTML-Datei oder Paket) auf dem
+- [ ] 25. Das Werkverzeichnis zum Mitnehmen (HTML-Datei oder Paket) auf dem
   Gerät öffnen: Suche und Liste funktionieren; die Noten des Pakets öffnen
   ohne Netz.
 

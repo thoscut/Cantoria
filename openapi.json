@@ -1570,7 +1570,9 @@
                         "type": "object",
                         "required": [
                             "works",
+                            "works_with_copies",
                             "versions",
+                            "versions_with_copies",
                             "copies",
                             "active",
                             "active_with_file",
@@ -1584,7 +1586,15 @@
                                 "type": "integer",
                                 "format": "int64"
                             },
+                            "works_with_copies": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
                             "versions": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "versions_with_copies": {
                                 "type": "integer",
                                 "format": "int64"
                             },
@@ -1625,6 +1635,7 @@
                         "type": "object",
                         "required": [
                             "status",
+                            "status_with_copies",
                             "valid_versions",
                             "licenses",
                             "portal",
@@ -1633,6 +1644,35 @@
                         ],
                         "properties": {
                             "status": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "status",
+                                        "confirmed",
+                                        "unconfirmed",
+                                        "total"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "confirmed": {
+                                            "type": "integer",
+                                            "format": "int64"
+                                        },
+                                        "unconfirmed": {
+                                            "type": "integer",
+                                            "format": "int64"
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "format": "int64"
+                                        }
+                                    }
+                                }
+                            },
+                            "status_with_copies": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",

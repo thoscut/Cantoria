@@ -45,12 +45,14 @@ Abenden; nichts davon ändert oder löscht eine Datei.
    Dateien, die sich keinem Exemplar zuordnen lassen, heißen fast immer: Die
    Namen beginnen nicht mit der Signatur. Benenne sie um und starte den
    Abgleich noch einmal.
-4. **Die ersten zehn Stücke bestätigen:** Nimm dir die Stücke vor, die der
+4. **Beteiligte ableiten:** **Archivverwaltung** → **Personen importieren**
+   → **Beteiligte aus dem Werkverzeichnis ableiten**. Dann schlägt die App
+   Schutzfristen vor.
+5. **Die ersten zehn Stücke bestätigen:** Nimm dir die Stücke vor, die der
    Chor gerade singt, und bestätige ihre Rechte (siehe
-   [Rechte bestätigen](#rechte-bestätigen)). Der Rest kann warten.
-5. **Was danach geht:** Für bestätigte Stücke kann die Chorleitung Noten
-   abspielen, Übe-Dateien erstellen und, wo eingeschaltet, mit dem Chor
-   teilen.
+   [Rechte bestätigen](#rechte-bestätigen)). Der Rest kann warten. Danach
+   kann die Chorleitung sie abspielen, Übe-Dateien erstellen und, wo
+   eingeschaltet, mit dem Chor teilen.
 
 Mehr zum Import, auch zu Dubletten und zum Weg zurück, steht im
 [Administrationshandbuch](administrationshandbuch.md#4-erster-import).
@@ -84,9 +86,9 @@ bilden deutsches Urheberrecht ab; sie sind keine Rechtsberatung.
 2. Wähle die **Archivmappe**. Die App schlägt die nächste freie Nummer vor;
    Nummern werden nie wieder vergeben.
 3. Trage Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft ein.
-   Nennt das Formular ein Stück mit ähnlichem Titel derselben Komposition,
-   prüfe, ob du nur ein weiteres Exemplar davon in der Hand hast. Wenn die
-   App eine vorhandene Fassung vorschlägt, erfasse es dort.
+   Nennt das Formular ein ähnliches Stück: Nur Hefte nachgekauft? Dann
+   erhöhe dort **Anzahl Originale**. Ein eigener Stapel mit eigener
+   Signatur, etwa Leihmaterial: **Weiteres Exemplar dieser Fassung**.
 4. Wähle **Stück erfassen**. Das Etikett kommt auf den Etikettenbogen
    darunter.
 

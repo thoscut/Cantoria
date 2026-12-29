@@ -53,6 +53,21 @@ describe('KeepOffline', () => {
 		expect(wrapper.text()).toContain('Needs a network to change.')
 	})
 
+	it('keeps the piece from the button at the top, else gives the focus to the reason (round 3, D2, T8)', async () => {
+		// jsdom does not scroll
+		Element.prototype.scrollIntoView = () => {}
+		const wrapper = mount(KeepOffline, { props: BASE, attachTo: document.body })
+		const keeping = wrapper.vm as unknown as { keep: () => void }
+		keeping.keep()
+		expect(wrapper.emitted('change')).toEqual([[true, false]])
+		expect(document.activeElement).toBe(wrapper.find('input').element)
+		await wrapper.setProps({ locked: true, progress: '', lock: 'Another piece is being kept.' })
+		keeping.keep()
+		expect(wrapper.emitted('change')).toHaveLength(1)
+		expect(document.activeElement).toBe(wrapper.element)
+		wrapper.unmount()
+	})
+
 	it('names the reason when the rights do not allow it, and offers no switch', () => {
 		const wrapper = mount(KeepOffline, { props: { ...BASE, allowed: false, denial: 'The rights allow no copy.' } })
 		expect(wrapper.text()).toContain('The rights allow no copy.')

@@ -119,6 +119,9 @@ final class ApiV1ViewsTest extends TestCase {
 				'licenses' => ['total' => 0, 'active' => 0, 'ending' => 0, 'ended' => 0, 'future' => 0, 'endingDays' => 30],
 				'portal' => ['ok' => 1], 'printStation' => ['add' => 1], 'publication' => ['none' => 2],
 			],
+			'withEmpty' => ['works' => 3, 'versions' => 4,
+				'rightsStatus' => [['status' => 'public_domain', 'confirmed' => 1, 'unconfirmed' => 3, 'total' => 4]],
+				'validVersions' => ['works' => 3, 'withValid' => 1, 'withoutValid' => 2, 'withoutValidSeveral' => 0, 'currentWithoutValid' => 1]],
 			'repertoire' => ['years' => [$year], 'undated' => 0,
 				'topWorks' => [['workId' => 1, 'title' => 'T', 'composer' => null, 'performances' => 2, 'last' => '2025-05-01']],
 				'topComposers' => [['composer' => 'C', 'performances' => 2, 'works' => 1]], 'classes' => ['current' => 1],
@@ -136,6 +139,13 @@ final class ApiV1ViewsTest extends TestCase {
 		self::assertSame(['work_id' => 1, 'title' => 'T', 'composer' => null, 'performances' => 2, 'last' => '2025-05-01'],
 			$statistics['repertoire']['top_works'][0]);
 		self::assertSame(['open' => 2, 'older_than_30_days' => 1], $statistics['maintenance']['proposals']);
+		// v1 keeps its meaning, the figures without empty works and versions are
+		// new fields (review of 29 December 2026, round 3, T5)
+		self::assertSame([3, 3, 4, 2], [$statistics['stock']['works'], $statistics['rights']['valid_versions']['works'],
+			$statistics['stock']['versions'], $statistics['stock']['works_with_copies']]);
+		self::assertSame(2, $statistics['stock']['versions_with_copies']);
+		self::assertSame(4, $statistics['rights']['status'][0]['total']);
+		self::assertSame(2, $statistics['rights']['status_with_copies'][0]['total']);
 		$keys = [];
 		array_walk_recursive($statistics, function (mixed $value, int|string $key) use (&$keys): void {
 			$keys[] = $key;

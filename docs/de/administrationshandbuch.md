@@ -363,13 +363,7 @@ Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
 
    ![Der Bericht eines wiederholten Probelaufs: „Probelauf – es wurde noch nichts geändert“, 23 Zeilen, keine neuen oder geänderten Exemplare, 7 mit MusicXML, 1 interne Erhaltungskopie, die Verteilung von Rechtestatus, Repertoire und Veröffentlichung und eine Warnung.](../screenshots/de/import-report.png)
 
-   Das Bild zeigt die Werkverzeichnisdatei des Demo-Archivs, ein zweites Mal
-   importiert: Alle 23 Zeilen sind unverändert, und die Warnung sagt, dass
-   ein in der App gesetzter Wert erhalten bleibt.
-
-2. Prüfe den Bericht: Zeilen, neue und geänderte Exemplare, Exemplare mit
-   MusicXML, interne Erhaltungskopien, die Verteilung von Rechtestatus,
-   Repertoire und Veröffentlichung sowie Warnungen.
+2. Prüfe den Bericht, besonders die übersprungenen Zeilen und Warnungen.
 3. **Jetzt importieren**. Vor einem Import in ein Werkverzeichnis, das schon
    Daten enthält, legt die App einen Schnappschuss des bisherigen Zustands
    ab: in `_cantoria-app` ohne Konten und interne Erhaltungskopien,
@@ -409,6 +403,10 @@ Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
    nicht wählen. Öffne **Zusammenführen** (Modul „Werke zusammenführen“, in
    der Voreinstellung „Einfach“ aus) und führe zusammen, was ein Werk ist
    (Benutzerhandbuch, „Werke zusammenführen und Exemplare verschieben“).
+7. **Beteiligte ableiten:** **Archivverwaltung** → **Personen importieren**
+   → **Beteiligte aus dem Werkverzeichnis ableiten**
+   ([unten](#beteiligte-aus-dem-werkverzeichnis-ableiten)). Erst dann
+   schlägt die App Schutzfristen vor.
 
 > [!IMPORTANT]
 > Ein Import trifft nie die Entscheidungen, die Menschen zustehen: Er
@@ -522,7 +520,7 @@ Spalte „Anzahl“ übergeht er als unbekannt; benenne sie so um:
 | `copy.copies_count` | Anzahl Kopien | `6` |
 | `version.scoring` | Besetzung | `SATB` |
 | `version.language` | Sprache | `Deutsch` |
-| `version.duration` | Dauer in Sekunden oder als Minuten:Sekunden | `210` oder `3:30` |
+| `version.duration` | Dauer in Sekunden, als m:ss oder h:mm:ss, auch aus Zellen im Uhrzeit-Format (dort heißt `3:30` drei Stunden: Schreib `0:03:30`) | `210`, `3:30` oder `0:03:30` |
 | `version.society_work_no` | Werknummer (GEMA) | |
 
 MusicXML aus einer Notenerkennung, etwa eine Partitur, die MuseScore aus
@@ -713,8 +711,8 @@ wenn die Sache erledigt ist.
 | Lizenz endet bald oder ist abgelaufen | Rolle „Bestand“ | tägliche Prüfung: endet innerhalb von 30 Tagen oder ist abgelaufen |
 | Neue Rückfrage oder Aufgabe | die angesprochene Rolle | beim Anlegen |
 | Antwort zum Übernehmen | Rolle „Bestand“ | wenn eine Aufgabe beantwortet wird |
-| Konzertfrist | Chorleitung und Rolle „Bestand“ | 10, 8 und 6 Wochen vor einem geplanten Konzert |
-| Gesungenes bestätigen | Chorleitung | nach dem Datum des Konzerts |
+| Konzertfrist | Chorleitung und Rolle „Bestand“; „Rechte aller Stücke klären“ nur Rolle „Bestand“ | 10, 8 (Rechte) und 6 Wochen vor einem geplanten Konzert |
+| Gesungenes bestätigen | Chorleitung und Rolle „Bestand“ | nach dem Datum des Konzerts |
 | Schutzfrist abgelaufen | Rolle „Bestand“ | tägliche Prüfung: als geschützt markiert, nach den Lebensdaten aber gemeinfrei |
 | Gemeinfreiheit fraglich | Rolle „Bestand“ | tägliche Prüfung: als gemeinfrei bestätigt, nach dem Vorschlag aber geschützt, nachdem Personen oder Lebensdaten geändert wurden |
 | Datei ohne Änderung verändert | Rolle „Bestand“ | wenn der Prüfsummenjob eine Abweichung findet |
@@ -881,10 +879,10 @@ Was die App über Menschen speichert:
   Name bleibt, solange eine Fassung ihn für die Rechte braucht.
 - **Chormitglieder.** Das Mappenbuch (Abschnitt 15) speichert den Namen oder
   das Nextcloud-Konto der Person, die eine Chormappe hat, und Notizen zur
-  Ausgabe. Übe-Dateien von Chormitgliedern werden nur mit Rolle, Exemplar und
-  Format protokolliert, ohne Konto und Namen (seit 0.11; ältere Einträge
-  wurden beim Update anonymisiert) und ohne Stimme, Takte oder Tempo, mit dem
-  Tag statt der Uhrzeit. Interne und öffentliche Links zählen Aufrufe, ohne
+  Ausgabe. Übe-Dateien werden nur mit Tag, Exemplar und Format
+  protokolliert, ohne Konto und Namen, auch wenn eine Archivrolle sie
+  erstellt, und ohne Stimme, Takte oder Tempo; Einträge des laufenden Tages
+  zeigt das Protokoll erst am nächsten Tag. Interne und öffentliche Links zählen Aufrufe, ohne
   festzuhalten, wer sie geöffnet hat; Links für Chormitglieder zählen keine.
 - **Auf den Geräten.** Übe-Einstellungen und Stücke, die „ohne Netz
   verfügbar“ sind, liegen nur im Browser des Geräts (`localStorage`, Cache
@@ -1150,7 +1148,7 @@ können (siehe Abschnitt 16).
 | Konzertmappe | Konzerte und Notenlisten, Notenansicht | aus (in keiner Voreinstellung) | Keine Seite „Konzertmappe“ und kein Eintrag in der Navigation; ihre Routen antworten mit 404. Was die Chorleitung auf ihren Geräten behalten hat, wird beim nächsten Besuch mit Netz entfernt. |
 | Liederbücher | – | ein | Keine Liederbücher aus einem Programm, einer Notenliste oder dem Werkverzeichnis. Vorher erstellte Liederbücher sind schon gedruckt; das Protokoll behält sie. |
 | Programmheft | Konzerte und Notenlisten | ein | Keine Programmhefte. Die Liedtexte im Heft kommen aus dem Modul „Angaben aus den Noten“; ohne es enthält ein Heft die Titelseite und das Programm. |
-| Neuzugänge und Etiketten | – | ein | Kein Assistent für Neuzugänge und keine Etiketten. Der Import legt weiterhin Exemplare an. |
+| Neues Stück und Etiketten | – | ein | Kein Formular **Neues Stück** und keine Etiketten. Der Import legt weiterhin Exemplare an. |
 | Werke zusammenführen | – | ein | Keine Vorschläge zum Zusammenführen, kein Zusammenführen und kein Rückgängigmachen. Erfolgte Zusammenführungen bleiben. |
 | Inventur | – | ein | Keine Inventurlisten und keine Liste der Signaturlücken. Erfasste Zählungen bleiben im Werkverzeichnis. |
 | Mappenbuch | – | aus | Kein Mappenbuch. Mappen und Ausgaben bleiben; Namen werden nach der Löschfrist weiterhin entfernt. |
@@ -1249,9 +1247,8 @@ Auftragsverarbeitung (Art. 28 DSGVO), prüfe, wo die Daten verarbeitet werden
 (Art. 44 ff. DSGVO), und trage den Agenten in dein Verzeichnis von
 Verarbeitungstätigkeiten ein. Mit der Rolle „Vorschläge (Werkzeuge)“ liest
 der Agent das Werkverzeichnis, das Personenregister (bei lebenden Personen
-nur das Geburtsjahr) und das Protokoll ohne das Mappenbuch; Übe-Dateien von
-Chormitgliedern stehen dort nur mit Exemplar und Format, ohne Konto und
-Namen.
+nur das Geburtsjahr) und das Protokoll ohne das Mappenbuch; Übe-Dateien
+stehen dort nur mit Exemplar und Format, ohne Konto und Namen.
 
 Um alle Agenten auf einmal zu stoppen, schalte das Modul ab: Die
 Schnittstelle antwortet sofort mit 404. Das Löschen eines App-Passworts oder
@@ -1535,9 +1532,9 @@ Gerät. Für die Einladung per E-Mail kannst du die Adresse der Eltern
 angeben.
 
 Ein Konto je Kind oder eines je Familie: Beides geht. Bei einem
-Familienkonto teilen sich Geschwister im selben Browser die gemerkte Stimme
-und die Übe-Einstellungen. Welche Variante die Anleitung empfiehlt, ist noch
-nicht entschieden.
+Familienkonto teilen sich Geschwister im selben Browser die gemerkte Stimme,
+die Übe-Einstellungen und was als **Neu** markiert ist: Wer zuerst öffnet,
+sieht es.
 
 ## 15. Mappenbuch: Löschfrist
 

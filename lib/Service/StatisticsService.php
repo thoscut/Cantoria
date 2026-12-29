@@ -74,8 +74,9 @@ use OCP\IDBConnection;
  * @psalm-type ProtectionEnding = array{years: list<array{year: int, versions: int}>, total: int, rows: list<ProtectionRow>, omitted: int}
  * @psalm-type Checksums = array{files: int, hashed: int, pending: int, mismatches: int}
  * @psalm-type Maintenance = array{tasks: list<TaskAgeRow>, proposals: array{open: int, olderThan30Days: int}, checksums: Checksums, protection: ProtectionEnding}
+ * @psalm-type WithEmpty = array{works: int, versions: int, rightsStatus: list<RightsRow>, validVersions: ValidVersions}
  * @psalm-type Overview = array{period: array{from: int, to: int}, today: string, range: array{first: int, last: int}, stock: Stock,
- *     rights: Rights, repertoire: Repertoire, maintenance: Maintenance}
+ *     rights: Rights, withEmpty: WithEmpty, repertoire: Repertoire, maintenance: Maintenance}
  * @psalm-type ReportConcert = array{id: int, date: ?string, title: ?string, location: ?string, status: string, imported: bool, pieces: int}
  * @psalm-type ReportAccession = array{copyId: int, shelfmark: string, title: ?string, composer: ?string, date: string}
  * @psalm-type ReportLicense = array{licenseId: int, title: ?string, composer: ?string, holder: ?string, uses: list<string>,
@@ -156,6 +157,7 @@ class StatisticsService {
 		$protection = $this->persons->protectionForVersions(array_keys($versions), $currentYear);
 
 		$withCopies = self::versionsWithCopies($versions, self::copiesByVersion($copies));
+		$worksWithCopies = self::worksWithCopies($works, $withCopies);
 		$performances = self::performances($events, $items, $allWorks, $from, $to);
 		$classes = self::repertoireClasses($works, $derived);
 		$longNotSung = self::longNotSung($works, $derived, self::singableCopies($copies, $versions, $allWorks), self::LONG_NOT_SUNG);
@@ -170,14 +172,22 @@ class StatisticsService {
 			'period' => ['from' => $from, 'to' => $to],
 			'today' => $today,
 			'range' => ['first' => self::firstYear($events, $copies, $created, $zone, $currentYear), 'last' => $currentYear],
-			'stock' => ['works' => count(self::worksWithCopies($works, $withCopies)), 'versions' => count($versions)]
+			'stock' => ['works' => count($worksWithCopies), 'versions' => count($withCopies)]
 				+ self::stock($copies, $versions, $this->files->countPerCopy())
 				+ ['additions' => self::additions($copies, $created, $from, $to, $zone)],
 			'rights' => [
 				'status' => self::rightsStatus($withCopies),
-				'validVersions' => self::validVersions($works, $versions, $allWorks, $current),
+				'validVersions' => self::validVersions($worksWithCopies, $withCopies, $allWorks, $current),
 				'licenses' => self::licenseCounts($licenses, $today),
 			] + $this->releases($versions, $licenses, $today),
+			// The same figures with empty works and versions, as API v1 has
+			// always given them (review of 29 December 2026, round 3, T5).
+			'withEmpty' => [
+				'works' => count($works),
+				'versions' => count($versions),
+				'rightsStatus' => self::rightsStatus($versions),
+				'validVersions' => self::validVersions($works, $versions, $allWorks, $current),
+			],
 			'repertoire' => $performances + [
 				'classes' => $classes['classes'],
 				'sources' => $classes['sources'],
@@ -231,7 +241,7 @@ class StatisticsService {
 			'licenses' => self::licenseReport($licenses, $versions, $allWorks, $byVersion, $year, $today, $zone),
 			'openRights' => self::openRights($versions, $protection, $byVersion, $this->taskRows()),
 			'stock' => ['works' => count(self::worksWithCopies(self::listedWorks($allWorks), self::versionsWithCopies($versions, $byVersion))),
-				'versions' => count($versions), 'copies' => count($copies),
+				'versions' => count(self::versionsWithCopies($versions, $byVersion)), 'copies' => count($copies),
 				'active' => $active],
 		];
 	}

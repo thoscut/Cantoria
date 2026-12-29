@@ -53,9 +53,31 @@ export function transposeText(semitones: number): string {
 	if (semitones === 0) {
 		return t('cantoria', 'as written')
 	}
+	// twelve semitones are known as an octave, e.g. for a voice in change (review of 29 December 2026, round 3, PD2)
+	if (Math.abs(semitones) === 12) {
+		return semitones > 0 ? t('cantoria', 'one octave higher') : t('cantoria', 'one octave lower')
+	}
 	return semitones > 0
 		? n('cantoria', '%n semitone higher', '%n semitones higher', semitones)
 		: n('cantoria', '%n semitone lower', '%n semitones lower', -semitones)
+}
+
+/**
+ * Why a practice file could not be made. The text of a fault of the
+ * browser or the code ("Cannot read properties …") goes to the console,
+ * the person gets a way out (review of 29 December 2026, round 3, P7).
+ *
+ * @param error - what making the file threw
+ */
+export function exportErrorText(error: unknown): string {
+	if (error instanceof RangeError) {
+		return t('cantoria', 'The file is too large for this browser. Please try MIDI instead of WAV.')
+	}
+	if (error instanceof Error && error.message !== '' && !(error instanceof TypeError)) {
+		return error.message
+	}
+	console.error(error)
+	return t('cantoria', 'The file could not be made in this browser. Please try MIDI instead of WAV, or another browser.')
 }
 
 /**

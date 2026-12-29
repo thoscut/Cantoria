@@ -74,7 +74,7 @@ import {
 	updateEventItem,
 } from '../api.ts'
 import { isCalendarConcert, timeText } from '../calendar.ts'
-import { formatDuration, formatDurationWords, parseDuration } from '../durations.ts'
+import { formatDuration, formatDurationWords, parseDuration, totalDurationLine } from '../durations.ts'
 import { focusAfterDialog, focusAfterUpdate } from '../focus.ts'
 import { formatDate, toIsoDate } from '../format.ts'
 import { eventStatusLabel, ROLES } from '../labels.ts'
@@ -458,7 +458,8 @@ function focusTitle(): void {
 
 // ---- totals ----
 
-const totalText = computed(() => formatDurationWords(data.value?.totalDuration ?? 0))
+/** Total duration on the printout, a lower bound while pieces have none (round 3, E7) */
+const printedTotal = computed(() => totalDurationLine(data.value?.totalDuration ?? 0, data.value?.missingDurations ?? 0))
 
 // ---- printing ----
 
@@ -896,8 +897,9 @@ function revisionText(item: EventItem): string {
 							<td v-if="showRevisionColumn">
 								{{ revisionText(item) }}
 							</td>
+							<!-- in words on paper: the heading names no unit (round 3, D13) -->
 							<td v-if="printMode === 'programme'">
-								{{ formatDuration(item.duration) }}
+								{{ item.duration ? formatDurationWords(item.duration) : '' }}
 							</td>
 							<template v-if="printMode === 'binders'">
 								<td class="event-print__tick">
@@ -914,7 +916,7 @@ function revisionText(item: EventItem): string {
 					</tbody>
 				</table>
 				<p v-if="printMode === 'programme'" class="event-print__total">
-					{{ t('cantoria', 'Total duration: {duration}', { duration: totalText }) }}
+					{{ printedTotal }}
 				</p>
 			</section>
 		</template>

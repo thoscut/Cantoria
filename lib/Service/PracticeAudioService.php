@@ -20,7 +20,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Gatekeeper for practice audio files. The score view renders WAV or MIDI
  * files in the browser; before it does, it asks here. The server checks the
  * rights policy (see RightsPolicy::practiceAudioDenial) and records the
- * export in the audit log: measures, voice, mode and format. The files
+ * export in the audit log, without account and name: copy and format. The files
  * themselves never pass through the server. The librarian or conductor
  * uploads them to the choir's practice system; with the module
  * member_practice_audio (milestone 0.7) choir members also make files of
@@ -91,7 +91,7 @@ class PracticeAudioService {
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
 		}
-		$this->record($versionId, $copy->getShelfmark(), $request, $uid);
+		$this->record($versionId, $copy->getShelfmark(), $request);
 		return ['ok' => true];
 	}
 
@@ -130,27 +130,23 @@ class PracticeAudioService {
 		// tell in a small section who practises what (Guideline 1; review of
 		// 29 December 2026, T2). The rights need no more. Always as a choir
 		// member, also for an account with a role in the archive (round 2, T1).
-		$this->audit->recordForMember($this->audit->newOperation(), Fields::VERSION, $version->getId(), self::ACTION, null, null, [
-			'copy' => $copy->getShelfmark(),
-			'format' => $request['format'],
-		]);
+		$this->record($version->getId(), $copy->getShelfmark(), $request);
 		return ['ok' => true];
 	}
 
 	/**
-	 * Records an allowed export in the audit log.
+	 * Records an allowed export in the audit log like one of a choir member:
+	 * without account and name, with the day only, and only the copy and the
+	 * format. Singers with a role in the archive practise here too, and the
+	 * promise "the conductor does not see who practises or how" holds for
+	 * them as well (review of 29 December 2026, round 3, P1).
 	 *
 	 * @param array{copy_id: int, measure_from: string, measure_to: string, voice: ?string, mode: string, format: string, all_voices: bool, tempo: int, repeats: bool} $request
 	 */
-	private function record(int $versionId, string $shelfmark, array $request, string $uid): void {
-		$this->audit->record($this->audit->newOperation(), $uid, Fields::VERSION, $versionId, self::ACTION, null, null, [
+	private function record(int $versionId, string $shelfmark, array $request): void {
+		$this->audit->recordForMember($this->audit->newOperation(), Fields::VERSION, $versionId, self::ACTION, null, null, [
 			'copy' => $shelfmark,
-			'measures' => $request['measure_from'] . '-' . $request['measure_to'],
-			'voice' => $request['all_voices'] ? '*' : $request['voice'],
-			'mode' => $request['mode'],
 			'format' => $request['format'],
-			'tempo' => $request['tempo'],
-			'repeats' => $request['repeats'],
 		]);
 	}
 

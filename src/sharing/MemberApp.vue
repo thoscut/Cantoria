@@ -64,7 +64,7 @@ import { authorizeMemberPracticeAudio, fetchMemberLinks, fetchMemberScore } from
 import { useLeaveGuard } from './leaveGuard.ts'
 import { daysLeft, deviceUntil, endsSoon } from './linkDates.ts'
 import { scopeText } from './linkScope.ts'
-import { forgetVisits, groupByProgramme, newSinceLastVisit } from './memberList.ts'
+import { commonNote, forgetVisits, groupByProgramme, newSinceLastVisit } from './memberList.ts'
 import { useStage } from './stage.ts'
 
 /**
@@ -103,7 +103,7 @@ const newNotes = ref(since.notes)
  *
  * @param link - member link
  */
-function noteLine(link: MemberLink): string {
+function noteLine(link: Pick<MemberLink, 'note'>): string {
 	return (link.note ?? '').trim().split('\n')[0].trim()
 }
 const deviceHeadingId = useId()
@@ -284,12 +284,26 @@ const sections = (() => {
 		heading: programme.title || t('cantoria', 'Programme'),
 		date: programme.date ? formatDate(programme.date) : '',
 		links: programme.links,
+		// one note for all its pieces: once under the heading (round 3, PD6)
+		note: commonNote(programme.links),
 	}))
 	if (others.length > 0) {
-		list.push({ key: 'others', heading: programmes.length > 0 ? t('cantoria', 'More pieces') : '', date: '', links: others })
+		list.push({ key: 'others', heading: programmes.length > 0 ? t('cantoria', 'More pieces') : '', date: '', links: others, note: '' })
 	}
 	return list
 })()
+
+/**
+ * Whether the note of a programme is new: marked once at its heading, not
+ * at each of its pieces (round 3, PD6).
+ *
+ * @param section - a section of the list
+ * @param section.note - the note of the programme, '' without one
+ * @param section.links - its links
+ */
+function sectionNoteNew(section: { note: string, links: MemberLink[] }): boolean {
+	return section.note !== '' && section.links.some((link) => newNotes.value.has(link.token) && !newTokens.value.has(link.token))
+}
 /** New pieces, counted once even when they stand in two programmes */
 const newCount = computed(() => links.filter((link) => newTokens.value.has(link.token)).length)
 
@@ -508,9 +522,9 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 				<p class="member-app__intro no-print">
 					{{ t('cantoria', 'Pieces and excerpts that the conductor or the music librarians share with the choir members: view, listen and practise your voice. Each link is valid for a limited time.') }}
 					<!-- the promise where the worry arises (review of 29 December 2026, P4); with a piece open
-					     it stands once, beside the voice where one practises (round 2, P4, K1) -->
+					     it stands once, beside the voice where one practises (round 2, P4, K1); "du", not "euch" (round 3, K6) -->
 					<template v-if="!selected">
-						{{ t('cantoria', 'The conductor does not see who of you practises or how.') }}
+						{{ t('cantoria', 'The conductor does not see who practises.') }}
 					</template>
 				</p>
 				<!-- Always there, not only on the empty page (U33): what to do when something does not work -->
@@ -594,7 +608,16 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 									{{ section.heading }}<template v-if="section.date">
 										<span class="member-app__group-date"> · {{ section.date }}</span>
 									</template>
+									<template v-if="sectionNoteNew(section)">
+										<span class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
+										<span class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
+									</template>
 								</h3>
+								<!-- the note of the whole programme once, not with each piece (round 3, PD6) -->
+								<p v-if="section.note" class="member-app__item-note member-app__group-note">
+									<NcIconSvgWrapper :path="mdiNoteTextOutline" :size="16" inline />
+									<span>{{ noteLine(section) }}</span>
+								</p>
 								<ul class="member-app__items" :aria-labelledby="section.heading ? `${listHeadingId}-${section.key}` : listHeadingId">
 									<li v-for="link in section.links"
 										:key="link.token"
@@ -605,17 +628,17 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 												class="member-app__open"
 												:aria-current="link.token === selectedToken ? 'true' : undefined"
 												@click="select(link)">
-												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span><span v-else-if="newNotes.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
+												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span><span v-else-if="newNotes.has(link.token) && !section.note" class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
 											</button>
 											<!-- a word, not only a color (WCAG 1.4.1); in the name of the button for screen readers (U49, D35) -->
 											<span v-if="newTokens.has(link.token)" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New') }}</span>
-											<span v-else-if="newNotes.has(link.token)" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
+											<span v-else-if="newNotes.has(link.token) && !section.note" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
 										</span>
 										<p class="member-app__muted">
 											{{ [link.composer, place(link)].filter(Boolean).join(' · ') }}
 										</p>
 										<!-- the task of the week without opening each piece (PD8): an icon and words -->
-										<p v-if="noteLine(link)" class="member-app__item-note">
+										<p v-if="noteLine(link) && !section.note" class="member-app__item-note">
 											<NcIconSvgWrapper :path="mdiNoteTextOutline"
 												:size="16"
 												inline
@@ -698,13 +721,14 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 								</template>
 							</p>
 							<!-- Music first: the switch and the scan are below the notes, here only one line (D8);
-							     before it is kept, the line leads to the switch (review of 29 December 2026, round 2, D2) -->
+							     before it is kept, the button keeps it and leads to the switch with its progress
+							     (review of 29 December 2026, round 2, D2; round 3, D2) -->
 							<p v-if="offlineOn && isKept(selected)" class="member-app__kept member-app__off-stage no-print">
 								<NcIconSvgWrapper :path="mdiCheck" :size="16" aria-hidden="true" />
 								<span>{{ t('cantoria', 'Available without a network') }}</span>
 							</p>
 							<p v-else-if="offlineOn && selected.offline === true && !withoutNetwork" class="member-app__off-stage no-print">
-								<NcButton variant="tertiary" @click="keepSwitch?.focus()">
+								<NcButton variant="tertiary" @click="keepSwitch?.keep()">
 									<template #icon>
 										<NcIconSvgWrapper :path="mdiArrowDown" />
 									</template>
@@ -1028,6 +1052,11 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 	overflow-wrap: anywhere;
 }
 
+/* the note of a programme, below its heading, in line with it */
+.member-app__group-note {
+	padding: var(--default-grid-baseline) calc(2 * var(--default-grid-baseline)) 0;
+}
+
 .member-app__group-date {
 	color: var(--color-text-maxcontrast);
 	font-weight: normal;
@@ -1047,6 +1076,11 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 	gap: calc(var(--default-grid-baseline) / 2);
 	margin: 0;
 	overflow-wrap: anywhere;
+}
+
+.member-app__group-title .member-app__new {
+	margin-inline-start: var(--default-grid-baseline);
+	font-weight: normal;
 }
 
 .member-app__new {

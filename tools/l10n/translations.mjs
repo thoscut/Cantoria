@@ -21,10 +21,16 @@ export const singular = {
 	'No access to the music archive (guide, opens in a new tab)': 'Kein Zugang zum Notenarchiv (Anleitung, öffnet in einem neuen Tab)',
 	'No access yet': 'Noch kein Zugang',
 	'Not activated yet': 'Noch nicht freigeschaltet',
-	'If you sing in the choir, your account is not activated for your pieces yet: tell the conductor. If you have a task in the music archive, ask the administration to add your account to the group of your role.': [
-		'Singst du im Chor, ist dein Konto für deine Stücke noch nicht freigeschaltet: Sag der Chorleitung Bescheid. Hast du eine Aufgabe im Notenarchiv, bitte die Administration, dein Konto in die Gruppe deiner Rolle aufzunehmen.',
-		'Singen Sie im Chor, ist Ihr Konto für Ihre Stücke noch nicht freigeschaltet: Sagen Sie der Chorleitung Bescheid. Haben Sie eine Aufgabe im Notenarchiv, bitten Sie die Administration, Ihr Konto in die Gruppe Ihrer Rolle aufzunehmen.',
+	'Switched off at the moment': 'Gerade ausgeschaltet',
+	'You sing in the choir? Tell the conductor so that they activate your account.': [
+		'Du singst im Chor? Sag der Chorleitung Bescheid, damit sie dich freischaltet.',
+		'Sie singen im Chor? Sagen Sie der Chorleitung Bescheid, damit sie Sie freischaltet.',
 	],
+	'You have a task in the music archive? Ask the administration to add your account to the group of your role.': [
+		'Du hast eine Aufgabe im Notenarchiv? Frag die Administration, ob sie dein Konto in die Gruppe deiner Rolle aufnimmt.',
+		'Sie haben eine Aufgabe im Notenarchiv? Fragen Sie die Administration, ob sie Ihr Konto in die Gruppe Ihrer Rolle aufnimmt.',
+	],
+	'For tasks in the music archive (guide, opens in a new tab)': 'Für Aufgaben im Notenarchiv (Anleitung, öffnet in einem neuen Tab)',
 	'No archive folder has been chosen yet. Without it files cannot be linked and exports cannot be stored.': 'Es ist noch kein Archivordner gewählt. Ohne ihn können keine Dateien verknüpft und keine Exporte abgelegt werden.',
 	'Open settings': 'Einstellungen öffnen',
 	'No archive folder has been chosen yet. An administrator sets it in the settings of Cantoria.': 'Es ist noch kein Archivordner gewählt. Die Administration legt ihn in den Einstellungen von Cantoria fest.',
@@ -483,7 +489,7 @@ export const singular = {
 		'Zeile %s: Signatur „%s“ ist ein Datum, nicht Mappe und Nummer, und wurde übersprungen. Bitte formatiere die Spalte „Signatur“ als Text und gib die Signatur noch einmal ein.',
 		'Zeile %s: Signatur „%s“ ist ein Datum, nicht Mappe und Nummer, und wurde übersprungen. Bitte formatieren Sie die Spalte „Signatur“ als Text und geben Sie die Signatur noch einmal ein.',
 	],
-	'Row %s is the example row of the template and was not imported.': 'Zeile %s ist die Beispielzeile der Vorlage und wurde nicht importiert.',
+	'The example row of the template (row {row}) was left out.': 'Die Beispielzeile der Vorlage (Zeile {row}) wurde ausgelassen.',
 	'The CSV file is separated by commas; it was read that way.': 'Die CSV-Datei ist durch Kommas getrennt; sie wurde so gelesen.',
 	'The CSV file is separated by tabs; it was read that way.': 'Die CSV-Datei ist durch Tabulatoren getrennt; sie wurde so gelesen.',
 	'%s shelf marks were normalized, for example "%s" to %s.': '%s Signaturen wurden vereinheitlicht, zum Beispiel „%s“ zu %s.',
@@ -518,7 +524,10 @@ export const singular = {
 		'Der Server ist nicht erreichbar. Bitte prüfe deine Verbindung.',
 		'Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung.',
 	],
-	'An unexpected error occurred.': 'Ein unerwarteter Fehler ist aufgetreten.',
+	'That did not work; it is not your fault. Reload the page; if it happens again, say when it was.': [
+		'Das hat nicht geklappt; es liegt nicht an dir. Lade die Seite neu; passiert es wieder, sag Bescheid, wann es war.',
+		'Das hat nicht geklappt; es liegt nicht an Ihnen. Laden Sie die Seite neu; passiert es wieder, sagen Sie Bescheid, wann es war.',
+	],
 
 	// ---- score view ----
 	Score: 'Noten',
@@ -535,9 +544,7 @@ export const singular = {
 	'Measures {from} to {to}': 'Takte {from} bis {to}',
 	'{part}, voice {number}': '{part}, Stimme {number}',
 	'Staff {staff}, voice {number}': 'Notenzeile {staff}, Stimme {number}',
-	'No focus voice': 'Keine Stimme hervorgehoben',
-	'Focus voice': 'Hervorgehobene Stimme',
-	'Focus voice: {voice}': 'Hervorgehoben: {voice}',
+	'Voice: {voice}': 'Stimme: {voice}',
 	'Playback is not available for this version.': 'Diese Fassung kann nicht abgespielt werden.',
 	Playback: 'Wiedergabe',
 	Play: 'Abspielen',
@@ -630,7 +637,10 @@ export const singular = {
 		'Die Dateien sind zu groß. Bitte wähle weniger Takte.',
 		'Die Dateien sind zu groß. Bitte wählen Sie weniger Takte.',
 	],
-	'The file could not be made in this browser.': 'Die Datei konnte in diesem Browser nicht erstellt werden.',
+	'The file could not be made in this browser. Please try MIDI instead of WAV, or another browser.': [
+		'Die Datei konnte in diesem Browser nicht erstellt werden. Versuch MIDI statt WAV oder einen anderen Browser.',
+		'Die Datei konnte in diesem Browser nicht erstellt werden. Versuchen Sie MIDI statt WAV oder einen anderen Browser.',
+	],
 	'Made: {name} ({size}). The browser saves the file in your downloads.': [
 		'Erstellt: {name} ({size}). Der Browser speichert die Datei bei deinen Downloads.',
 		'Erstellt: {name} ({size}). Der Browser speichert die Datei bei Ihren Downloads.',
@@ -829,6 +839,11 @@ export const singular = {
 	// ---- server: accession and merging works (0.5) ----
 	'At least one binder must be open for new copies.': 'Mindestens eine Archivmappe muss für neue Exemplare offen sein.',
 	'Binder %s is not open for new copies.': 'Archivmappe %s ist nicht für neue Exemplare offen.',
+	'An internal preservation copy gets no further copies. Enter the new copy as a new piece.': [
+		'Eine interne Erhaltungskopie bekommt keine weiteren Exemplare. Erfasse das neue Exemplar als neues Stück.',
+		'Eine interne Erhaltungskopie bekommt keine weiteren Exemplare. Erfassen Sie das neue Exemplar als neues Stück.',
+	],
+	'"%s" belongs to the version and cannot be given for a further copy.': '„%s“ gehört zur Fassung und lässt sich bei einem weiteren Exemplar nicht angeben.',
 	'Shelf mark numbers are never reused: the next free number in binder %1$s is %2$s.': 'Signaturnummern werden nie wiederverwendet: Die nächste freie Nummer in Archivmappe %1$s ist %2$s.',
 	'Please fill in "%s".': ['Bitte fülle „%s“ aus.', 'Bitte füllen Sie „%s“ aus.'],
 	'The accession date must not lie in the future.': 'Das Zugangsdatum darf nicht in der Zukunft liegen.',
@@ -854,7 +869,7 @@ export const singular = {
 		'Diese Zusammenführung lässt sich nicht rückgängig machen: %1$s gehört inzwischen zum Werk „%2$s“. Mache zuerst jene Zusammenführung rückgängig oder verschiebe es zurück.',
 		'Diese Zusammenführung lässt sich nicht rückgängig machen: %1$s gehört inzwischen zum Werk „%2$s“. Machen Sie zuerst jene Zusammenführung rückgängig oder verschieben Sie es zurück.',
 	],
-	'Proposal only, based on German law (protection ends 70 years after the end of the year in which the last person involved died). It is no legal advice and does not change the rights status.': 'Nur ein Vorschlag nach deutschem Recht: Der Schutz endet 70 Jahre nach Ende des Jahres, in dem die letzte beteiligte Person gestorben ist. Das ist keine Rechtsberatung und ändert den Rechtestatus nicht.',
+	'Proposal only, based on German law (protection ends 70 years after the end of the year in which the last person involved died). It is no legal advice and does not change the rights status.': 'Nur ein Vorschlag nach deutschem Recht: Der Schutz endet 70 Jahre nach Ende des Todesjahres der letzten beteiligten Person. Das ist keine Rechtsberatung und ändert den Rechtestatus nicht.',
 	'No persons are recorded for this version. Unknown means protected.': 'Für diese Fassung sind keine Personen erfasst. Unbekannt heißt geschützt.',
 	'%s is alive. The version is protected.': '%s lebt. Die Fassung ist geschützt.',
 	'The year of death of %s is not known. Unknown means protected.': 'Das Todesjahr von %s ist nicht bekannt. Unbekannt heißt geschützt.',
@@ -955,6 +970,8 @@ export const singular = {
 	'Discarded (nothing to change)': 'Verworfen (nichts zu ändern)',
 	'Whose tasks': 'Wessen Aufgaben',
 	'For my roles': 'Für meine Rollen',
+	'All roles': 'Alle Rollen',
+	'newly on': 'neu an',
 	All: 'Alle',
 	'Open and answered': 'Offen und beantwortet',
 	Answered: 'Beantwortet',
@@ -1169,8 +1186,8 @@ export const singular = {
 	Damaged: 'beschädigt',
 	'Former loan (name removed after the retention period)': 'Ehemalige Ausgabe (Name nach der Löschfrist entfernt)',
 	'{name} (Nextcloud account)': '{name} (Nextcloud-Konto)',
-	'{shelfmark}: the copy has been retired in the catalog.': '{shelfmark}: Das Exemplar ist im Werkverzeichnis außer Dienst gestellt.',
-	'{shelfmark}: another version of the work is now valid for the choir.': '{shelfmark}: Für den Chor gilt jetzt eine andere Fassung des Werks.',
+	'{shelfmark}: the copy has been retired in the catalog.': '{shelfmark}: das Exemplar ist im Werkverzeichnis außer Dienst gestellt.',
+	'{shelfmark}: another version of the work is now valid for the choir.': '{shelfmark}: für den Chor gilt jetzt eine andere Fassung des Werks.',
 	'Please enter the number of each copy as a whole number from 1 to 999.': [
 		'Bitte gib die Anzahl jedes Exemplars als ganze Zahl von 1 bis 999 an.',
 		'Bitte geben Sie die Anzahl jedes Exemplars als ganze Zahl von 1 bis 999 an.',
@@ -1555,6 +1572,7 @@ export const singular = {
 	'Add to my calendar': 'In meinen Kalender eintragen',
 	'Add to my calendar …': 'In meinen Kalender eintragen …',
 	'Add upcoming concerts to my calendar': 'Kommende Konzerte in meinen Kalender eintragen',
+	'Add upcoming concerts to my calendar …': 'Kommende Konzerte in meinen Kalender eintragen …',
 	'Add to calendar': 'In den Kalender eintragen',
 	'Calendar file (.ics)': 'Kalenderdatei (.ics)',
 	'Calendar file of the upcoming concerts (.ics)': 'Kalenderdatei der kommenden Konzerte (.ics)',
@@ -1806,7 +1824,7 @@ export const singular = {
 
 	// accession and labels
 	'New accession and labels': 'Neues Stück und Etiketten',
-	'A new piece gets the next free shelf mark; numbers are never reused, not even those of retired copies. Shelf labels can be printed for any copy.': 'Ein neues Stück bekommt die nächste freie Signatur. Nummern werden nie wiederverwendet, auch nicht die von ausgemusterten Exemplaren. Etiketten lassen sich für jedes Exemplar drucken.',
+	'A new piece gets the next free shelf mark; numbers are never reused. Shelf labels can be printed for any copy.': 'Ein neues Stück bekommt die nächste freie Signatur. Nummern werden nie wiederverwendet. Etiketten lassen sich für jedes Exemplar drucken.',
 	'Record a new piece': 'Neues Stück erfassen',
 	'Number in the binder': 'Nummer in der Mappe',
 	'Next free number: {number}': 'Nächste freie Nummer: {number}',
@@ -2306,7 +2324,7 @@ export const singular = {
 	'all voices': 'alle Stimmen',
 	'No place in the score': 'Keine Stelle in den Noten',
 	'These measures are not in the score.': 'Diese Takte gibt es in den Noten nicht.',
-	'The voice "{voice}" is not in the score; no focus voice.': 'Die Stimme „{voice}“ gibt es in den Noten nicht; keine hervorgehobene Stimme.',
+	'The voice "{voice}" is not in the score; no voice chosen.': 'Die Stimme „{voice}“ gibt es in den Noten nicht; keine Stimme gewählt.',
 	Scan: 'Scan',
 	'Scan file': 'Scan-Datei',
 	'Show scan beside the score': 'Scan neben den Noten zeigen',
@@ -2314,8 +2332,8 @@ export const singular = {
 	'Scan {name}, page {page}': 'Scan {name}, Seite {page}',
 	'Correct notes …': 'Noten korrigieren …',
 	'Please choose a focus voice first: the form shows the notes of one voice.': [
-		'Bitte wähle zuerst eine hervorgehobene Stimme: Das Formular zeigt die Noten einer Stimme.',
-		'Bitte wählen Sie zuerst eine hervorgehobene Stimme: Das Formular zeigt die Noten einer Stimme.',
+		'Bitte wähle zuerst eine Stimme: Das Formular zeigt die Noten einer Stimme.',
+		'Bitte wählen Sie zuerst eine Stimme: Das Formular zeigt die Noten einer Stimme.',
 	],
 	'Please show at most {count} measures first (fields "From measure" and "To measure").': [
 		'Bitte zeige zuerst höchstens {count} Takte (Felder „Von Takt“ und „Bis Takt“).',
@@ -3086,9 +3104,9 @@ export const singular = {
 	'A revision is one state of the MusicXML of a version, numbered 1, 2, 3 …: after a correction or a better transcription. The current revision is the one exports and printouts name.': 'Ein Stand ist die MusicXML einer Fassung zu einem Zeitpunkt, nummeriert 1, 2, 3 …: nach einer Korrektur oder einer besseren Übertragung. Der geltende Stand ist der, den Exporte und Ausdrucke nennen.',
 	'Revision': 'Stand',
 	// ---- 0.12: error messages that say what to do ----
-	'The page was open for too long. Please copy what you typed, then reload the page.': [
-		'Die Seite war zu lange offen. Bitte kopiere, was du eingegeben hast, und lade dann die Seite neu.',
-		'Die Seite war zu lange offen. Bitte kopieren Sie, was Sie eingegeben haben, und laden Sie dann die Seite neu.',
+	'Please reload the page and try again; if you just typed something, copy it first.': [
+		'Lade die Seite neu und versuch es noch einmal; hast du gerade etwas eingetippt, kopiere es vorher.',
+		'Laden Sie die Seite neu und versuchen Sie es noch einmal; haben Sie gerade etwas eingetippt, kopieren Sie es vorher.',
 	],
 	'You are no longer logged in. Please reload the page and log in again.': [
 		'Du bist nicht mehr angemeldet. Bitte lade die Seite neu und melde dich wieder an.',
@@ -3213,7 +3231,7 @@ export const singular = {
 	'Comparing …': 'Vergleiche …',
 	'Comparison with the choir system': 'Vergleich mit dem Chorsystem',
 	'{file}: {matched} of {rows} rows are pieces of the archive. Nothing has been proposed yet.': '{file}: {matched} von {rows} Zeilen sind Stücke des Archivs. Noch ist nichts vorgeschlagen.',
-	'{file}: the proposals are in the inbox. The catalog changes only when they are accepted there.': '{file}: Die Vorschläge liegen im Eingang. Das Werkverzeichnis ändert sich erst, wenn sie dort angenommen werden.',
+	'{file}: the proposals are in the inbox. The catalog changes only when they are accepted there.': '{file}: die Vorschläge liegen im Eingang. Das Werkverzeichnis ändert sich erst, wenn sie dort angenommen werden.',
 	'The choir system has exactly what the list of the singers\' portal says.': 'Das Chorsystem hat genau das, was die Liste des Chorportals sagt.',
 	'Another version of the work is valid for the choir.': 'Für den Chor gilt eine andere Fassung des Werks.',
 	'Compare with the choir system': 'Mit dem Chorsystem vergleichen',
@@ -3476,7 +3494,7 @@ export const singular = {
 	'Discard and open': 'Verwerfen und öffnen',
 	// before a new recording (review of 29 December 2026, round 2, D11)
 	'New recording?': 'Neue Aufnahme?',
-	'Save first': 'Erst speichern',
+	'Save and record again': 'Speichern und neu aufnehmen',
 	'Record again without saving': 'Ohne Speichern neu aufnehmen',
 	'Your recording is not saved. A new recording replaces it.': [
 		'Deine Aufnahme ist nicht gespeichert. Eine neue Aufnahme ersetzt sie.',
@@ -3485,10 +3503,7 @@ export const singular = {
 	// pages for singers (review of 29 December 2026, P4, P6, P7, D4, D9, PD3, PD5, T10)
 	'Pieces and excerpts that the conductor or the music librarians share with the choir members: view, listen and practise your voice. Each link is valid for a limited time.': 'Stücke und Ausschnitte, die Chorleitung oder Archivverwaltung mit den Chormitgliedern teilen: ansehen, anhören und die eigene Stimme üben. Jeder Link gilt nur eine begrenzte Zeit.',
 	// what is true: the day of a practice file is in the audit log, not who (round 2, K1, P3)
-	'The conductor does not see who of you practises or how.': [
-		'Die Chorleitung sieht nicht, wer von euch übt oder wie.',
-		'Die Chorleitung sieht nicht, wer von Ihnen übt oder wie.',
-	],
+	'The conductor does not see who practises.': 'Wer übt, sieht die Chorleitung nicht.',
 	'New note': 'Neue Notiz',
 	'Make it available without a network': 'Ohne Netz verfügbar machen',
 	'There is no playback of this piece here.': 'Zu diesem Stück gibt es hier keine Wiedergabe.',
@@ -3503,7 +3518,15 @@ export const singular = {
 	'Pickup': 'Auftakt',
 	'No voice chosen: all voices play equally.': 'Keine Stimme gewählt: Alle Stimmen klingen gleich.',
 	'Your voice {voice} plays alone.': ['Deine Stimme {voice} klingt allein.', 'Ihre Stimme {voice} klingt allein.'],
-	'All voices play without your voice {voice}.': ['Alle Stimmen klingen ohne deine Stimme {voice}.', 'Alle Stimmen klingen ohne Ihre Stimme {voice}.'],
+	'All voices play without your voice {voice}: you sing it yourself.': ['Alle Stimmen klingen ohne deine Stimme {voice}: Du singst sie selbst.', 'Alle Stimmen klingen ohne Ihre Stimme {voice}: Sie singen sie selbst.'],
+	'Tap a word to play from there.': 'Tipp auf ein Wort: ab dort abspielen.',
+	'Saved? Look for the recording in "Files" or in the downloads of the browser.': [
+		'Gespeichert? Sieh nach, ob die Aufnahme in „Dateien“ oder bei den Downloads des Browsers liegt.',
+		'Gespeichert? Sehen Sie nach, ob die Aufnahme in „Dateien“ oder bei den Downloads des Browsers liegt.',
+	],
+	'With "{louder}" and "{alone}" the chosen voice stays at 100 %.': 'Bei „{louder}“ und „{alone}“ bleibt die gewählte Stimme bei 100 %.',
+	'one octave higher': 'eine Oktave höher',
+	'one octave lower': 'eine Oktave tiefer',
 	'Your voice {voice} plays louder.': ['Deine Stimme {voice} klingt lauter.', 'Ihre Stimme {voice} klingt lauter.'],
 	'Your voice {voice} is chosen; all voices play equally.': ['Deine Stimme {voice} ist gewählt; alle Stimmen klingen gleich.', 'Ihre Stimme {voice} ist gewählt; alle Stimmen klingen gleich.'],
 	'Transposed: {change}': 'Transponiert: {change}',
@@ -3792,6 +3815,18 @@ export const singular = {
 	'The new programme gets the pieces of this one in their order, with duration, note and encore; struck pieces are left out. It starts as a draft.': 'Das neue Programm bekommt die Stücke dieses Programms in ihrer Reihenfolge, mit Dauer, Notiz und Zugabe; gestrichene Stücke bleiben draußen. Es beginnt als Entwurf.',
 	'Possibly in the catalog already:': 'Vielleicht schon im Werkverzeichnis:',
 	'Further copy of this version': 'Weiteres Exemplar dieser Fassung',
+	'No row could be read. Usually the separator or the header row does not match.': 'Keine Zeile ließ sich lesen. Meist stimmt das Trennzeichen oder die Kopfzeile nicht.',
+	'Further copy of {shelfmark} · {title}: title, composer and the details of the version come from there. Rights, licenses and the valid version apply to this copy too.': 'Weiteres Exemplar von {shelfmark} · {title}: Titel, Komposition und die Angaben der Fassung kommen von dort. Rechte, Lizenzen und die geltende Fassung gelten auch für dieses Exemplar.',
+	'Record as a new piece after all': 'Doch als neues Stück erfassen',
+	'Record copy': 'Exemplar erfassen',
+	'A further copy gets its own shelf mark and label, e.g. hired material. For more sheets of the same copy, raise the number of originals at that copy instead.': [
+		'Ein weiteres Exemplar bekommt eine eigene Signatur und ein eigenes Etikett, z. B. Leihmaterial. Für mehr Hefte desselben Exemplars erhöhst du stattdessen dort die „Anzahl Originale“.',
+		'Ein weiteres Exemplar bekommt eine eigene Signatur und ein eigenes Etikett, z. B. Leihmaterial. Für mehr Hefte desselben Exemplars erhöhen Sie stattdessen dort die „Anzahl Originale“.',
+	],
+	'Its label is on the sheet below. Next: check the number of originals and, for hired material, “Hired from” and “Return by”.': [
+		'Das Etikett steht unten auf dem Bogen. Als Nächstes: prüfe die „Anzahl Originale“ und bei Leihmaterial „Geliehen von“ und „Zurück bis“.',
+		'Das Etikett steht unten auf dem Bogen. Als Nächstes: Prüfen Sie die „Anzahl Originale“ und bei Leihmaterial „Geliehen von“ und „Zurück bis“.',
+	],
 	// ---- round 3, November 2026: the voice of a choir member remembered ----
 	'In this browser, this deletes the pieces available without a network on all pages of Cantoria, the remembered passages and voice, the settings for practising and the marks "New".': 'In diesem Browser löscht das die ohne Netz verfügbaren Stücke aller Seiten von Cantoria, die gemerkten Übe-Stellen und die gemerkte Stimme, die Übe-Einstellungen und die Markierungen „Neu“.',
 	// ---- round 3, November 2026: hired material ----
@@ -4114,10 +4149,10 @@ export const plural = {
 	'%n folder was skipped|%n folders were skipped': ['%n Ordner übersprungen', '%n Ordner übersprungen'],
 	'%n warning|%n warnings': ['%n Warnung', '%n Warnungen'],
 	'%n row was skipped|%n rows were skipped': ['%n Zeile wurde übersprungen', '%n Zeilen wurden übersprungen'],
-	'%n group of works has the same title and composer: check it under "Merge".|%n groups of works have the same title and composer: check them under "Merge".': {
-		du: ['%n Gruppe von Werken hat denselben Titel und dieselbe Komposition: Prüfe sie unter „Zusammenführen“.', '%n Gruppen von Werken haben denselben Titel und dieselbe Komposition: Prüfe sie unter „Zusammenführen“.'],
-		sie: ['%n Gruppe von Werken hat denselben Titel und dieselbe Komposition: Prüfen Sie sie unter „Zusammenführen“.', '%n Gruppen von Werken haben denselben Titel und dieselbe Komposition: Prüfen Sie sie unter „Zusammenführen“.'],
-	},
+	'%n work may be in the catalog more than once (same title and composer).|%n works may be in the catalog more than once (same title and composer).': [
+		'%n Werk steht vielleicht doppelt im Werkverzeichnis (gleicher Titel, gleiche Angabe bei Komposition).',
+		'%n Werke stehen vielleicht doppelt im Werkverzeichnis (gleicher Titel, gleiche Angabe bei Komposition).',
+	],
 	'%n copy is no longer in the import file|%n copies are no longer in the import file': ['%n Exemplar ist nicht mehr in der Importdatei', '%n Exemplare sind nicht mehr in der Importdatei'],
 	'The file leaves out %n internal preservation copy; it is not the whole catalog. The complete catalog is in the backup folder.|The file leaves out %n internal preservation copies; it is not the whole catalog. The complete catalog is in the backup folder.': [
 		'Die Datei lässt %n interne Erhaltungskopie aus; sie ist nicht das ganze Werkverzeichnis. Das vollständige liegt im Sicherungsordner.',
@@ -4350,6 +4385,10 @@ export const plural = {
 	'%n piece still has a warning or is not in the archive.|%n pieces still have a warning or are not in the archive.': [
 		'%n Stück hat noch eine Warnung oder ist nicht im Archiv.',
 		'%n Stücke haben noch eine Warnung oder sind nicht im Archiv.',
+	],
+	'Total duration: at least {duration} (%n piece without a duration)|Total duration: at least {duration} (%n pieces without a duration)': [
+		'Gesamtdauer: mindestens {duration} (%n Stück ohne Dauer)',
+		'Gesamtdauer: mindestens {duration} (%n Stücke ohne Dauer)',
 	],
 	'estimated for %n piece without a duration|estimated for %n pieces without a duration': [
 		'geschätzt für %n Stück ohne Dauer',

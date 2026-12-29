@@ -295,4 +295,19 @@ final class XlsxReaderTest extends TestCase {
 		self::assertNull(XlsxReader::serialDate('-3', false));
 		self::assertNull(XlsxReader::serialDate('abc', false));
 	}
+
+	public function testATimeAloneIsReadAsHoursMinutesAndSeconds(): void {
+		// a duration typed as 3:30 into Excel (review of 29 December 2026, round 3, E5, T10)
+		self::assertTrue(XlsxReader::timeFormat('h:mm'));
+		self::assertTrue(XlsxReader::timeFormat('[h]:mm:ss'));
+		self::assertTrue(XlsxReader::timeFormat('[$-407]h:mm:ss'));
+		self::assertTrue(XlsxReader::timeFormat('mm:ss'), 'with seconds');
+		self::assertFalse(XlsxReader::timeFormat('d.m.yy h:mm'), 'a date with a time');
+		self::assertFalse(XlsxReader::timeFormat('General'));
+		self::assertFalse(XlsxReader::timeFormat('0 "hours"'));
+		self::assertSame('3:30:00', XlsxReader::serialTime('0.145833333333333'));
+		self::assertSame('0:03:30', XlsxReader::serialTime('2.4305555555555556E-3'));
+		self::assertSame('25:00:00', XlsxReader::serialTime('1.0416666666666667'), 'elapsed hours');
+		self::assertNull(XlsxReader::serialTime('abc'));
+	}
 }

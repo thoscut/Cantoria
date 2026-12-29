@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 /** The part of a template node that is looked at */
 interface TemplateNode {
 	type: number
-	props?: { type: number, name: string, value?: { content: string } }[]
+	props?: { type: number, name: string, value?: { content: string }, arg?: { content: string }, exp?: { content: string } }[]
 	children?: TemplateNode[]
 	loc: { start: { line: number } }
 }
@@ -36,7 +36,9 @@ function primaryInLoops(source: string): number[] {
 			}
 			const props = node.props ?? []
 			const loop = inLoop || props.some((prop) => prop.type === DIRECTIVE && prop.name === 'for')
-			const primary = props.some((prop) => prop.type === ATTRIBUTE && prop.name === 'variant' && prop.value?.content === 'primary')
+			// also a bound variant that can be primary, `:variant="x ? 'primary' : …"` (round 3, T12)
+			const primary = props.some((prop) => (prop.type === ATTRIBUTE && prop.name === 'variant' && prop.value?.content === 'primary')
+				|| (prop.type === DIRECTIVE && prop.name === 'bind' && prop.arg?.content === 'variant' && /['"`]primary['"`]/.test(prop.exp?.content ?? '')))
 			if (loop && primary) {
 				found.push(node.loc.start.line)
 			}
@@ -48,6 +50,12 @@ function primaryInLoops(source: string): number[] {
 }
 
 describe('at most one primary button per view (docs/design.md, review of 29 December 2026, D5)', () => {
+	it('finds a primary button in a row, also with a bound variant', () => {
+		expect(primaryInLoops('<template><ul><li v-for="x in xs"><NcButton variant="primary" /></li></ul></template>')).toEqual([1])
+		expect(primaryInLoops('<template><ul><li v-for="x in xs">\n<NcButton :variant="x.on ? \'primary\' : \'secondary\'" /></li></ul></template>')).toEqual([2])
+		expect(primaryInLoops('<template><NcButton :variant="on ? \'primary\' : \'secondary\'" /></template>')).toEqual([])
+	})
+
 	it('has no primary button in the rows of a list', () => {
 		const offending = Object.entries(FILES)
 			.map(([file, source]) => [file, primaryInLoops(source)] as const)

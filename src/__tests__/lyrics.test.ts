@@ -8,7 +8,7 @@ import type { PlayEvent, Timeline } from '../score/timeline.ts'
 import type { Voice } from '../score/voices.ts'
 
 import { describe, expect, it } from 'vitest'
-import { currentSyllable, lyricLines, lyricSyllables, maskSyllable, syllableFor, wordNumbers } from '../score/lyrics.ts'
+import { currentSyllable, lyricLines, lyricSyllables, maskSyllable, syllableFor, wordNumbers, wordsBefore } from '../score/lyrics.ts'
 import { parseMei } from '../score/mei.ts'
 
 const SOPRANO: Voice = { key: '1.1', name: 'Sopran', part: 'Sopran/Alt', number: 1, members: [{ staff: 1, layer: 1 }], notes: 3 }
@@ -116,8 +116,26 @@ describe('learning the lyrics', () => {
 		expect(numbers[3]).toBe(numbers[4])
 		expect(numbers[5]).toBe(numbers[6])
 		// the range starts at the third measure: the slots count from 0, the measures stay
+		const before = wordsBefore(whole)
 		const range = whole.slice(5).map((syllable) => ({ ...syllable, slot: syllable.slot - 2 }))
-		expect(wordNumbers(range).map((word) => word % 2)).toEqual(numbers.slice(5).map((word) => word % 2))
+		expect(wordNumbers(range, before)).toEqual(numbers.slice(5))
+		// a range that starts with the rest of "auf-ge" keeps its number
+		const rest = whole.slice(4).map((syllable, i) => ({ ...syllable, slot: syllable.slot - 2, wordStart: i !== 0 }))
+		expect(wordNumbers(rest, before)).toEqual(numbers.slice(4))
+	})
+
+	it.each([1, 2, 3, 4])('lets the words take turns with %i words in a measure (round 3, PD1)', (perMeasure) => {
+		const whole = Array.from({ length: 4 * perMeasure }, (_, i) => ({
+			text: `w${i}`, start: i, slot: Math.floor(i / perMeasure), measure: Math.floor(i / perMeasure), wordEnd: true,
+		}))
+		const numbers = wordNumbers(whole)
+		expect(numbers.map((word) => word % 2)).toEqual(whole.map((_, i) => i % 2))
+		// the same from the second measure on, and in a loop of measures 2 and 3 played twice
+		const before = wordsBefore(whole)
+		const range = whole.filter((syllable) => syllable.measure >= 1 && syllable.measure <= 2)
+		const loop = [...range, ...range].map((syllable, i) => ({ ...syllable, start: i, slot: syllable.measure - 1 + (i >= range.length ? 2 : 0) }))
+		const expected = range.map((syllable) => numbers[whole.indexOf(syllable)])
+		expect(wordNumbers(loop, before)).toEqual([...expected, ...expected])
 	})
 })
 

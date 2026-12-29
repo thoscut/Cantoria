@@ -106,7 +106,7 @@ class ApiV1ConcertController extends OCSController {
 	public function concert(int $id): DataResponse {
 		return new DataResponse($this->ocs(function (string $uid) use ($id): array {
 			$this->roles->requireAccess($uid);
-			return ConcertView::concert($this->events->detail($id, $uid), $this->l->t(...));
+			return ConcertView::concert($this->events->detail($id, $uid), EventService::warningTranslator($this->l));
 		}));
 	}
 }

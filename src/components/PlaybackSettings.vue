@@ -84,9 +84,15 @@ const props = withDefaults(defineProps<{
 	 * 2026, D4; round 2, PD4, K7, D9)
 	 */
 	singer?: boolean
-	/** a line below the voice, e.g. what the conductor does not see (round 2, P4) */
+	/**
+	 * what the conductor does not see (round 2, P4): below the voice, and
+	 * with the microphone once "More for practising" is open, not twice
+	 * (round 3, D3, P11)
+	 */
 	voiceNote?: string
-}>(), { singer: false, voiceNote: '' })
+	/** what is heard with the chosen voice, below the choice (round 3, P2) */
+	voiceText?: string
+}>(), { singer: false, voiceNote: '', voiceText: '' })
 
 const emit = defineEmits<{
 	applyRange: []
@@ -165,7 +171,11 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 			<p v-if="canPlay && !hasFocus" class="playback-settings__hint">
 				{{ t('cantoria', 'Choose a voice: then you hear it louder or alone, or the others without it.') }}
 			</p>
-			<p v-if="voiceNote" class="playback-settings__hint">
+			<!-- with a remembered voice the hint above is gone: what the word means, in a sentence (round 3, P2) -->
+			<p v-else-if="canPlay && voiceText" class="playback-settings__hint">
+				{{ voiceText }}
+			</p>
+			<p v-if="voiceNote && !(canPlay && moreShown)" class="playback-settings__hint">
 				{{ voiceNote }}
 			</p>
 		</section>
@@ -277,6 +287,12 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 			</div>
 			<p v-if="!moreShown" class="playback-settings__hint">
 				{{ t('cantoria', 'Starting tones, metronome, transposing, mixer, lyrics, your pitch and recording yourself.') }}
+			</p>
+			<!-- opened: once for the pitch and the recording, whatever they show (round 3, P10, D8);
+			     what the conductor does not see moves here from the voice, where the microphone is (D3, P11) -->
+			<p v-else class="playback-settings__hint">
+				{{ voiceNote }}
+				{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
 			</p>
 			<!-- v-show: a running recording or the microphone go on while folded -->
 			<!-- each tool under a small heading of its own (D25) -->

@@ -11,6 +11,7 @@
  * existing copies.
  */
 import type { DraftValue } from './FieldInput.vue'
+import type { SimilarVersion } from '../maintenance.ts'
 import type { AccessionInput, AccessionProposal, AccessionResult, Entry, FieldInfo, Level, ShelfLabel } from '../types.ts'
 
 import { mdiCheckCircleOutline, mdiChevronDown, mdiChevronUp, mdiClose, mdiFileLinkOutline, mdiLabelOutline, mdiPlus } from '@mdi/js'
@@ -32,8 +33,8 @@ import { createAccession, errorMessage, fetchLabels, fetchNextShelfmark, saveOpe
 import { canonicalShelfmark } from '../catalog.ts'
 import { focusAfterDialog, focusAfterUpdate } from '../focus.ts'
 import { toIsoDate, translateLabel } from '../format.ts'
-import { parseShelfmarkList, similarEntries } from '../maintenance.ts'
-import { entries, fieldInfo, isLibrarian, loadEntries, openEntry } from '../store.ts'
+import { parseShelfmarkList, similarVersions } from '../maintenance.ts'
+import { choiceLabel, entries, fieldInfo, isLibrarian, loadEntries, openEntry } from '../store.ts'
 import { showError } from '../toasts.ts'
 
 // ---- shelf mark proposal and open binders ----
@@ -213,9 +214,26 @@ const VERSION_KEYS = new Set(['arranger_text', 'publisher', 'rights_status', 've
 const mainFields = computed(() => MAIN_FIELDS.filter((field) => furtherOf.value === null || field.level !== 'work'))
 const moreFields = computed(() => MORE_FIELDS.filter((field) => furtherOf.value === null || !VERSION_KEYS.has(field.key)))
 
-/** Copies that may be this piece already (a hint against recording it twice) */
-const similar = computed(() => similarEntries(entries.value,
+/** Versions that may be this piece already (a hint against recording it twice) */
+const similar = computed(() => similarVersions(entries.value,
 	typeof draft.title === 'string' ? draft.title : '', typeof draft.composer === 'string' ? draft.composer : ''))
+
+/**
+ * One line of a similar version: shelf marks (with the state of a copy that
+ * is not in use), title, composer, arranger and scoring – what tells two
+ * versions of a work apart (review of 29 December 2026, E2).
+ *
+ * @param group - copies of one version
+ */
+function describeSimilar(group: SimilarVersion): string {
+	const shelfmarks = group.entries.map((entry) => (entry.status === 'active'
+		? entry.shelfmark
+		: `${entry.shelfmark} (${choiceLabel('copy', 'status', entry.status)})`))
+	const first = group.entries[0]
+	return [shelfmarks.join(', '), first?.title, first?.composer, first?.arranger_text, first?.scoring]
+		.filter((part) => part !== null && part !== undefined && part !== '')
+		.join(' · ')
+}
 
 /** Binder and number of the proposal. */
 function resetShelfmark(): void {
@@ -325,13 +343,14 @@ function focusFirstError(): void {
 
 /**
  * Record the copy as a further copy of an entry's version, or as a new piece
- * again. The focus stays in the note that shows the choice.
+ * again. The focus goes to the note that says what the choice means.
  *
  * @param entry - entry whose version gets the copy, or null for a new piece
  */
 function chooseFurther(entry: Entry | null): void {
 	furtherOf.value = entry
-	focusAfterUpdate(() => form.value?.querySelector('.accession-view__similar button'))
+	// The sentence that says what the choice means, not the button that undoes it (T9)
+	focusAfterUpdate(() => form.value?.querySelector(entry ? '.accession-view__further' : '.accession-view__similar button'))
 }
 
 /** Remove the chosen file; the button to choose one gets the focus. */
@@ -474,7 +493,7 @@ onMounted(async () => {
 <template>
 	<div class="accession-view">
 		<ViewHeader :title="t('cantoria', 'New accession and labels')"
-			:description="t('cantoria', 'A new piece gets the next free shelf mark; numbers are never reused, not even those of retired copies. Shelf labels can be printed for any copy.')" />
+			:description="t('cantoria', 'A new piece gets the next free shelf mark; numbers are never reused. Shelf labels can be printed for any copy.')" />
 
 		<div class="accession-view__content">
 			<NcNoteCard v-if="proposalError" type="error" role="alert">
@@ -493,9 +512,13 @@ onMounted(async () => {
 						<p v-if="furtherOf === null">
 							{{ t('cantoria', 'Its label is on the sheet below. Next: confirm the rights and add the persons involved in the rights tab.') }}
 						</p>
+						<p v-else>
+							{{ t('cantoria', 'Its label is on the sheet below. Next: check the number of originals and, for hired material, “Hired from” and “Return by”.') }}
+						</p>
 					</NcNoteCard>
 					<div class="accession-view__actions">
-						<NcButton variant="primary" @click="openEntry(result.copyId, 'rights')">
+						<!-- A further copy has nothing to do in the rights tab: they are the version's -->
+						<NcButton variant="primary" @click="openEntry(result.copyId, furtherOf === null ? 'rights' : 'overview')">
 							{{ t('cantoria', 'Open {shelfmark}', { shelfmark: result.shelfmark }) }}
 						</NcButton>
 						<NcButton @click="another">
@@ -550,27 +573,33 @@ onMounted(async () => {
 					</div>
 
 					<NcNoteCard v-if="furtherOf" type="info" class="accession-view__similar">
-						<p>
-							{{ t('cantoria', 'Further copy of this version') }}: {{ furtherOf.shelfmark }} · {{ furtherOf.title }}
+						<p class="accession-view__further" tabindex="-1">
+							{{ t('cantoria', 'Further copy of {shelfmark} · {title}: title, composer and the details of the version come from there. Rights, licenses and the valid version apply to this copy too.', { shelfmark: furtherOf.shelfmark, title: furtherOf.title ?? '' }) }}
 						</p>
 						<NcButton @click="chooseFurther(null)">
-							{{ t('cantoria', 'Cancel') }}
+							{{ t('cantoria', 'Record as a new piece after all') }}
 						</NcButton>
 					</NcNoteCard>
 					<NcNoteCard v-else-if="similar.length > 0" type="info" class="accession-view__similar">
 						<p>{{ t('cantoria', 'Possibly in the catalog already:') }}</p>
 						<ul>
-							<li v-for="entry in similar" :key="entry.id">
-								<NcButton variant="tertiary-no-background" @click="openEntry(entry.id)">
-									{{ entry.shelfmark }} · {{ entry.title }}<template v-if="entry.composer">
-										· {{ entry.composer }}
-									</template>
+							<li v-for="group in similar" :key="group.key">
+								<NcButton :id="`accession-similar-${group.key}`"
+									variant="tertiary-no-background"
+									@click="openEntry(group.entries[0]!.id)">
+									{{ describeSimilar(group) }}
 								</NcButton>
-								<NcButton v-if="entry.version_id" variant="secondary" @click="chooseFurther(entry)">
+								<NcButton v-if="group.canAdd"
+									variant="secondary"
+									:aria-describedby="`accession-similar-${group.key}`"
+									@click="chooseFurther(group.entries[0]!)">
 									{{ t('cantoria', 'Further copy of this version') }}
 								</NcButton>
 							</li>
 						</ul>
+						<p v-if="similar.some((group) => group.canAdd)" class="accession-view__muted">
+							{{ t('cantoria', 'A further copy gets its own shelf mark and label, e.g. hired material. For more sheets of the same copy, raise the number of originals at that copy instead.') }}
+						</p>
 					</NcNoteCard>
 
 					<!-- Folding out is a button with an arrow, not a switch: nothing is
@@ -628,7 +657,7 @@ onMounted(async () => {
 								<NcLoadingIcon v-if="busy" />
 								<NcIconSvgWrapper v-else :path="mdiCheckCircleOutline" />
 							</template>
-							{{ t('cantoria', 'Record accession') }}
+							{{ furtherOf ? t('cantoria', 'Record copy') : t('cantoria', 'Record accession') }}
 						</NcButton>
 					</div>
 				</form>

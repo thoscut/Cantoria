@@ -81,7 +81,7 @@ class EventController extends Controller {
 			$this->roles->requireAccess($uid);
 			$detail = $this->events->detail($id, $uid);
 			foreach ($detail['items'] as $index => $item) {
-				$detail['items'][$index]['warnings'] = EventService::warningTexts($item['warnings'] ?? [], $this->l->t(...));
+				$detail['items'][$index]['warnings'] = EventService::warningTexts($item['warnings'] ?? [], EventService::warningTranslator($this->l));
 			}
 			return $detail;
 		});

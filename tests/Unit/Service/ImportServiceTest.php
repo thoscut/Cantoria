@@ -229,8 +229,8 @@ final class ImportServiceTest extends TestCase {
 
 		self::assertSame([1, 1], [$report['created'], $report['rows']]);
 		self::assertSame('Ave verum corpus', $this->insertedOf(Work::class)[0]->getTitle(), 'the real 1-1, not the example');
-		self::assertSame(['Row 2 is the example row of the template and was not imported.'], self::warnings($report),
-			'no missing columns, no invalid value, no duplicate 1-1');
+		self::assertSame([], self::warnings($report), 'no missing columns, no invalid value, no duplicate 1-1');
+		self::assertSame([0, '2'], [$report['skipped'], $report['exampleRow']], 'a note, no skipped row (review of 29 December 2026, round 3, E6)');
 	}
 
 	public function testTheExampleRowOfAnEarlierTemplateIsLeftOutToo(): void {
@@ -337,9 +337,9 @@ final class ImportServiceTest extends TestCase {
 	}
 
 	public function testADurationIsReadInSecondsOrAsMinutesAndSeconds(): void {
-		$report = $this->service->import(self::csv(['Signatur', 'version.duration'], ['5-1', '3:05'], ['5-2', '185'], ['5-3', '12:30'], ['5-4', '3:75']),
-			'catalog.csv', self::UID, false);
-		self::assertSame([185, 185, 750, null], array_map(fn (WorkVersion $v): mixed => $v->getValue('duration'), $this->insertedOf(WorkVersion::class)),
+		$report = $this->service->import(self::csv(['Signatur', 'version.duration'], ['5-1', '3:05'], ['5-2', '185'], ['5-3', '12:30'], ['5-4', '3:75'],
+			['5-5', '0:03:05']), 'catalog.csv', self::UID, false);
+		self::assertSame([185, 185, 750, null, 185], array_map(fn (WorkVersion $v): mixed => $v->getValue('duration'), $this->insertedOf(WorkVersion::class)),
 			'review of 29 December 2026, round 2, E8');
 		self::assertContains('Row 5 (5-4), column "version.duration": the value "3:75" is not valid there and was not imported.', self::warnings($report));
 	}
@@ -779,7 +779,8 @@ final class ImportServiceTest extends TestCase {
 		$report = $this->service->import($ods, 'cantoria_import_template.ods', self::UID, true);
 
 		self::assertSame(1, $report['created']);
-		self::assertSame(['Row 2 is the example row of the template and was not imported.'], self::warnings($report), 'the same columns as the CSV template, one sheet');
+		self::assertSame([], self::warnings($report), 'the same columns as the CSV template, one sheet');
+		self::assertSame('2', $report['exampleRow']);
 		self::assertSame('Abendlied', $this->insertedOf(Work::class)[0]->getTitle());
 		self::assertSame('2-1', $this->insertedOf(Copy::class)[0]->getShelfmark());
 	}
@@ -811,6 +812,34 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame('2026-11-03', $this->insertedOf(WorkVersion::class)[0]->getPortalSince());
 		self::assertSame('2026-11-03 12:00', $this->insertedOf(Work::class)[0]->getValue('last_performed_import'));
 		self::assertSame('12', (string)$this->insertedOf(Copy::class)[0]->getValue('pages'));
+	}
+
+	/**
+	 * A duration typed as 0:03:30 into Excel is a time: it comes as h:mm:ss
+	 * and counts in seconds; 3:30 in a time format means three and a half
+	 * hours, as the guide says (review of 29 December 2026, round 3, E5, T10).
+	 */
+	public function testADurationInATimeFormatOfAWorkbookCountsInSeconds(): void {
+		$main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+		$rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+		$cell = fn (string $ref, string $value, int $style): string => '<c r="' . $ref . '" s="' . $style . '"><v>' . $value . '</v></c>';
+		$text = fn (string $ref, string $value): string => '<c r="' . $ref . '" t="inlineStr"><is><t>' . $value . '</t></is></c>';
+		$sheet = '<worksheet xmlns="' . $main . '"><sheetData>'
+			. '<row r="1">' . $text('A1', 'Signatur') . $text('B1', 'version.duration') . '</row>'
+			. '<row r="2">' . $text('A2', '5-1') . $cell('B2', '2.4305555555555556E-3', 1) . '</row>'
+			. '<row r="3">' . $text('A3', '5-2') . $cell('B3', '0.145833333333333', 2) . '</row>'
+			. '</sheetData></worksheet>';
+		$styles = '<styleSheet xmlns="' . $main . '"><numFmts count="1"><numFmt numFmtId="164" formatCode="[h]:mm:ss"/></numFmts>'
+			. '<cellXfs count="3"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="20"/></cellXfs></styleSheet>';
+		$workbook = $this->zip([
+			'xl/workbook.xml' => '<workbook xmlns="' . $main . '" xmlns:r="' . $rel . '"><sheets><sheet name="Tabelle1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+			'xl/_rels/workbook.xml.rels' => '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $rel . '/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+			'xl/worksheets/sheet1.xml' => $sheet,
+			'xl/styles.xml' => $styles,
+		]);
+		$this->service->import($workbook, 'catalog.xlsx', self::UID, true);
+
+		self::assertSame([210, 12600], array_map(fn (WorkVersion $v): mixed => $v->getValue('duration'), $this->insertedOf(WorkVersion::class)));
 	}
 
 	public function testASpreadsheetWithoutShelfMarkColumnIsRejected(): void {

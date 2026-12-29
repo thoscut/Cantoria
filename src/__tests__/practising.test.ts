@@ -89,6 +89,9 @@ describe('mixer', () => {
 		expect(mixChanged({})).toBe(false)
 		expect(mixChanged({ 1.1: 100 })).toBe(false)
 		expect(mixChanged({ 1.1: 90 })).toBe(true)
+		// the voice heard louder or alone stays at 100 %: its stored level changes nothing (round 3, T8)
+		expect(mixChanged({ 1.1: 0 }, '1.1')).toBe(false)
+		expect(mixChanged({ 1.1: 0, 1.2: 50 }, '1.1')).toBe(true)
 	})
 
 	it('does not turn down the own voice while it is to be heard alone or louder (review of 29 December 2026, PD5)', () => {
