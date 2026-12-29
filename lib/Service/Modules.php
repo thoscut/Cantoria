@@ -115,7 +115,6 @@ class Modules {
 		'notifications' => 'Notifications',
 		'sharing' => 'Sharing beyond the archive roles',
 		'interfaces' => 'Interfaces',
-		'planned' => 'Planned',
 	];
 
 	/** The core, always on (English labels for the settings and the documentation) */
@@ -339,7 +338,7 @@ class Modules {
 			'description' => 'To the role responsible, once per report: musical points to the conductor, points about the material to the catalog librarian.'],
 		'notify_correction_received' => ['group' => 'notifications', 'requires' => ['notifications', 'score_viewer'], 'simple' => true, 'standard' => true, 'planned' => false,
 			'label' => 'Correction received',
-			'description' => 'To the catalog librarian: a corrected MusicXML file was saved in the app, or a new transcription has done review points.'],
+			'description' => 'To the catalog librarian: a corrected MusicXML file was saved in the app, or a new transcription settles open review points.'],
 		self::MEMBER_LINKS => ['group' => 'sharing', 'requires' => ['excerpt_links', 'playback', 'releases'], 'simple' => false, 'standard' => false, 'planned' => false,
 			'label' => 'Links for choir members',
 			'description' => 'The role "Choir members" sees only the pieces and excerpts shared with it: the score with the voice emphasised, to view, play and practise. Only for versions released for the singers\' portal; for an excerpt the server sends only its measures. Not part of any preset.'],

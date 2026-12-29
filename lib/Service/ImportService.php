@@ -70,11 +70,27 @@ use OCP\IDBConnection;
  *     rows: int, created: int, changed: int, unchanged: int, fieldsChanged: int, notInCsv: list<string>, withMusicxml: int,
  *     preservationCopies: int, rule1Assumed: int, workGroups: int, groupedCopies: int,
  *     distribution: array{rightsStatus: array<string, int>, repertoire: array<string, int>, publication: array<string, int>, status: array<string, int>},
- *     warnings: list<Warning>}
+ *     mergeGroups: int, skipped: int, exampleRow: ?string, warnings: list<Warning>}
  */
 class ImportService {
 	/** Rows of a sheet in which the header with "Signatur" is looked for */
 	public const HEADER_ROWS = 10;
+	/**
+	 * Warnings about rows that were left out: the report names them first
+	 * (`skipped` counts them), then values not taken over, then the rest
+	 * (review of 29 December 2026, round 2, E6).
+	 */
+	private const SKIPPED = [
+		'Row %s: shelf mark "%s" is a date, not binder and number, and was skipped. Please format the column "Signatur" as text and type the shelf mark again.',
+		'Row %s: shelf mark "%s" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.',
+		'Row %s: shelf mark %s occurs twice and was skipped.',
+		'Shelf mark %s: version or work missing in the database, skipped.',
+	];
+	private const NOT_TAKEN = [
+		'Row %s, column "%s": the value "%s" is not valid there and was not imported.',
+		'Shelf mark %s: "%s" is already set and is not overwritten by the import.',
+		'Shelf mark %s: the rights status was confirmed in the app and is not overwritten by the import.',
+	];
 	/** The first bytes of a ZIP archive (.xlsx, .ods) and of an Excel 97–2003 file (.xls) */
 	private const ZIP_START = "PK\x03\x04";
 	private const OLE_START = "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1";
@@ -89,12 +105,13 @@ class ImportService {
 		private ITimeFactory $time,
 		private XlsxReader $xlsx,
 		private OdsReader $ods,
+		private MergeService $merges,
 	) {
 	}
 
 	/**
 	 * @param string $source name of the file; its extension says the format (.xlsx, .ods, otherwise CSV)
-	 * @return Report `warnings` holds [message, parameters] pairs
+	 * @return Report `warnings` holds [message, parameters] pairs, the first `skipped` of them about rows left out
 	 */
 	public function import(string $content, string $source, string $uid, bool $dryRun): array {
 		$csv = $this->table($content, $source);
@@ -123,6 +140,8 @@ class ImportService {
 
 		/** @var list<Warning> $warnings */
 		$warnings = [];
+		// the example row of the template is no skipped row, but a note (review of 29 December 2026, round 3, E6)
+		$exampleRow = null;
 		if ($csv['sheet'] !== null) {
 			$warnings[] = ['Only the sheet "%s" was read; the other sheets of the file are left out.', [$csv['sheet']]];
 		}
@@ -135,7 +154,8 @@ class ImportService {
 			$warnings[] = ['Unknown columns are ignored: %s', [implode(', ', $unknown)]];
 		}
 		if ($missingColumns !== []) {
-			$warnings[] = ['Catalog columns are missing: %s', [implode(', ', $missingColumns)]];
+			// one sentence, not 30 names: only "Signatur" is needed (round 2, E6)
+			$warnings[] = ['%s columns of the template are not in the file; only "Signatur" is needed.', [count($missingColumns)]];
 		}
 
 		$snapshot = null;
@@ -158,6 +178,8 @@ class ImportService {
 		$rule1Assumed = 0;
 		$groupedCopies = 0;
 		$validCellsSkipped = 0;
+		/** @var array{count: int, example: list<string>} $normalized shelf marks normalized, with the first as example */
+		$normalized = ['count' => 0, 'example' => []];
 		$seen = [];
 		/** @var array<string, Work> $groupWorks the work of each work group met so far */
 		$groupWorks = [];
@@ -172,20 +194,24 @@ class ImportService {
 
 		$this->db->beginTransaction();
 		try {
-			$row = 0;
-			foreach ($csv['rows'] as $fields) {
+			$position = 0;
+			foreach ($csv['rows'] as $index => $fields) {
 				if (trim(implode('', $fields)) === '') {
 					continue;
 				}
-				$row++;
+				$position++;
+				// the row as the spreadsheet program shows it, and its shelf mark
+				// where it has one (review of 29 December 2026, round 2, E5)
+				$row = (string)($csv['numbers'][$index] ?? $index + 2);
 				$cells = [];
 				foreach ($csv['header'] as $i => $name) {
 					$cells[$name] ??= $fields[$i] ?? '';
 				}
 				if (CatalogCsv::isTemplateExample($cells)) {
-					$warnings[] = ['Row %s is the example row of the template and was not imported.', [$row]];
+					$exampleRow ??= $row;
 					continue;
 				}
+				$where = trim($cells['Signatur'] ?? '') === '' ? $row : $row . ' (' . mb_substr(trim($cells['Signatur']), 0, 20) . ')';
 				$counts['rows']++;
 				/** @var array<string, array<string, string|int|bool|null>> $values */
 				$values = [Fields::WORK => [], Fields::VERSION => [], Fields::COPY => []];
@@ -207,7 +233,7 @@ class ImportService {
 						}
 						$valid = CatalogCsv::parseValidForChoir($cell);
 						if ($valid === null) {
-							$warnings[] = ['Row %s, column "%s": the value "%s" is not valid there and was not imported.', [$row, $header, mb_substr($cell, 0, 60)]];
+							$warnings[] = ['Row %s, column "%s": the value "%s" is not valid there and was not imported.', [$where, $header, mb_substr($cell, 0, 60)]];
 							continue;
 						}
 						$values[Fields::VERSION]['valid_since'] = $valid[0];
@@ -221,12 +247,12 @@ class ImportService {
 					}
 					if ($header === 'Rechtestatus' && mb_strtolower(trim($cell)) === CatalogCsv::LEGACY_RIGHTS_STATUS_LICENSED) {
 						// "lizenziert" is no status: protected, and the license is recorded in the app
-						$warnings[] = ['Row %s: the rights status "%s" is no status; the version was imported as "protected". Please record the license in the app.', [$row, trim($cell)]];
+						$warnings[] = ['Row %s: the rights status "%s" is no status; the version was imported as "protected". Please record the license in the app.', [$where, trim($cell)]];
 						$cell = 'protected';
 					}
-					[$valid, $value] = self::convert($cell, $header, $info);
+					[$valid, $value] = self::convert($cell, $header, $info, $field);
 					if (!$valid) {
-						$warnings[] = ['Row %s, column "%s": the value "%s" is not valid there and was not imported.', [$row, $header, mb_substr($fields[$i] ?? '', 0, 60)]];
+						$warnings[] = ['Row %s, column "%s": the value "%s" is not valid there and was not imported.', [$where, $header, mb_substr($fields[$i] ?? '', 0, 60)]];
 						continue;
 					}
 					$values[$level][$field] = $value;
@@ -251,7 +277,8 @@ class ImportService {
 				}
 				$shelfmark = (int)$parts[1] . '-' . (int)$parts[2];
 				if ($shelfmark !== $rawShelfmark) {
-					$warnings[] = ['Row %s: shelf mark "%s" was normalized to %s.', [$row, $rawShelfmark, $shelfmark]];
+					$normalized['count']++;
+					$normalized['example'] = $normalized['example'] === [] ? [$rawShelfmark, $shelfmark] : $normalized['example'];
 				}
 				if (isset($seen[$shelfmark])) {
 					$warnings[] = ['Row %s: shelf mark %s occurs twice and was skipped.', [$row, $shelfmark]];
@@ -316,7 +343,7 @@ class ImportService {
 					if ($group !== null) {
 						$groupWorks[$group] ??= $groupWork;
 					}
-					$this->createVersionAndCopy($groupWork, $values, $row, $now, $operation, $uid);
+					$this->createVersionAndCopy($groupWork, $values, $position, $now, $operation, $uid);
 					$workOfShelfmark[$shelfmark] = $groupWork;
 					$counts['created']++;
 					continue;
@@ -352,7 +379,7 @@ class ImportService {
 				$changedFields = 0;
 				$changedFields += $this->apply($work, Fields::WORK, $workValues, $now, $operation, $uid, $shelfmark, $warnings);
 				$changedFields += $this->apply($version, Fields::VERSION, $values[Fields::VERSION], $now, $operation, $uid, $shelfmark, $warnings);
-				$copy->setSortOrder($row);
+				$copy->setSortOrder($position);
 				$changedFields += $this->apply($copy, Fields::COPY, $values[Fields::COPY], $now, $operation, $uid, $shelfmark, $warnings);
 				if ($copy->getUpdatedFields() !== []) {
 					$this->copies->update($copy);
@@ -363,6 +390,12 @@ class ImportService {
 			if ($validCellsSkipped > 0) {
 				$warnings[] = ['The column "%s" was not imported (%s filled cells): which version is valid for the choir is set by the conductor in the app.', [CatalogCsv::VALID_COLUMN, $validCellsSkipped]];
 			}
+			if ($normalized['count'] > 0) {
+				// one line instead of one per row (round 2, E6)
+				$warnings[] = ['%s shelf marks were normalized, for example "%s" to %s.', [$normalized['count'], ...$normalized['example']]];
+			}
+			// works that may be the same piece, as "Merge" proposes them (round 2, E7)
+			$mergeGroups = count($this->merges->candidates());
 
 			if ($dryRun) {
 				$this->db->rollBack();
@@ -379,6 +412,8 @@ class ImportService {
 			arsort($counter);
 		}
 		unset($counter);
+		$rank = fn (array $warning): int => in_array($warning[0], self::SKIPPED, true) ? 0 : (in_array($warning[0], self::NOT_TAKEN, true) ? 1 : 2);
+		usort($warnings, fn (array $a, array $b): int => $rank($a) <=> $rank($b));
 
 		return [
 			'dryRun' => $dryRun,
@@ -396,6 +431,9 @@ class ImportService {
 			'workGroups' => count($groupWorks),
 			'groupedCopies' => $groupedCopies,
 			'distribution' => $distribution,
+			'mergeGroups' => $mergeGroups,
+			'skipped' => count(array_filter($warnings, fn (array $warning): bool => $rank($warning) === 0)),
+			'exampleRow' => $exampleRow,
 			'warnings' => $warnings,
 		];
 	}
@@ -512,7 +550,10 @@ class ImportService {
 	 * the first sheet; `sheet` names the sheet read when the file has more
 	 * than one.
 	 *
-	 * @return array{header: list<string>, rows: list<list<string>>, sheet: ?string, separator?: string}
+	 * `numbers` holds the number of each row in the table, as the
+	 * spreadsheet program shows it (review of 29 December 2026, round 2, E5).
+	 *
+	 * @return array{header: list<string>, rows: list<list<string>>, numbers: list<int>, sheet: ?string, separator?: string}
 	 * @throws InvalidInputException
 	 */
 	private function table(string $content, string $source): array {
@@ -528,15 +569,19 @@ class ImportService {
 			}
 			return CatalogCsv::parse($content) + ['sheet' => null];
 		}
-		foreach ($sheets as ['name' => $name, 'rows' => $rows]) {
+		foreach ($sheets as $sheet) {
+			$rows = $sheet['rows'];
+			// .ods keeps empty rows: the index tells the number
+			$numbers = $sheet['numbers'] ?? range(1, max(1, count($rows)));
 			foreach (array_slice($rows, 0, self::HEADER_ROWS) as $index => $row) {
 				$header = array_map('trim', $row);
 				if (in_array('Signatur', $header, true)) {
-					return ['header' => $header, 'rows' => array_slice($rows, $index + 1), 'sheet' => count($sheets) > 1 ? $name : null];
+					return ['header' => $header, 'rows' => array_slice($rows, $index + 1), 'numbers' => array_slice($numbers, $index + 1),
+						'sheet' => count($sheets) > 1 ? $sheet['name'] : null];
 				}
 			}
 		}
-		return ['header' => array_map('trim', $sheets[0]['rows'][0] ?? []), 'rows' => [], 'sheet' => null];
+		return ['header' => array_map('trim', $sheets[0]['rows'][0] ?? []), 'rows' => [], 'numbers' => [], 'sheet' => null];
 	}
 
 	/**
@@ -545,9 +590,16 @@ class ImportService {
 	 * @param FieldInfo $info
 	 * @return array{0: bool, 1: string|int|bool|null} whether the field accepts the cell, and the value
 	 */
-	private static function convert(string $text, string $header, array $info): array {
+	private static function convert(string $text, string $header, array $info, string $field = ''): array {
 		if (trim($text) === '') {
 			return [true, null];
+		}
+		if ($field === 'duration' && preg_match('/^(\d{1,3}):([0-5]\d)$/', trim($text), $m) === 1) {
+			// a duration as m:ss, as the song order writes it (review of 29 December 2026, round 2, E8)
+			$text = (string)((int)$m[1] * 60 + (int)$m[2]);
+		} elseif ($field === 'duration' && preg_match('/^(\d{1,3}):([0-5]\d):([0-5]\d)$/', trim($text), $m) === 1) {
+			// h:mm:ss, also from a cell in a time format (round 3, E5, T10)
+			$text = (string)((int)$m[1] * 3600 + (int)$m[2] * 60 + (int)$m[3]);
 		}
 		$value = match ($info['type']) {
 			Fields::TYPE_NUMBER => preg_match('/^-?\d+$/', trim($text)) === 1 ? (int)trim($text) : $text,

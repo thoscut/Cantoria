@@ -8,7 +8,7 @@
  * concerts with their dates and pieces, new accessions, licenses, open
  * rights questions and the stock. Printable on A4 in black and white (also
  * in large print) and as CSV. The figures about rights and stock are those
- * of today: the archive keeps no earlier states of them.
+ * of today, not of the end of the year.
  */
 import type { AnnualReport, ReportLicense } from '../types.ts'
 
@@ -101,18 +101,18 @@ const summary = computed(() => {
 	}
 	const rows = [
 		{ label: t('cantoria', 'Concerts sung'), value: r.totals.concerts },
-		{ label: t('cantoria', 'Planned concerts'), value: r.totals.planned },
+		{ label: t('cantoria', 'Planned concerts'), value: r.totals.planned, hideZero: true },
 		{ label: t('cantoria', 'Pieces sung'), value: r.totals.pieces },
 		{ label: t('cantoria', 'Different works'), value: r.totals.works },
 		{ label: t('cantoria', 'New accessions'), value: r.additions.accession },
-		{ label: t('cantoria', 'From the catalog import'), value: r.additions.import },
-		{ label: t('cantoria', 'Other new copies'), value: r.additions.other },
+		{ label: t('cantoria', 'From the catalog import'), value: r.additions.import, hideZero: true },
+		{ label: t('cantoria', 'Other new copies'), value: r.additions.other, hideZero: true },
 		{ label: t('cantoria', 'Licenses valid on {date}', { date: formatDate(r.licenses.validOn) }), value: r.licenses.valid },
 		{ label: t('cantoria', 'Licenses that started in {year}', { year: r.year }), value: r.licenses.started.length },
 		{ label: t('cantoria', 'Licenses that end in {year}', { year: r.year }), value: r.licenses.ended.length },
 	]
 	// Figures that are always zero for most choirs only when they are not
-	return rows.filter((row, index) => row.value > 0 || ![1, 5, 6].includes(index))
+	return rows.filter((row) => row.value > 0 || !row.hideZero).map(({ label, value }) => ({ label, value }))
 })
 
 const openRights = computed(() => {
@@ -183,10 +183,15 @@ async function makeBooklet(): Promise<void> {
 				{ label: t('cantoria', 'Concerts sung'), value: r.totals.concerts },
 				{ label: t('cantoria', 'Pieces sung'), value: r.totals.pieces },
 				{ label: t('cantoria', 'Different works'), value: r.totals.works },
-				{ label: t('cantoria', 'New copies'), value: r.additions.total },
+				// The catalog import is no purchase: apart, and only in its year (review of 29 December 2026, round 2, E9).
+				// "New accessions" means the same as on the screen and in the CSV (round 3, E10).
+				{ label: t('cantoria', 'New accessions'), value: r.additions.accession },
+				{ label: t('cantoria', 'From the catalog import'), value: r.additions.import, hideZero: true },
+				{ label: t('cantoria', 'Other new copies'), value: r.additions.other, hideZero: true },
 				{ label: t('cantoria', 'Active copies'), value: r.stock.active },
 				{ label: t('cantoria', 'Licenses valid on {date}', { date: formatDate(r.licenses.validOn) }), value: r.licenses.valid },
-			].map((figure) => ({ label: figure.label, value: formatNumber(figure.value) })),
+			].filter((figure) => !figure.hideZero || figure.value > 0)
+				.map((figure) => ({ label: figure.label, value: formatNumber(figure.value) })),
 			concertsHeading: t('cantoria', 'Concerts'),
 			concerts: r.concerts.map((concert) => ({
 				date: concertDate(concert.date),
@@ -197,7 +202,7 @@ async function makeBooklet(): Promise<void> {
 			})),
 			noConcerts: t('cantoria', 'No concerts in this year.'),
 			tables: [
-				{ heading: t('cantoria', 'Open rights questions'), note: t('cantoria', 'As of today: the archive keeps no earlier states of these figures.'), rows: openRights.value },
+				{ heading: t('cantoria', 'Open rights questions'), note: t('cantoria', 'Figures of today, not of the end of the year.'), rows: openRights.value },
 				{ heading: t('cantoria', 'Stock'), note: '', rows: stock.value },
 			].map((entry) => ({ ...entry, rows: entry.rows.map((row) => ({ label: row.label, value: formatNumber(row.value) })) })),
 			lists: [

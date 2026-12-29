@@ -32,10 +32,13 @@ const props = withDefaults(defineProps<{
 	hint?: string
 	/** Whether an empty value is allowed (choices get a clear button) */
 	clearable?: boolean
+	/** Required field: told to screen readers, the label stays short */
+	required?: boolean
 }>(), {
 	error: '',
 	hint: '',
 	clearable: true,
+	required: false,
 })
 
 const helperText = computed(() => props.error || props.hint)
@@ -100,6 +103,7 @@ function reduceId(option: Option): string {
 		<NcTextArea v-if="info.type === 'longtext'"
 			v-model="text"
 			:label="label"
+			:required="required"
 			:aria-invalid="invalid"
 			:error="error !== ''"
 			:helper-text="helperText"
@@ -113,6 +117,7 @@ function reduceId(option: Option): string {
 			inputmode="numeric"
 			step="1"
 			:label="label"
+			:required="required"
 			:aria-invalid="invalid"
 			:error="error !== ''"
 			:helper-text="helperText" />
@@ -121,6 +126,7 @@ function reduceId(option: Option): string {
 			<NcDateTimePickerNative v-model="date"
 				type="date"
 				:label="label"
+				:required="required"
 				:aria-invalid="invalid"
 				:aria-describedby="helperText ? hintId : undefined" />
 			<p v-if="helperText"
@@ -137,6 +143,7 @@ function reduceId(option: Option): string {
 			:options="options"
 			:reduce="reduceId"
 			:clearable="clearable"
+			:required="required"
 			:error="error !== ''"
 			:helper-text="helperText" />
 
@@ -154,6 +161,7 @@ function reduceId(option: Option): string {
 			v-model="text"
 			:label="label"
 			:maxlength="maxLength"
+			:required="required"
 			:aria-invalid="invalid"
 			:error="error !== ''"
 			:helper-text="helperText" />

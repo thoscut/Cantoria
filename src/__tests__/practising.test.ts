@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { metronomeClicks } from '../score/countIn.ts'
 import { scheduleBeats, voiceGains } from '../score/player.ts'
 import {
+	heardVoice,
 	midiPitchName,
 	mixChanged,
 	mixedGains,
@@ -88,6 +89,17 @@ describe('mixer', () => {
 		expect(mixChanged({})).toBe(false)
 		expect(mixChanged({ 1.1: 100 })).toBe(false)
 		expect(mixChanged({ 1.1: 90 })).toBe(true)
+		// the voice heard louder or alone stays at 100 %: its stored level changes nothing (round 3, T8)
+		expect(mixChanged({ 1.1: 0 }, '1.1')).toBe(false)
+		expect(mixChanged({ 1.1: 0, 1.2: 50 }, '1.1')).toBe(true)
+	})
+
+	it('does not turn down the own voice while it is to be heard alone or louder (review of 29 December 2026, PD5)', () => {
+		const gainOf = mixedGains(voiceGains(ALTO.members, 'solo'), [SOPRANO, ALTO], { 1.2: 0, 1.1: 50 }, heardVoice(ALTO, 'solo'))
+		expect(gainOf('1.2')).toBeGreaterThan(0)
+		expect(heardVoice(ALTO, 'focus')).toBe(ALTO.key)
+		expect(heardVoice(ALTO, 'without')).toBeNull()
+		expect(heardVoice(null, 'solo')).toBeNull()
 	})
 
 	it('works on top of "Focus voice only"', () => {
@@ -112,7 +124,9 @@ describe('transposing', () => {
 
 	it('returns the same timeline for 0 and limits the steps', () => {
 		expect(transposeTimeline(timeline, 0)).toBe(timeline)
-		expect(transposeTimeline(timeline, 20).events[0].pitch).toBe(78)
+		expect(transposeTimeline(timeline, 20).events[0].pitch).toBe(84)
+		// an octave down, e.g. a soprano line for a voice in the change (PD11)
+		expect(transposeTimeline(timeline, -12).events[0].pitch).toBe(60)
 	})
 
 	it('moves the key signature', () => {

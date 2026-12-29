@@ -297,9 +297,11 @@ final class CatalogCsv {
 	 * semicolon of the catalog format; a file whose first line has no
 	 * semicolon but commas or tabs is read with those (W B30), as Excel
 	 * saves CSV outside the German-speaking countries. `separator` says
-	 * which one was used.
+	 * which one was used. `numbers` holds the number of each row in the
+	 * table, empty lines counted as a spreadsheet program shows them (for
+	 * the import report, review of 29 December 2026, round 2, E5).
 	 *
-	 * @return array{header: list<string>, rows: list<list<string>>, separator: string}
+	 * @return array{header: list<string>, rows: list<list<string>>, numbers: list<int>, separator: string}
 	 */
 	public static function parse(string $content): array {
 		while (str_starts_with($content, self::BOM)) {
@@ -319,7 +321,10 @@ final class CatalogCsv {
 
 		$header = null;
 		$rows = [];
+		$numbers = [];
+		$line = 0;
 		while (is_array($fields = fgetcsv($stream, null, $separator, '"', ''))) {
+			$line++;
 			if ($fields === [null]) {
 				continue;
 			}
@@ -329,13 +334,14 @@ final class CatalogCsv {
 				continue;
 			}
 			$rows[] = $fields;
+			$numbers[] = $line;
 		}
 		fclose($stream);
 
 		if ($header === null) {
 			throw new InvalidInputException('The CSV file is empty.');
 		}
-		return ['header' => $header, 'rows' => $rows, 'separator' => $separator];
+		return ['header' => $header, 'rows' => $rows, 'numbers' => $numbers, 'separator' => $separator];
 	}
 
 	/**

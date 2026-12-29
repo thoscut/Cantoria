@@ -84,7 +84,7 @@ ist, zeigt die Seite nur die Liste **Einrichtung**.
 5. **Werkverzeichnis importieren** – die Archivverwaltung, in der App:
    **Archivverwaltung → Werkverzeichnis importieren**, zuerst ein Probelauf
    ([Abschnitt 4](#4-erster-import)). Ein Chor ohne Verzeichnisdatei beginnt
-   stattdessen mit dem ersten **Neuzugang**.
+   stattdessen mit dem ersten Stück unter **Neues Stück**.
 6. **Dateiabgleich** – die Archivverwaltung, in der App: **Archivverwaltung →
    Dateiabgleich starten**; er verknüpft die Dateien des Archivordners mit den
    Exemplaren.
@@ -116,8 +116,9 @@ auszuprobieren, nimm die [Demodaten](../../tools/demo/README.md) (englisch).
 
 ### Aus dem App Store
 
-Apps → nach „Cantoria“ suchen → **Herunterladen und aktivieren** (ab
-Version 0.18.0). Auf verwalteten Instanzen ohne Shell-Zugang ist das der
+Kommt in den App Store; bis dahin aus dem Release-Archiv (unten). Sobald
+die App dort steht: Apps → nach „Cantoria“ suchen → **Herunterladen und
+aktivieren**. Auf verwalteten Instanzen ohne Shell-Zugang ist das der
 einzige Weg.
 
 ### Aus einem Release-Archiv
@@ -265,8 +266,12 @@ ohnehin sehen darf. Hintergrundjobs (wöchentliche Sicherung, Prüfsummen)
 lesen über das Konto, das den Ordner gewählt hat. Die App ändert, verschiebt
 oder löscht nie Dateien; sie schreibt nur in ihren eigenen Unterordner
 `_cantoria-app`, für Exporte des Werkverzeichnisses, und in den
-Sicherungsordner außerhalb des Archivordners (Abschnitt 5). Wer den
-Archivordner öffnen kann, kann auch `_cantoria-app` lesen; seine Exporte
+Sicherungsordner außerhalb des Archivordners (Abschnitt 5). Eine Ausnahme
+schreibt in den Archivordner, nur mit ihrem Modul: Eine kleine Korrektur
+einer MusicXML (Modul „Kleine Korrekturen“) speichert die App als neue
+Datei neben der alten, die unverändert bleibt. Die Ordner für die
+Druckstation und das Chorsystem (Abschnitte 16 und 17) liegen außerhalb
+des Archivordners. Wer den Archivordner öffnen kann, kann auch `_cantoria-app` lesen; seine Exporte
 enthalten darum keine Konten und keine internen Erhaltungskopien. Nur die
 Administration legt den Archivordner fest oder ändert ihn: Hintergrundjobs
 und Sicherungen laufen mit dem Konto, das ihn festgelegt hat. Die einzige
@@ -350,7 +355,7 @@ LibreOffice und Nextcloud Office) oder einer CSV-Datei (UTF-8, durch
 Semikolons getrennt). Lade sie zuerst in die Nextcloud hoch; eine
 Importdatei darf höchstens 20 MB groß sein, und der Text aller Zellen einer
 Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
-überspringt den Import und beginnt mit dem ersten **Neuzugang**.
+überspringt den Import und beginnt mit dem ersten Stück unter **Neues Stück**.
 
 1. **Archivverwaltung** (unten in der Navigation, für die Archivverwaltung)
    → **Werkverzeichnis importieren** → **Datei wählen …**. Die App macht
@@ -358,13 +363,7 @@ Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
 
    ![Der Bericht eines wiederholten Probelaufs: „Probelauf – es wurde noch nichts geändert“, 23 Zeilen, keine neuen oder geänderten Exemplare, 7 mit MusicXML, 1 interne Erhaltungskopie, die Verteilung von Rechtestatus, Repertoire und Veröffentlichung und eine Warnung.](../screenshots/de/import-report.png)
 
-   Das Bild zeigt die Werkverzeichnisdatei des Demo-Archivs, ein zweites Mal
-   importiert: Alle 23 Zeilen sind unverändert, und die Warnung sagt, dass
-   ein in der App gesetzter Wert erhalten bleibt.
-
-2. Prüfe den Bericht: Zeilen, neue und geänderte Exemplare, Exemplare mit
-   MusicXML, interne Erhaltungskopien, die Verteilung von Rechtestatus,
-   Repertoire und Veröffentlichung sowie Warnungen.
+2. Prüfe den Bericht, besonders die übersprungenen Zeilen und Warnungen.
 3. **Jetzt importieren**. Vor einem Import in ein Werkverzeichnis, das schon
    Daten enthält, legt die App einen Schnappschuss des bisherigen Zustands
    ab: in `_cantoria-app` ohne Konten und interne Erhaltungskopien,
@@ -398,6 +397,16 @@ Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
    nennt, stellt der Import den Kandidaten voran, dessen Komponist oder
    Bearbeiter passt, und vermerkt das; die Entscheidung bleibt bei dir unter
    „Unklare Programmpunkte“.
+6. **Dubletten zusammenführen:** Jede Zeile ohne **Werkgruppe** wird ein
+   eigenes Werk. Steht dasselbe Lied in zwei Sätzen oder zwei Mappen, führt
+   das Werkverzeichnis es danach doppelt, und die geltende Fassung lässt sich
+   nicht wählen. Öffne **Zusammenführen** (Modul „Werke zusammenführen“, in
+   der Voreinstellung „Einfach“ aus) und führe zusammen, was ein Werk ist
+   (Benutzerhandbuch, „Werke zusammenführen und Exemplare verschieben“).
+7. **Beteiligte ableiten:** **Archivverwaltung** → **Personen importieren**
+   → **Beteiligte aus dem Werkverzeichnis ableiten**
+   ([unten](#beteiligte-aus-dem-werkverzeichnis-ableiten)). Erst dann
+   schlägt die App Schutzfristen vor.
 
 > [!IMPORTANT]
 > Ein Import trifft nie die Entscheidungen, die Menschen zustehen: Er
@@ -409,6 +418,22 @@ Ein wiederholter Import (solange die Datei die führende Quelle ist) ordnet
 Exemplare nach Signatur zu, aktualisiert geänderte Werte und behält
 Entscheidungen, die in der App getroffen wurden. Exemplare, die in der Datei
 fehlen, bleiben im Werkverzeichnis; nichts wird gelöscht.
+
+### Wenn ein Import falsch war
+
+Vor dem Import hat die App einen Schnappschuss als CSV abgelegt (siehe
+Schritt 3). So kommst du zurück:
+
+- **Falsche Werte:** Wähle die Schnappschuss-Datei unter **Werkverzeichnis
+  importieren**. Der Probelauf zeigt, welche Werte sie zurücksetzt; erst
+  wenn das stimmt, **Jetzt importieren**. Bestätigte Rechte und andere
+  Entscheidungen in der App ändert ein Import ohnehin nicht.
+- **Falsche neue Exemplare:** Ein Import löscht nichts, auch dieser nicht.
+  Setze sie auf **ausgemustert** mit dem Grund „Fehlimport“.
+- **Alles zurück:** Nur mit einer vollständigen Sicherung von vor dem
+  Import, und nur in ein leeres Werkverzeichnis
+  ([Wiederherstellung](#wiederherstellung)). Das übernimmt die
+  Administration.
 
 Um die App erst auszuprobieren, baut [tools/demo](../../tools/demo/README.md)
 (englisch) das erfundene Archiv eines ausgedachten Chors auf, mit einer
@@ -479,15 +504,24 @@ Format stammt, und in jeder Sprache der Oberfläche gleich.
 | Veröffentlichung | Vermerk zur Veröffentlichung; einer, der mit `frei`, `gesperrt` oder `zu klären` beginnt, setzt den Veröffentlichungsstatus, `nein … Erhaltungskopie` kennzeichnet eine interne Erhaltungskopie | |
 | Veröffentlichung-Begründung | Begründung des Vermerks; bei einer internen Erhaltungskopie setzt `ZU PRÜFEN` darin „Original zur Erhaltungskopie“ auf die Arbeitsannahme des Vorstands | |
 | Repertoire, Aufführungen belegt, Zuletzt aufgeführt, Notenliste | Zahlen des ursprünglichen Werkverzeichnisses, als Text; Repertoire und „zuletzt gesungen“ leitet die App aus den Konzerten ab, die sie festhält | |
-| Werkgruppe | Zeilen mit demselben Wert sind Fassungen **eines Werks**: Der Wert ist die Signatur seines Hauptexemplars (oder eine Werknummer). Titel und Komposition des Werks kommen aus der Zeile dieser Signatur. Eine Zeile, deren Exemplar schon zu einem anderen Werk gehört, meldet der Bericht; führe die Werke in der App zusammen, der Import verschiebt nie Fassungen. Eine leere Zelle lässt eine Werknummer stehen, die ein Zusammenführen vergeben hat | `1-23` |
+| Werkgruppe | Zeilen mit demselben Wert sind Fassungen **eines Werks**: Der Wert ist die Signatur seines Hauptexemplars (oder eine Werknummer). Titel und Komposition des Werks kommen aus der Zeile dieser Signatur. Eine Zeile, deren Exemplar schon zu einem anderen Werk gehört, meldet der Bericht; führe die Werke in der App zusammen, der Import verschiebt nie Fassungen. Eine leere Zelle lässt eine Werknummer stehen, die ein Zusammenführen vergeben hat. Fehlt die Spalte, wird jede Zeile ein eigenes Werk | `1-23` |
 | Status | Status des Exemplars: `aktiv`, `ausgemustert`, `vermisst` oder `verliehen`; leer heißt `aktiv`. Der Bericht zählt die Exemplare je Status, damit Lücken, die als `vermisst` erfasst sind, nicht für Werke gehalten werden | `aktiv` |
 | Fassung | Art der Fassung: `Original`, `Bearbeitung`, `Einrichtung`, `Neusatz`, `Abschrift`, `Transposition` oder `Auszug` | `Bearbeitung` |
 | Bezug | Bezug zu anderen Signaturen, in Worten | `Exemplar von 1-23` |
 | Gilt für den Chor | Welche Fassung für den Chor gilt: Datum und wer es festgelegt hat, geschrieben vom Export. Der Import lässt die Spalte aus und sagt es; die geltende Fassung legt die Chorleitung in der App fest. Nur eine Wiederherstellung in ein leeres Werkverzeichnis liest sie zurück | `2026-11-03 Lena Beispiel` |
 
-Der vollständige Export (**Herunterladen (vollständig)**) hängt jedes weitere Feld
-als Spalte `Ebene.Feld` an, z. B. `version.key_signature`; er ist für eine
-Wiederherstellung gedacht und wird genauso gelesen.
+Weitere Felder liest der Import unter ihrem Namen `Ebene.Feld`, so wie der
+vollständige Export (**Herunterladen (vollständig)**) sie anhängt. Eine
+Spalte „Anzahl“ übergeht er als unbekannt; benenne sie so um:
+
+| Spalte | Bedeutung | Beispiel |
+|---|---|---|
+| `copy.originals_count` | Anzahl Originale | `24` |
+| `copy.copies_count` | Anzahl Kopien | `6` |
+| `version.scoring` | Besetzung | `SATB` |
+| `version.language` | Sprache | `Deutsch` |
+| `version.duration` | Dauer in Sekunden, als m:ss oder h:mm:ss, auch aus Zellen im Uhrzeit-Format (dort heißt `3:30` drei Stunden: Schreib `0:03:30`) | `210`, `3:30` oder `0:03:30` |
+| `version.society_work_no` | Werknummer (GEMA) | |
 
 MusicXML aus einer Notenerkennung, etwa eine Partitur, die MuseScore aus
 einem PDF oder Foto erkannt hat, enthält meist falsche Noten. Halte ihre
@@ -677,14 +711,14 @@ wenn die Sache erledigt ist.
 | Lizenz endet bald oder ist abgelaufen | Rolle „Bestand“ | tägliche Prüfung: endet innerhalb von 30 Tagen oder ist abgelaufen |
 | Neue Rückfrage oder Aufgabe | die angesprochene Rolle | beim Anlegen |
 | Antwort zum Übernehmen | Rolle „Bestand“ | wenn eine Aufgabe beantwortet wird |
-| Konzertfrist | Chorleitung und Rolle „Bestand“ | 10, 8 und 6 Wochen vor einem geplanten Konzert |
-| Gesungenes bestätigen | Chorleitung | nach dem Datum des Konzerts |
+| Konzertfrist | Chorleitung und Rolle „Bestand“; „Rechte aller Stücke klären“ nur Rolle „Bestand“ | 10, 8 (Rechte) und 6 Wochen vor einem geplanten Konzert |
+| Gesungenes bestätigen | Chorleitung und Rolle „Bestand“ | nach dem Datum des Konzerts |
 | Schutzfrist abgelaufen | Rolle „Bestand“ | tägliche Prüfung: als geschützt markiert, nach den Lebensdaten aber gemeinfrei |
 | Gemeinfreiheit fraglich | Rolle „Bestand“ | tägliche Prüfung: als gemeinfrei bestätigt, nach dem Vorschlag aber geschützt, nachdem Personen oder Lebensdaten geändert wurden |
 | Datei ohne Änderung verändert | Rolle „Bestand“ | wenn der Prüfsummenjob eine Abweichung findet |
 | Wöchentliche Sicherung fehlgeschlagen | Rolle „Bestand“ und Administration | wenn die wöchentliche Sicherung fehlschlägt |
 | Neue Prüfpunkte | die zuständige Rolle: Chorleitung (musikalische Punkte) und/oder Rolle „Bestand“ (Material, Rückfragen ohne Takt) | ein Bericht einer Übertragung bringt Prüfpunkte; eine Benachrichtigung je Bericht und Rolle, zurückgezogen, wenn keiner davon mehr offen ist |
-| Korrektur eingetroffen | Rolle „Bestand“ (nicht die Person, die sie gemacht hat) | eine Korrektur wurde in der App gespeichert, oder eine neue Runde einer Übertragung hat Prüfpunkte erledigt |
+| Korrektur eingetroffen | Rolle „Bestand“ (nicht die Person, die sie gemacht hat) | eine Korrektur wurde in der App gespeichert, oder eine neue Runde einer Übertragung klärt offene Prüfpunkte |
 | Abgleich der Druckstation fehlgeschlagen | Rolle „Bestand“ und Administration | der tägliche Abgleich des Spiegelordners für die Druckstation schlägt fehl; zurückgezogen nach dem nächsten Abgleich, der klappt |
 
 Benachrichtigungen gehen nie an Chormitglieder und enthalten keine
@@ -845,11 +879,11 @@ Was die App über Menschen speichert:
   Name bleibt, solange eine Fassung ihn für die Rechte braucht.
 - **Chormitglieder.** Das Mappenbuch (Abschnitt 15) speichert den Namen oder
   das Nextcloud-Konto der Person, die eine Chormappe hat, und Notizen zur
-  Ausgabe. Übe-Dateien von Chormitgliedern werden nur mit der Rolle
-  protokolliert, ohne Konto und Namen (seit 0.11; ältere Einträge wurden beim
-  Update anonymisiert), und mit dem Tag statt der Uhrzeit. In einer kleinen
-  Stimmgruppe kann ein solcher Eintrag trotzdem auf eine Person deuten.
-  Ausschnitt-Links zählen Aufrufe, ohne festzuhalten, wer sie geöffnet hat.
+  Ausgabe. Übe-Dateien werden nur mit Tag, Exemplar und Format
+  protokolliert, ohne Konto und Namen, auch wenn eine Archivrolle sie
+  erstellt, und ohne Stimme, Takte oder Tempo; Einträge des laufenden Tages
+  zeigt das Protokoll erst am nächsten Tag. Interne und öffentliche Links zählen Aufrufe, ohne
+  festzuhalten, wer sie geöffnet hat; Links für Chormitglieder zählen keine.
 - **Auf den Geräten.** Übe-Einstellungen und Stücke, die „ohne Netz
   verfügbar“ sind, liegen nur im Browser des Geräts (`localStorage`, Cache
   Storage; IndexedDB hält für geteilte Geräte einen Hash des Kontos);
@@ -1114,7 +1148,7 @@ können (siehe Abschnitt 16).
 | Konzertmappe | Konzerte und Notenlisten, Notenansicht | aus (in keiner Voreinstellung) | Keine Seite „Konzertmappe“ und kein Eintrag in der Navigation; ihre Routen antworten mit 404. Was die Chorleitung auf ihren Geräten behalten hat, wird beim nächsten Besuch mit Netz entfernt. |
 | Liederbücher | – | ein | Keine Liederbücher aus einem Programm, einer Notenliste oder dem Werkverzeichnis. Vorher erstellte Liederbücher sind schon gedruckt; das Protokoll behält sie. |
 | Programmheft | Konzerte und Notenlisten | ein | Keine Programmhefte. Die Liedtexte im Heft kommen aus dem Modul „Angaben aus den Noten“; ohne es enthält ein Heft die Titelseite und das Programm. |
-| Neuzugänge und Etiketten | – | ein | Kein Assistent für Neuzugänge und keine Etiketten. Der Import legt weiterhin Exemplare an. |
+| Neues Stück und Etiketten | – | ein | Kein Formular **Neues Stück** und keine Etiketten. Der Import legt weiterhin Exemplare an. |
 | Werke zusammenführen | – | ein | Keine Vorschläge zum Zusammenführen, kein Zusammenführen und kein Rückgängigmachen. Erfolgte Zusammenführungen bleiben. |
 | Inventur | – | ein | Keine Inventurlisten und keine Liste der Signaturlücken. Erfasste Zählungen bleiben im Werkverzeichnis. |
 | Mappenbuch | – | aus | Kein Mappenbuch. Mappen und Ausgaben bleiben; Namen werden nach der Löschfrist weiterhin entfernt. |
@@ -1213,8 +1247,8 @@ Auftragsverarbeitung (Art. 28 DSGVO), prüfe, wo die Daten verarbeitet werden
 (Art. 44 ff. DSGVO), und trage den Agenten in dein Verzeichnis von
 Verarbeitungstätigkeiten ein. Mit der Rolle „Vorschläge (Werkzeuge)“ liest
 der Agent das Werkverzeichnis, das Personenregister (bei lebenden Personen
-nur das Geburtsjahr) und das Protokoll ohne das Mappenbuch; Übe-Dateien von
-Chormitgliedern stehen dort ohne Konto und Namen.
+nur das Geburtsjahr) und das Protokoll ohne das Mappenbuch; Übe-Dateien
+stehen dort nur mit Exemplar und Format, ohne Konto und Namen.
 
 Um alle Agenten auf einmal zu stoppen, schalte das Modul ab: Die
 Schnittstelle antwortet sofort mit 404. Das Löschen eines App-Passworts oder
@@ -1252,7 +1286,8 @@ Monaten ab und lassen sich widerrufen. [SECURITY.md](../../SECURITY.md)
 **So richtest du die Chormitglieder ein:**
 
 1. Lege eine Gruppe für die Chormitglieder an, zum Beispiel „Chor“, und nimm
-   ihre Konten auf. Nimm keine Gruppe, die auch eine Archivrolle hat: Ein
+   ihre Konten auf (wie die Konten entstehen, steht unter
+   [Konten für Chormitglieder](#konten-für-chormitglieder)). Nimm keine Gruppe, die auch eine Archivrolle hat: Ein
    Konto mit Archivrolle bekommt immer das Archiv, nicht „Mit mir
    geteilt“.
 2. Einstellungen → **Rollen und Gruppen** → **Chormitglieder (nur geteilte
@@ -1285,8 +1320,8 @@ zeigt. Rechtlich zählt ein Ausschnitt so viel wie das ganze Notenblatt.
 Deshalb lassen sich nur freigegebene Fassungen teilen, das ganze Stück, ein
 Ausschnitt und der Scan gleichermaßen. Links lassen sich
 weitergeben, bis sie ablaufen oder widerrufen werden. Die Notiz eines Links
-für Chormitglieder lesen alle Chormitglieder. Aufrufe werden gezählt, aber
-ohne Namen.
+für Chormitglieder lesen alle Chormitglieder. Seine Aufrufe werden nicht
+gezählt.
 
 **Üben ohne Netz** (Modul `offline`, `occ cantoria:modules enable
 offline`):
@@ -1320,8 +1355,9 @@ offline`):
   bestätigt werden (R B26).
 - **Ablauf und Widerruf.** Bei jedem Start mit Netz gleicht die Seite die
   Stücke auf dem Gerät mit dem Server ab; abgelaufene, widerrufene und
-  nicht mehr erlaubte werden entfernt. Nach 30 Tagen ohne Abgleich sind die
-  Stücke auf dem Gerät gesperrt, und ein abgelaufener Link wird nie
+  nicht mehr erlaubte werden entfernt. Nach 30 Tagen ohne Abgleich pausieren die
+  Stücke auf dem Gerät (**Ohne Netz pausiert**), bis die Seite einmal mit
+  Netz geöffnet wird, und ein abgelaufener Link wird nie
   gezeigt, auch ohne Netz. Ein Stück, das vom Gerät kommt, zählt nicht als
   Aufruf des Links.
 - **Geräte.** Es braucht HTTPS und einen aktuellen Browser. Die Stücke
@@ -1432,6 +1468,73 @@ nichts hoch.
 | Ein öffentlicher Link zeigt „nicht gefunden“ | Er ist abgelaufen, wurde widerrufen, die Fassung ist nicht mehr freigegeben, oder das Modul ist ausgeschaltet; die Seite sagt nicht, was davon. Erstelle bei Bedarf einen neuen Link. |
 | **Ohne Netz verfügbar** fehlt | Das Modul **Üben ohne Netz** ist aus, oder der Browser kann keine Stücke behalten (kein HTTPS, ein privates Fenster); die Seite sagt es unter **Ohne Netz**. Bei einem einzelnen Stück steht „Ohne Netz nicht verfügbar“ mit dem Grund, wenn die Rechte keine Kopie erlauben. |
 | Stücke, die ohne Netz verfügbar waren, sind auf iPhone oder iPad weg | Safari löscht den Speicher einer Seite nach einigen Tagen ohne Nutzung, wenn sie nicht auf dem Home-Bildschirm liegt. Lege sie dort ab, öffne sie einmal mit Netz und mach die Stücke erneut ohne Netz verfügbar. |
+
+### Konten für Chormitglieder
+
+Wer mit **Mit mir geteilt** üben soll, braucht ein eigenes Konto in eurer
+Nextcloud. Für einen Chor mit 40 Mitgliedern sind das 40 Konten. Plane
+diesen Schritt vor dem Einschalten; er ist meist mehr Arbeit als die
+Einstellungen in Cantoria.
+
+**Vorher klären:**
+
+- **Kosten und Grenzen:** Bei gehosteten Nextclouds hängen Preis oder
+  erlaubte Zahl der Konten oft am Tarif. Frag deinen Anbieter, bevor du
+  Konten anlegst.
+- **Was die Mitglieder sonst sehen:** Ein Konto sieht in Nextcloud mehr als
+  Cantoria, mindestens die eigenen Dateien. Andere Apps (etwa Talk oder
+  Kalender) gibst du unter **Apps** bei der jeweiligen App mit **Auf Gruppen
+  beschränken** nur den Gruppen frei, die sie brauchen. Gib der Gruppe der
+  Chormitglieder unter **Konten** ein kleines Kontingent für Speicherplatz.
+  Unter **Verwaltungseinstellungen → Teilen** kannst du die
+  Autovervollständigung von Kontonamen einschränken, damit Mitglieder beim
+  Teilen nicht die Namen aller Konten sehen.
+- **Datenschutz:** Für jedes Konto speichert Nextcloud mindestens Name und
+  E-Mail-Adresse. Die [Datenschutz-Vorlagen](datenschutz-vorlagen.md) helfen
+  bei der Information der Mitglieder.
+
+**Konten anlegen**, einer dieser Wege:
+
+- **Einladung per E-Mail:** Unter **Konten** → **Neues Konto** gibst du
+  Name, E-Mail-Adresse und die Gruppe „Chor“ an und lässt das Passwort leer.
+  Ist in den Einstellungen der Konten das Senden einer E-Mail an neue Konten
+  eingeschaltet, bekommt das Mitglied eine Mail mit einem Link, über den es
+  sein Passwort selbst setzt. So verteilst du keine Passwörter.
+- **Viele auf einmal mit `occ`:** Aus einer Liste `chor.csv` mit Kontoname,
+  Anzeigename und E-Mail-Adresse je Zeile (durch Semikolon getrennt):
+
+  ```sh
+  while IFS=';' read -r konto name mail; do
+    sudo -u www-data env OC_PASS="$(openssl rand -base64 18)" php occ user:add \
+      --password-from-env --display-name="$name" --group="Chor" "$konto"
+    sudo -u www-data php occ user:setting "$konto" settings email "$mail"
+  done < chor.csv
+  ```
+
+  Die Zufallspasswörter kennt niemand; die Mitglieder setzen ihr eigenes
+  über **Passwort vergessen?** auf der Anmeldeseite.
+
+Ob die Gäste-App von Nextcloud für Chormitglieder genügt, ist nicht
+geprüft. Ohne Konten für die Mitglieder nutzt ihr die
+[Übergabe an euer Chorsystem](neben-einem-chorsystem.md): Dann üben die
+Mitglieder dort, und nur Archivverwaltung und Chorleitung brauchen ein
+Konto.
+
+#### Kinder- und Jugendchor
+
+Bei Minderjährigen reden die Eltern mit. Kläre vor dem Anlegen der Konten
+mit dem Vorstand (und, wo es ihn gibt, dem Datenschutz eures Verbands), wer
+einwilligt und wie ihr die Eltern informiert; dieser Abschnitt ist keine
+Rechtsberatung. Für Eltern zählt meist: Die App zählt nicht, wer übt;
+Mikrofon, Tonhöhe und Aufnahmen bleiben im Browser; Übe-Dateien stehen ohne
+Namen im Protokoll; **Alles auf diesem Gerät löschen** entfernt alles vom
+Gerät. Für die Einladung per E-Mail kannst du die Adresse der Eltern
+angeben.
+
+Ein Konto je Kind oder eines je Familie: Beides geht. Bei einem
+Familienkonto teilen sich Geschwister im selben Browser die gemerkte Stimme,
+die Übe-Einstellungen und was als **Neu** markiert ist: Wer zuerst öffnet,
+sieht es.
 
 ## 15. Mappenbuch: Löschfrist
 

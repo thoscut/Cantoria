@@ -129,7 +129,10 @@ nichts.
 - **Verlage** vergeben die Rechte zum Kopieren von Noten. Die **VG
   Musikedition** nimmt einen Teil dieser Rechte wahr und schließt zum
   Beispiel Pauschalverträge mit Kirchen und Verbänden. Fragt euren
-  Chorverband, ob ein solcher Vertrag für euch gilt.
+  Chorverband, ob ein solcher Vertrag für euch gilt. Einen Pauschal- oder
+  Rahmenvertrag erfasst die App noch nicht als Ganzes. Prüft, welche
+  Fassungen er deckt, und tragt ihn dort als Lizenz ein; bis dahin kann
+  die Warnung „Fotokopien ohne Lizenz“ auch bei gedeckten Stücken stehen.
 - Die **GEMA** vergibt die Rechte für Aufführungen (Konzerte; dafür die
   Musikfolge) und für Aufnahmen. Eine GEMA-Lizenz für ein Konzert erlaubt
   keine Kopien der Noten.
@@ -286,7 +289,7 @@ Interne Erhaltungskopien kommen nie auf ein Gerät.
 
 - Jeder Start mit Netz prüft die gespeicherten Stücke beim Server: Was nicht
   mehr geteilt ist oder nicht mehr behalten werden darf, verschwindet vom
-  Gerät. Nach 30 Tagen ohne Netz sind die Stücke gesperrt, bis die Seite
+  Gerät. Nach 30 Tagen ohne Netz pausieren die Stücke, bis die Seite
   einmal mit Netz geöffnet wird.
 - Eine Lizenz, die endet, erreicht die Geräte darum erst bei ihrer nächsten
   Prüfung mit Netz. Verlangt eine Lizenz das Löschen zu einem festen Tag,

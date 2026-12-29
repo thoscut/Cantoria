@@ -23,6 +23,13 @@ const SILENCE = 0.01
 const YIN_THRESHOLD = 0.15
 /** Within this many cents a tone counts as in tune */
 export const IN_TUNE = 30
+/**
+ * Within this many cents a tone is just above or below; a half tone off is
+ * another tone (review of 29 December 2026, PD9)
+ */
+export const NEAR = 50
+/** A word changes only this many cents past a border, so it does not flicker (P2) */
+export const HYSTERESIS = 5
 
 /**
  * The pitch of a piece of sound in Hz, or null when it is too quiet or has
@@ -129,24 +136,63 @@ export function targetAt(notes: TargetNote[], time: number): number | null {
 	return pitch
 }
 
-/** Time after the start of a tone before the words judge it: the onset (seconds) */
+/** Time after the start of a tone before the words judge it: the onset (seconds of real time) */
 export const SETTLE = 0.2
 
 /**
  * The tone to sing once its onset is over: in the first SETTLE seconds of a
  * tone the voice still finds it, and words then would call a normal onset
- * a fault (review of 4 December 2026, P1).
+ * a fault (review of 4 December 2026, P1). SETTLE is real time: at half
+ * the tempo a tone takes twice as long, its onset does not (review of
+ * 29 December 2026, T13).
  *
  * @param notes - targetNotes
- * @param time - position in seconds
+ * @param time - position in seconds of the timeline (at 100 % tempo)
+ * @param rate - tempo, 1 = 100 %
  */
-export function settledTargetAt(notes: TargetNote[], time: number): number | null {
+export function settledTargetAt(notes: TargetNote[], time: number, rate = 1): number | null {
 	const pitch = targetAt(notes, time)
 	if (pitch === null) {
 		return null
 	}
-	const onset = notes.some((note) => note.pitch === pitch && note.start <= time && note.end > time && time - note.start < SETTLE)
+	const settle = SETTLE * rate
+	const onset = notes.some((note) => note.pitch === pitch && note.start <= time && note.end > time && time - note.start < settle)
 	return onset ? null : pitch
+}
+
+/** How many readings the middle is taken of */
+export const STEADY_READINGS = 5
+/** Readings since the own onset before there are words, about 120 ms (P2) */
+export const FIRST_READINGS = 3
+/** Silence in milliseconds after which the voice counts as stopped (P2) */
+export const GAP = 250
+
+/** The last readings of the sung pitch, for steady words */
+export interface Readings {
+	/** the last pitches read, at most STEADY_READINGS */
+	pitches: number[]
+	/** pitches read since the own onset */
+	count: number
+	/** when a pitch was read last, in milliseconds */
+	heard: number
+}
+
+export const NO_READINGS: Readings = { pitches: [], count: 0, heard: -Infinity }
+
+/**
+ * Add a reading. A short gap without a pitch (a breath, a consonant such
+ * as s, t or f) keeps the readings; only GAP of silence starts anew
+ * (review of 29 December 2026, P2).
+ *
+ * @param readings - so far
+ * @param pitch - read now, null when nothing was heard
+ * @param now - time in milliseconds
+ */
+export function addReading(readings: Readings, pitch: number | null, now: number): Readings {
+	if (pitch === null) {
+		return now - readings.heard >= GAP ? NO_READINGS : readings
+	}
+	return { pitches: [...readings.pitches, pitch].slice(-STEADY_READINGS), count: readings.count + 1, heard: now }
 }
 
 /**
@@ -178,18 +224,29 @@ export function nearOctave(sung: number, target: number): number {
 /** How a sung tone lies next to the target */
 export type Tuning = 'in-tune' | 'bit-high' | 'bit-low' | 'high' | 'low'
 
+/** How far a tuning is from the target: 0 on it, 1 just next to it, 2 further */
+const DISTANCE: Record<Tuning, number> = { 'in-tune': 0, 'bit-high': 1, 'bit-low': 1, high: 2, low: 2 }
+
 /**
- * How far off a sung tone is, in the octave of the target.
+ * How far off a sung tone is, in the octave of the target: on the note
+ * within IN_TUNE cents, just above or below within NEAR, else above or
+ * below. With the word shown before, a border moves by HYSTERESIS away
+ * from it, so a voice at the border does not make the word flicker
+ * (review of 29 December 2026, P2).
  *
  * @param sung - MIDI pitch with fractions
  * @param target - MIDI pitch
+ * @param before - the tuning shown before for the same tone
  */
-export function tuningOf(sung: number, target: number): { cents: number, tuning: Tuning } {
+export function tuningOf(sung: number, target: number, before?: Tuning | null): { cents: number, tuning: Tuning } {
 	const cents = Math.round((nearOctave(sung, target) - target) * 100)
-	if (Math.abs(cents) <= IN_TUNE) {
+	const distance = before ? DISTANCE[before] : null
+	const border = (value: number, inner: number) => distance === null ? value : value + (distance <= inner ? HYSTERESIS : -HYSTERESIS)
+	const off = Math.abs(cents)
+	if (off <= border(IN_TUNE, 0)) {
 		return { cents, tuning: 'in-tune' }
 	}
-	if (Math.abs(cents) <= 100) {
+	if (off <= border(NEAR, 1)) {
 		return { cents, tuning: cents > 0 ? 'bit-high' : 'bit-low' }
 	}
 	return { cents, tuning: cents > 0 ? 'high' : 'low' }

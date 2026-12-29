@@ -42,6 +42,7 @@ import {
 	asciiText,
 	estimateBytes,
 	LONG_EXPORT_SECONDS,
+	partFileLabel,
 	partGains,
 	practiceFileName,
 	practiceMidi,
@@ -49,7 +50,7 @@ import {
 	renderedSeconds,
 	SAMPLE_RATE,
 } from '../score/practice.ts'
-import { transposeText } from '../practiceLabels.ts'
+import { MODE_WORDS, PART_WORDS, transposeText } from '../practiceLabels.ts'
 import { transposeTimeline } from '../score/practising.ts'
 import { RenderCancelled, renderTimeline } from '../score/render.ts'
 import { timbre } from '../score/sungVoice.ts'
@@ -151,7 +152,7 @@ const extension = computed(() => (format.value === 'wav' ? 'wav' : 'mid'))
  * @param part - voice and mode of the file
  */
 function fileNameOf(part: PracticePart): string {
-	return practiceFileName({ shelfmark: shelfmark.value, title: title.value, label: part.label, from: from.value, to: to.value, ext: extension.value })
+	return practiceFileName({ shelfmark: shelfmark.value, title: title.value, label: partFileLabel(part, PART_WORDS), from: from.value, to: to.value, ext: extension.value })
 }
 
 const downloadName = computed(() => (parts.value.length > 1
@@ -356,7 +357,7 @@ async function create(): Promise<void> {
 			console.error('Practice audio: the file could not be made', caught)
 			finish(caught instanceof RangeError
 				? t('cantoria', 'The files are too large. Please choose fewer measures.')
-				: t('cantoria', 'The file could not be made in this browser.'))
+				: t('cantoria', 'The file could not be made in this browser. Please try MIDI instead of WAV, or another browser.'))
 		}
 	} finally {
 		controller = null
@@ -450,16 +451,17 @@ onBeforeUnmount(() => {
 						:clearable="false"
 						:searchable="false"
 						:disabled="busy" />
-					<NcRadioGroup v-if="voice" v-model="singleMode" :label="t('cantoria', 'Other voices')">
-						<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
-						<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
-						<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
+					<!-- the words of the settings of the playback (review of 29 December 2026, round 2, PD4, K7) -->
+					<NcRadioGroup v-if="voice" v-model="singleMode" :label="t('cantoria', 'Voices during playback')">
+						<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" />
+						<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" />
+						<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" />
 					</NcRadioGroup>
 				</template>
 				<NcRadioGroup v-else v-model="allMode" :label="t('cantoria', 'In the file of each voice')">
-					<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
-					<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
-					<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
+					<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" />
+					<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" />
+					<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" />
 				</NcRadioGroup>
 
 				<NcRadioGroup v-model="format" :label="t('cantoria', 'Format')">

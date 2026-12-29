@@ -314,12 +314,12 @@ class CatalogService {
 			'contributions' => $active['persons'] ? $this->persons->forVersion($version->getId()) : [],
 			'protection' => $active['protection_terms'] ? $this->persons->protection($version->getId(), (int)substr($day, 0, 4)) : null,
 			'merges' => $active['merge'] ? $this->merges->openFor($work->getId(), $copy->getId()) : [],
-			'audit' => $this->auditEntries->findForObjects([
+			'audit' => AuditLog::forReaders($this->auditEntries->findForObjects([
 				[Fields::WORK, $work->getId()],
 				[Fields::VERSION, $version->getId()],
 				[Fields::COPY, $copy->getId()],
 				...$this->reviewObjects($copy->getId(), $active[ReviewService::MODULE]),
-			]),
+			]), $this->time->getTime()),
 			// Revisions of the version (milestone 0.8): the newest, the current one, the one of the score shown
 			'revision' => $active[StateService::MODULE] ? $this->states->summary($version->getId(), $score['fileId'] ?? null) : null,
 		];

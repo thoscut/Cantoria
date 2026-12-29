@@ -104,12 +104,19 @@ export function apiUrl(path: string, params?: Record<string, string | number>): 
 
 /**
  * A user-facing message for a failed request: the server's `{ error }` text
- * if there is one, otherwise a generic hint with the HTTP status.
+ * if there is one, otherwise a generic hint with the HTTP status. A lost
+ * login (401) and an expired request token (412) always get our own text:
+ * Nextcloud answers them in English, before the app (review of 29 December
+ * 2026, D7).
  *
  * @param error - whatever was thrown
  */
 export function errorMessage(error: unknown): string {
 	if (isAxiosError(error)) {
+		const status = error.response?.status
+		if (status === 401 || status === 412) {
+			return statusMessage(status)
+		}
 		const data = error.response?.data as { error?: unknown, message?: unknown } | undefined
 		if (data && typeof data.error === 'string' && data.error !== '') {
 			return data.error
@@ -127,10 +134,21 @@ export function errorMessage(error: unknown): string {
 		}
 		return t('cantoria', 'The server cannot be reached. Please check your connection.')
 	}
-	if (error instanceof Error && error.message) {
+	// fetch rejects with a TypeError without a connection: the same words as
+	// for a request without an answer (review of 29 December 2026, round 3, K11)
+	if (error instanceof TypeError && typeof navigator !== 'undefined' && navigator.onLine === false) {
+		return t('cantoria', 'The server cannot be reached. Please check your connection.')
+	}
+	// A TypeError is a fault of the browser or the code ("Failed to fetch",
+	// "x is undefined"): its text means nothing to the person, it goes to the console
+	if (error instanceof Error && error.message && !(error instanceof TypeError)) {
 		return error.message
 	}
-	return t('cantoria', 'An unexpected error occurred.')
+	if (error !== undefined && error !== null) {
+		console.error(error)
+	}
+	// not the person's fault, and the next step (round 3, P6)
+	return t('cantoria', 'That did not work; it is not your fault. Reload the page; if it happens again, say when it was.')
 }
 
 /** `reason` of an error response: the archive folder is not shared with the account. */

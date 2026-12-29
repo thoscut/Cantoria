@@ -18,7 +18,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import VoiceMark from './VoiceMark.vue'
-import { transposeText } from '../practiceLabels.ts'
+import { MODE_WORDS, transposeText } from '../practiceLabels.ts'
 import { mixChanged, TRANSPOSE_MAX } from '../score/practising.ts'
 
 const props = defineProps<{
@@ -26,6 +26,11 @@ const props = defineProps<{
 	voices: { key: string, label: string, group?: VoiceGroup | null }[]
 	/** while playing the starting tones cannot be given */
 	playing: boolean
+	/**
+	 * key of the own voice while it plays louder or alone: it stays at 100 %,
+	 * and its slider says so (review of 29 December 2026, round 2, T5)
+	 */
+	heard?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -50,7 +55,7 @@ const transposeLabel = computed(() => t('cantoria', 'Transpose: {change}', { cha
  * @param key - Voice.key
  */
 function levelOf(key: string): number {
-	return mix.value[key] ?? 100
+	return key === props.heard ? 100 : (mix.value[key] ?? 100)
 }
 
 /**
@@ -60,7 +65,13 @@ function levelOf(key: string): number {
  * @param event - input event of the slider
  */
 function setLevel(key: string, event: Event): void {
-	const value = Number((event.target as HTMLInputElement).value)
+	const input = event.target as HTMLInputElement
+	// the own voice stays reachable, but at 100 % (round 3, T8, D9)
+	if (key === props.heard) {
+		input.value = '100'
+		return
+	}
+	const value = Number(input.value)
 	mix.value = { ...mix.value, [key]: Math.max(0, Math.min(100, value)) }
 }
 
@@ -76,7 +87,8 @@ function levelText(label: string, level: number): string {
 		: t('cantoria', '{voice}: {percent} %', { voice: label, percent: level })
 }
 
-const changed = computed(() => mixChanged(mix.value))
+const changed = computed(() => mixChanged(mix.value, props.heard ?? null))
+const heardHintId = useId()
 
 function resetMix(): void {
 	mix.value = {}
@@ -151,8 +163,14 @@ const idOf = (key: string) => `${mixerId}-${props.voices.findIndex((voice) => vo
 					min="0"
 					max="100"
 					step="10"
+					:aria-disabled="voice.key === heard ? 'true' : undefined"
+					:aria-describedby="voice.key === heard ? heardHintId : undefined"
 					:aria-valuetext="t('cantoria', '{percent} %', { percent: levelOf(voice.key) })"
 					@input="setLevel(voice.key, $event)">
+				<!-- why it does not move: said, not only grey; the slider stays in the tab order (round 3, T8, D9) -->
+				<span v-if="voice.key === heard" :id="heardHintId" class="practice-tools__hint">
+					{{ t('cantoria', 'With "{louder}" and "{alone}" the chosen voice stays at 100 %.', { louder: MODE_WORDS.focus(), alone: MODE_WORDS.solo() }) }}
+				</span>
 			</div>
 			<NcButton variant="tertiary" :disabled="!changed" @click="resetMix">
 				{{ t('cantoria', 'All voices at 100 %') }}
@@ -214,6 +232,11 @@ const idOf = (key: string) => `${mixerId}-${props.voices.findIndex((voice) => vo
 	min-height: var(--default-clickable-area);
 	margin: 0;
 	accent-color: var(--color-primary-element);
+}
+
+.practice-tools__slider input[type='range'][aria-disabled='true'] {
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 .practice-tools__slider input[type='range']:focus-visible {

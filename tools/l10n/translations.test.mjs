@@ -12,8 +12,8 @@ import { describe, expect, it } from 'vitest'
 import { GERMAN, LANGUAGES, placeholders, pluralCount } from './languages.mjs'
 import * as german from './translations.mjs'
 
-/** German texts over 200 characters today (October 2026): the number may only go down */
-const LONG_TEXTS = 78
+/** German texts over 200 characters today (December 2026): the number may only go down */
+const LONG_TEXTS = 76
 
 const modules = Object.fromEntries(await Promise.all(Object.keys(LANGUAGES).map(async (lang) => [lang, await import(`./translations.${lang}.mjs`)])))
 
@@ -86,6 +86,33 @@ describe('German translations', () => {
 		const du = /\b(du|dich|dir|dein(e[mnrs]?)?)\b|\b(Teile|Wähle|Öffne|Nimm|Speichere|Behalte|Prüfe|Lies)\b(?! (dich|Sie))/
 		const wrong = Object.entries(german.singular)
 			.filter(([, value]) => typeof value === 'string' && du.test(value))
+			.map(([source]) => source)
+		expect(wrong).toEqual([])
+	})
+
+	// "Kopie: Sie wird …" reads as the formal address in the du version
+	// (review of 29 December 2026, D6): name the subject or use a dash instead.
+	it('do not start with "Sie" after a colon in the du version', () => {
+		// a singular entry is one text for both or [du, Sie]
+		const wrong = Object.entries(german.singular)
+			.filter(([, value]) => /: Sie /.test(typeof value === 'string' ? value : value[0]))
+			.map(([source]) => source)
+		const wrongPlural = Object.entries(german.plural)
+			.filter(([, value]) => (Array.isArray(value) ? value : value.du).some((text) => /: Sie /.test(text)))
+			.map(([source]) => source)
+		expect([...wrong, ...wrongPlural]).toEqual([])
+	})
+
+	// "9-47 Ave verum: die Lizenz endet …" (docs/design.md, "Words"): a message
+	// that starts with the piece goes on in lower case, as in English. Nouns
+	// stay capitalised, so only the small words of a sentence start are
+	// looked for (review of 29 December 2026, round 3, D13).
+	it('go on in lower case after the piece and a colon', () => {
+		const start = /^(?:\{\w+\}|%(?:\d\$)?s)(?:[ ()]|\{\w+\}|%(?:\d\$)?s|\bam\b)*: /
+		const small = /^(?:Der|Die|Das|Den|Dem|Ein|Eine|Es|Er|Für|Ob|Bitte|Nicht|Kein|Keine|In|Im|Als|Mit|Von|Zu|Noch|Jetzt|Sie|Du) /
+		const wrong = [...Object.entries(german.singular), ...Object.entries(german.plural)]
+			.filter(([source]) => source.split('|').every((part) => start.test(part) && /^\p{Ll}/u.test(part.replace(start, ''))))
+			.filter(([source, value]) => texts(value).some((text) => start.test(text) && small.test(text.replace(start, ''))))
 			.map(([source]) => source)
 		expect(wrong).toEqual([])
 	})

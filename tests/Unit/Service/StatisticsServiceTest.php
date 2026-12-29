@@ -389,14 +389,21 @@ final class StatisticsServiceTest extends TestCase {
 			4 => self::version(4, 2, ['rightsStatus' => 'protected']),
 			5 => self::version(5, 3, ['rightsStatus' => 'protected', 'confirmedAt' => '2026-01-01']),
 			6 => self::version(6, 3, ['rightsStatus' => 'public_domain', 'confirmedAt' => '2026-01-01']),
+			// left empty by moving its copy: no open question (review of 29 December 2026, round 2, E1)
+			7 => self::version(7, 4, ['rightsStatus' => 'open']),
+			8 => self::version(8, 4, ['rightsStatus' => 'public_domain']),
 		];
-		$byVersion = StatisticsService::copiesByVersion([self::copy(1, 4, 1), self::copy(2, 5, 1), self::copy(3, 6, 1)]);
+		$byVersion = StatisticsService::copiesByVersion([self::copy(1, 4, 1), self::copy(2, 5, 1), self::copy(3, 6, 1), self::copy(4, 1, 1),
+			self::copy(5, 2, 1), self::copy(6, 3, 1)]);
 		$proposals = [4 => self::proposal('free', '1930-12-31'), 5 => self::proposal('free', '1930-12-31'), 6 => self::proposal('unknown', null),
-			3 => self::proposal('unknown', null)];
+			3 => self::proposal('unknown', null), 8 => self::proposal('unknown', null)];
 		$tasks = [['addressee' => 'librarian', 'status' => 'open', 'category' => 'rights', 'created' => 0],
 			['addressee' => 'librarian', 'status' => 'open', 'category' => 'other', 'created' => 0]];
 		self::assertSame(['open' => 1, 'none' => 1, 'publicDomainUnconfirmed' => 1, 'protectedUnconfirmed' => 1, 'protectionEnded' => 2,
-			'conflicts' => 1, 'rightsTasks' => 1], StatisticsService::openRights($versions, $proposals, $byVersion, $tasks));
+			'conflicts' => 2, 'rightsTasks' => 1], StatisticsService::openRights($versions, $proposals, $byVersion, $tasks), 'versions 7 and 8 have no copy');
+		$works = [1 => self::work(1), 2 => self::work(2), 3 => self::work(3), 4 => self::work(4)];
+		self::assertSame([1, 2, 3], array_keys(StatisticsService::worksWithCopies($works, StatisticsService::versionsWithCopies($versions, $byVersion))),
+			'work 4 counts in no figure of the stock');
 	}
 
 	public function testLicensesOfTheAnnualReport(): void {

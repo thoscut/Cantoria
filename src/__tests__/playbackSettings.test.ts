@@ -29,7 +29,7 @@ function props(canPlay = true) {
 		mixerVoices: [{ key: 'a', label: 'Alto' }],
 		playing: false,
 		lyricsVoiceLabel: 'Alto',
-		syllables: [{ text: 'Der', start: 0, slot: 0, wordEnd: true }],
+		syllables: [{ text: 'Der', start: 0, slot: 0, measure: 0, wordEnd: true }],
 		position: 0,
 		pitchVoiceLabel: 'Alto',
 		pitchNotes: [],
@@ -62,10 +62,66 @@ function props(canPlay = true) {
 describe('PlaybackSettings', () => {
 	beforeEach(() => localStorage.clear())
 
+	it('has one word per way of playing for singers and the archive; only the heading differs (review of 29 December 2026, round 2, PD4, K7, D9)', () => {
+		const singer = mount(PlaybackSettings, { props: { ...props(), singer: true, voiceNote: 'The conductor does not see who practises.' } })
+		const section = singer.findAll('.playback-settings__section')[0]
+		const archive = mount(PlaybackSettings, { props: props() })
+		const archiveSection = archive.findAll('.playback-settings__section')[0]
+		expect(section.find('h3').text()).toBe('My voice')
+		expect(archiveSection.find('h3').text()).toBe('Voice')
+		for (const words of [section.text(), archiveSection.text()]) {
+			for (const word of ['All equal', 'Louder', 'Alone', 'Without']) {
+				expect(words).toContain(word)
+			}
+			expect(words).toContain('Choose a voice: then you hear it louder or alone, or the others without it.')
+			// how the voice sounds is chosen with the voice
+			expect(words).toContain('Sung voice (vowels of the lyrics)')
+		}
+		// not a second visible "My voice" above the list
+		expect(section.text().match(/My voice/g)).toHaveLength(1)
+		expect(section.text()).toContain('The conductor does not see who practises.')
+		expect(archiveSection.text()).not.toContain('The conductor does not see')
+	})
+
+	it('says below the choice what is heard with a chosen voice (round 3, P2)', () => {
+		const wrapper = mount(PlaybackSettings, { props: { ...props(), focus: { id: 'a', label: 'Alto' }, mode: 'without', voiceText: 'All voices play without your voice Alto: you sing it yourself.' } })
+		const section = wrapper.findAll('.playback-settings__section')[0]
+		expect(section.text()).toContain('you sing it yourself.')
+		expect(section.text()).not.toContain('Choose a voice')
+	})
+
+	it('says what the conductor does not see once: below the voice, or above the microphone when "More" is open (round 3, D3, P11, P10)', async () => {
+		const wrapper = mount(PlaybackSettings, { props: { ...props(), singer: true, voiceNote: 'The conductor does not see who practises.' } })
+		const note = () => wrapper.text().match(/The conductor does not see who practises\./g) ?? []
+		expect(note()).toHaveLength(1)
+		expect(wrapper.findAll('.playback-settings__section')[0].text()).toContain('The conductor does not see')
+		expect(wrapper.text()).not.toContain('Use headphones')
+		await wrapper.find('button[aria-label="Show more for practising"]').trigger('click')
+		expect(note()).toHaveLength(1)
+		const more = wrapper.findAll('.playback-settings__section')[2]
+		expect(more.text()).toContain('The conductor does not see who practises. Use headphones')
+		// the headphones once, also while the pitch is on
+		await wrapper.setProps({ pitchShown: true })
+		expect(wrapper.text().match(/Use headphones/g)).toHaveLength(1)
+	})
+
+	it('keeps the own voice at 100 % in the mixer while it plays louder or alone (round 2, T5)', () => {
+		const wrapper = mount(PlaybackSettings, { props: { ...props(), focus: { id: 'a', label: 'Alto' }, mode: 'focus', mix: { a: 0 } } })
+		const slider = wrapper.find('.practice-tools__mixer input[type="range"]')
+		expect((slider.element as HTMLInputElement).value).toBe('100')
+		// reachable, with the reason (round 3, T8, D9)
+		expect(slider.attributes('disabled')).toBeUndefined()
+		expect(slider.attributes('aria-disabled')).toBe('true')
+		const hint = wrapper.find(`#${slider.attributes('aria-describedby')}`)
+		expect(hint.text()).toBe('With "Louder" and "Alone" the chosen voice stays at 100 %.')
+		// a stored 0 % of the own voice is no change while it plays louder
+		expect(wrapper.text()).not.toContain('Mixer (changed)')
+	})
+
 	it('has three sections under headings of the same kind', () => {
 		const wrapper = mount(PlaybackSettings, { props: props() })
 		const headings = wrapper.findAll('h3')
-		expect(headings.map((heading) => heading.text())).toEqual(['My voice', 'Measures and tempo', 'More for practising'])
+		expect(headings.map((heading) => heading.text())).toEqual(['Voice', 'Measures and tempo', 'More for practising'])
 		// the third is a heading, not a button: the button to open it stands beside it
 		expect(headings[2].find('button').exists()).toBe(false)
 		for (const heading of headings) {
@@ -99,7 +155,7 @@ describe('PlaybackSettings', () => {
 
 	it('without playback offers only voice and measures', () => {
 		const wrapper = mount(PlaybackSettings, { props: props(false) })
-		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['My voice', 'Measures'])
+		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Voice', 'Measures'])
 		expect(wrapper.find('input[type="range"]').exists()).toBe(false)
 	})
 

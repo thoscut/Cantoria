@@ -108,7 +108,8 @@ creates an account and refuses to run when the catalog is not empty.
   - [SECURITY.md](SECURITY.md) describes the design.
 - A schema change or a new route needs a new version in `appinfo/info.xml`,
   `package.json` and `package-lock.json`; see [docs/release.md](docs/release.md).
-- Add user-visible changes to `CHANGELOG.md` under `[Unreleased]`.
+- Add what users notice to `CHANGELOG.md` under `[Unreleased]`, briefly and
+  without review codes; replace an older line on the same thing.
 - Update the documentation in `docs/` when you change what users see, always
   in both languages: the user guide and the administration guide exist in
   English (`docs/user-guide.md`, `docs/admin-guide.md`) and German
@@ -117,6 +118,10 @@ creates an account and refuses to run when the catalog is not empty.
   and checks every link and anchor. The app links the sections listed in
   `src/docs.ts`, with the English and the German anchor. For new screenshots
   use [tools/screenshots](tools/screenshots/README.md) with the demo data.
+- Something to check on a real phone, tablet or with a screen reader goes
+  into the [device check](docs/device-check.md) and its German version
+  [Geräte-Prüfung](docs/de/geraete-pruefung.md), not into the roadmap; keep
+  each part of it at 25 points or fewer.
 
 ## Commit messages
 

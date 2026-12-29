@@ -89,6 +89,40 @@ SVG through `sanitizeSvg` before it reaches the page.
   share `fit` and `wrap` of `src/songbook/build.ts`.
 - **Public pages** (`PublicApp.vue`, `templates/repertoire.php`) start with
   `.cantoria-choir-band`: the primary colour and the logo of the theming.
+- **Folding out** more fields or options is a tertiary button with an
+  arrow (`mdiChevronDown`/`mdiChevronUp`) and `aria-expanded`, as "More
+  filters" in the navigation and "More details" in the new piece. A
+  `<details>` is only for explanations; a switch only for a setting or a
+  filter that has an effect (review of 29 December 2026, D13).
+
+## Words
+
+German is the du form; `de_DE` is the Sie form (`tools/l10n/translations.mjs`).
+These rules hold for every new text (review of 29 December 2026, D16):
+
+- **One word per thing.** The terms are in `tools/l10n/glossary.md`; a new
+  module uses them instead of a new name (e.g. *Aufgaben*, *Neues Stück*).
+- **Buttons are verbs** and say what happens. The button of a dialog
+  repeats the verb of its title ("Close task", "Confirm as sung"), never a
+  bare "OK" or "Confirm". "Close" only closes a window.
+- **"…" at the end of a button** exactly when a dialog asks something
+  before anything happens. "New concert", "New task" and the like open an
+  empty form and have none: the form is the thing itself, not a question.
+- **Messages** name the piece first, then what is the matter, then what to
+  do. They say what cannot be done, not everything that can.
+- **No "Sie" after a colon** in German: "Kopie: Sie wird …" reads as the
+  formal address in the du version. Use a dash or name the subject
+  (`translations.test.mjs` checks it).
+- **Lower case after the colon** of a message that starts with the piece or
+  the concert, as in English: "9-47 Ave verum: die Lizenz endet am …",
+  "… am 3. Mai: bitte lege das Programm fest" (`translations.test.mjs`
+  checks the small words of a sentence start).
+- **Durations in words** in running text and printouts ("17 min 40 s",
+  `formatDurationWords()` in `src/durations.ts`); `m:ss` only in inputs and
+  in table columns with the unit in the heading.
+- **Required fields:** where nearly all fields are required, one sentence
+  above the form says which are not; the inputs carry `required`.
+- **Folding out** follows the pattern above.
 
 ## Checks
 
@@ -99,3 +133,10 @@ SVG through `sanitizeSvg` before it reaches the page.
 - Print: open the print preview of every new view in black and white.
 - Reduced motion and forced colours: both are media queries in
   `tokens.css`; a new animation uses `--cantoria-motion`.
+- Every place that draws a Verovio SVG needs the rule for
+  `svg.definition-scale` (Verovio writes `color="black"` there) and belongs
+  in a screenshot of the dark theme.
+- Durations in running text never as `m:ss` (see "Words").
+- "…" only when a question follows (see "Words").
+- At most one primary button per view; never one in the rows of a list
+  (`src/__tests__/primaryButtons.test.ts`).

@@ -144,10 +144,10 @@ class ScoreFactsService {
 	 * @return array<int, Facts> copy id => facts
 	 */
 	public function forCopies(?array $copyIds = null): array {
-		$perCopy = $this->files->findMusicxmlPerCopy();
-		if ($copyIds !== null) {
-			$perCopy = array_intersect_key($perCopy, array_flip($copyIds));
+		if ($copyIds === []) {
+			return [];
 		}
+		$perCopy = $copyIds === null ? $this->files->findMusicxmlPerCopy() : $this->files->findMusicxmlByCopies($copyIds);
 		$picked = [];
 		foreach ($perCopy as $copyId => $files) {
 			$file = ScoreService::pick($files);
@@ -312,6 +312,12 @@ class ScoreFactsService {
 		$hash = hash('sha256', $content);
 		$fact = $this->facts->findByFile($archiveFileId);
 		if ($fact !== null && $fact->getSha256() === $hash && $fact->getFormat() === ScoreFacts::FORMAT) {
+			// The same content: not analysed again, only marked as checked,
+			// so a file that was only touched is not stale for ever (T1).
+			if ($fact->getAnalyzedAt() < $this->time->getTime()) {
+				$fact->setAnalyzedAt($this->time->getTime());
+				$this->facts->update($fact);
+			}
 			return;
 		}
 		$facts = null;
@@ -334,15 +340,24 @@ class ScoreFactsService {
 
 	/**
 	 * Whether the facts of a file must be read (again): none yet, an older
-	 * format, or a checksum of the file that differs from the one read.
+	 * format, a checksum of the file that differs from the one read, or,
+	 * without a checksum, a file the sync saw change or changed after it was read.
 	 */
 	private function isStale(ArchiveFile $file, ?ScoreFact $fact): bool {
 		if ($fact === null || $fact->getFormat() !== ScoreFacts::FORMAT) {
 			return true;
 		}
 		$sha = $file->getSha256();
+		if ($sha === null || $sha === '') {
+			// Without the module "checksums" the file sync clears the
+			// checksum of a changed file and marks its facts unread (round 2,
+			// T4); a change the sync has not seen yet shows in the time of
+			// the change (review of 29 December 2026, T1).
+			$mtime = $file->getMtime();
+			return $fact->getAnalyzedAt() === 0 || ($mtime !== null && $mtime > $fact->getAnalyzedAt());
+		}
 		// A compressed file is read as it is: the checksum of the file is the checksum read.
-		return $sha !== null && $sha !== '' && !hash_equals($sha, $fact->getSha256());
+		return !hash_equals($sha, $fact->getSha256());
 	}
 
 	/**

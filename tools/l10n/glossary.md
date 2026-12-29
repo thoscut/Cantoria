@@ -65,6 +65,17 @@ functions:
   forbid).
 - *pitch* is the pitch one sings; moving the playback is *transposing*.
 
+## One thing, one word
+
+The reverse rule: each of these things has one name in the interface, in
+the navigation, the sidebar, buttons, empty pages and notifications alike
+(review of 29 December 2026, D3).
+
+| Thing | German | English source | not |
+|---|---|---|---|
+| questions, checks and reports about a copy, as a whole | *Aufgaben* (view, sidebar tab, *Neue Aufgabe*) | *Tasks* | *Fragen*, *Rückfragen und Aufgaben* as a name of the whole; *Rückfrage*, *Prüfung*, *Meldung* stay the kinds of a task |
+| recording a new piece (work, version and copy at once) | *Neues Stück* (view), *Neues Stück erfassen* (heading), *Stück erfassen* (button), *Erstes Stück erfassen* (empty catalog) | *New accession*, *Record accession*, *Record the first piece* | *Neuzugang*, *Zugang erfassen* |
+
 ## Core terms
 
 | German | English source | fr | es | it | nl | pl |
@@ -135,6 +146,8 @@ with „Bestand“ and „Betrieb“.
 | Rolle „Betrieb“ | Operations (music librarian) | Exploitation | Operaciones | Operatività | Bedrijfsvoering | Obsługa |
 | Vorstand, Revision | board, auditors | comité, vérification des comptes | junta directiva, revisión de cuentas | consiglio direttivo, revisione dei conti | bestuur, kascommissie | zarząd, komisja rewizyjna |
 | hervorgehobene Stimme | focus voice | voix mise en évidence | voz destacada | voce in evidenza | uitgelichte stem | wyróżniony głos |
+| Abspielart der Stimme: Alle gleich · Lauter · Allein · Ohne (Überschrift „Meine Stimme“ für Sänger, „Stimme“ im Archiv; am Stimm-Knopf dasselbe Wort) | All equal · Louder · Alone · Without | Toutes égales · Plus fort · Seule · Sans | Todas iguales · Más fuerte · Sola · Sin | Tutte uguali · Più forte · Da sola · Senza | Alle gelijk · Luider · Alleen · Zonder | Wszystkie równo · Głośniej · Sam · Bez |
+| Auftakt (nicht „Takt 0“) | pickup | anacrouse | anacrusa | anacrusi | opmaat | przedtakt |
 | Einzähler | count-in | décompte | cuenta previa | conteggio iniziale | aftellen | odliczanie |
 | Takt | measure | mesure | compás | battuta | maat | takt |
 | Protokoll | audit log | journal d'audit | registro de actividad | registro delle attività | auditlog | dziennik zmian |

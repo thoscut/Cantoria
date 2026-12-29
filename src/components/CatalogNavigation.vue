@@ -336,6 +336,29 @@ function onFooterClick(event: Event, open: 'archive' | 'view'): void {
 				</template>
 			</NcAppNavigationItem>
 
+			<!-- Programmes right under the work, before the archive: the most common way for
+				 conductor and board (review of 29 December 2026, D12) -->
+			<NcAppNavigationCaption v-if="programmeViews.length > 0" :name="t('cantoria', 'Programmes')" />
+			<NcAppNavigationItem v-for="entry in programmeViews"
+				:key="entry.view"
+				:name="entry.name"
+				:href="viewHref(entry.view)"
+				:active="isActive(entry.view)"
+				@click="onViewClick($event, entry.view)">
+				<template #icon>
+					<NcIconSvgWrapper :path="entry.icon" />
+				</template>
+			</NcAppNavigationItem>
+
+			<!-- A link: the concert folder is a page of its own that also opens without a network -->
+			<NcAppNavigationItem v-if="showConcertFolder"
+				:name="t('cantoria', 'Concert folder')"
+				:href="concertFolderUrl">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiFolderMusicOutline" />
+				</template>
+			</NcAppNavigationItem>
+
 			<NcAppNavigationCaption :name="t('cantoria', 'Archive')" />
 			<NcAppNavigationItem :name="viewTitle('catalog', isLibrarian)"
 				:href="viewHref('catalog')"
@@ -477,27 +500,6 @@ function onFooterClick(event: Event, open: 'archive' | 'view'): void {
 				@click="onViewClick($event, entry.view)">
 				<template #icon>
 					<NcIconSvgWrapper :path="entry.icon" />
-				</template>
-			</NcAppNavigationItem>
-
-			<NcAppNavigationCaption v-if="programmeViews.length > 0" :name="t('cantoria', 'Programmes')" />
-			<NcAppNavigationItem v-for="entry in programmeViews"
-				:key="entry.view"
-				:name="entry.name"
-				:href="viewHref(entry.view)"
-				:active="isActive(entry.view)"
-				@click="onViewClick($event, entry.view)">
-				<template #icon>
-					<NcIconSvgWrapper :path="entry.icon" />
-				</template>
-			</NcAppNavigationItem>
-
-			<!-- A link: the concert folder is a page of its own that also opens without a network -->
-			<NcAppNavigationItem v-if="showConcertFolder"
-				:name="t('cantoria', 'Concert folder')"
-				:href="concertFolderUrl">
-				<template #icon>
-					<NcIconSvgWrapper :path="mdiFolderMusicOutline" />
 				</template>
 			</NcAppNavigationItem>
 

@@ -81,10 +81,7 @@ class EventController extends Controller {
 			$this->roles->requireAccess($uid);
 			$detail = $this->events->detail($id, $uid);
 			foreach ($detail['items'] as $index => $item) {
-				$warnings = $item['warnings'] ?? [];
-				if (is_array($warnings)) {
-					$detail['items'][$index]['warnings'] = $this->translateTexts($warnings);
-				}
+				$detail['items'][$index]['warnings'] = EventService::warningTexts($item['warnings'] ?? [], EventService::warningTranslator($this->l));
 			}
 			return $detail;
 		});
@@ -218,11 +215,12 @@ class EventController extends Controller {
 		}
 		try {
 			$csv = $this->events->songOrderCsv($id, $this->userId, $this->l);
+			$name = $this->events->songOrderFileName($id, $this->l);
 		} catch (UserFacingException $e) {
 			$status = $e instanceof AccessDeniedException ? Http::STATUS_FORBIDDEN : Http::STATUS_BAD_REQUEST;
 			return new JSONResponse(['error' => $this->translate($e->getMessage(), $e->getParameters())], $status);
 		}
-		$response = new DataDownloadResponse($csv, 'song-order-' . $id . '.csv', 'text/csv; charset=utf-8');
+		$response = new DataDownloadResponse($csv, $name, 'text/csv; charset=utf-8');
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		return $response;
 	}

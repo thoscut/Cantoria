@@ -110,13 +110,16 @@ try {
 	$recorded = $entries($versionId);
 	$check('the allowed export is recorded', count($recorded) === $before + 1);
 	$details = json_decode((string)(($recorded[0] ?? null)?->getNewValue() ?? ''), true);
-	$check('the entry names copy, measures, voice, mode and format', is_array($details)
-		&& $details['copy'] === $protected->getShelfmark() && $details['measures'] === '1-4' && $details['voice'] === 'Tenor 1'
-		&& $details['mode'] === 'focus' && $details['format'] === 'wav' && $details['tempo'] === 90, (string)(($recorded[0] ?? null)?->getNewValue() ?? ''));
-	$check('the entry names who exported', (($recorded[0] ?? null)?->getUserId() ?? '') === $uid);
+	// Practice files are recorded without account, name, voice, measures or tempo,
+	// on every path (review of 29 December 2026, round 3, P1)
+	$check('the entry names only copy and format', is_array($details)
+		&& $details['copy'] === $protected->getShelfmark() && $details['format'] === 'wav'
+		&& !array_key_exists('voice', $details) && !array_key_exists('measures', $details) && !array_key_exists('tempo', $details),
+		(string)(($recorded[0] ?? null)?->getNewValue() ?? ''));
+	$check('the entry names nobody', (($recorded[0] ?? null)?->getUserId() ?? '') === '' && (($recorded[0] ?? null)?->getUserName() ?? '') === '');
 	$practiceAudio->authorize($versionId, $request($protected->getId(), ['voice' => null, 'mode' => 'solo', 'format' => 'midi', 'all_voices' => true]), $uid);
-	$details = json_decode((string)(($entries($versionId)[0] ?? null)?->getNewValue() ?? ''), true);
-	$check('a file for every voice is recorded as such', is_array($details) && $details['voice'] === '*' && $details['format'] === 'midi');
+	$formats = array_map(fn (AuditEntry $entry): mixed => (json_decode((string)$entry->getNewValue(), true) ?: [])['format'] ?? null, $entries($versionId));
+	$check('a file for every voice is recorded with its format only', count($formats) === $before + 2 && in_array('midi', $formats, true), json_encode($formats) ?: '');
 	$check('invalid request data is refused', $throws(fn () => $practiceAudio->authorize($versionId, $request($protected->getId(), ['format' => 'mp3']), $uid)) !== null);
 	$check('a copy of another version is refused', $throws(fn () => $practiceAudio->authorize($versionId, $request($public->getId()), $uid))
 		=== 'The copy does not belong to this version.');
@@ -138,6 +141,15 @@ try {
 	$check('unconfirmed public domain is refused', $reason !== null && str_starts_with($reason, 'Public domain is not confirmed yet'), (string)$reason);
 	$rights->confirm($versionId, $uid, 'public_domain', 'Composer died 1827', 'GND entry');
 	$check('confirmed public domain is allowed', $refusal($versionId, $request($public->getId(), ['voice' => null, 'mode' => 'all'])) === null);
+
+	// A copy of the kind "Preservation copy" of that free, confirmed and unmarked version: the copy alone decides (T6)
+	$catalog->update('copy', $public->getId(), ['kind' => 'preservation_copy'], $uid, 'integration test');
+	$check('the version itself is not marked', $versions->find($versionId)->getPreservationCopy() !== true);
+	$before = count($entries($versionId));
+	$reason = $refusal($versionId, $request($public->getId(), ['voice' => null, 'mode' => 'all']));
+	$check('a copy of the kind preservation copy is refused at a free version', $reason === 'Internal preservation copy: no playback.', (string)$reason);
+	$check('nothing recorded for it', count($entries($versionId)) === $before);
+	$catalog->update('copy', $public->getId(), ['kind' => $public->getKind()], $uid, 'integration test');
 
 	// Roles: the read-only role may play, but makes no files
 	$roles->setGroups(Roles::LIBRARIAN, []);

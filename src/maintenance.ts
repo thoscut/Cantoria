@@ -234,3 +234,38 @@ export function similarEntries(entries: Entry[], title: string, composer: string
 	}
 	return hits.sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, limit).map((hit) => hit.entry)
 }
+
+/** Hits of {@link similarEntries} of one version: one line in the form. */
+export interface SimilarVersion {
+	/** version id, or the copy id (negative) for a copy without a version */
+	key: number
+	entries: Entry[]
+	/** a further copy may go to this version (not to an internal preservation copy) */
+	canAdd: boolean
+}
+
+/**
+ * Hits of {@link similarEntries} by version (review of 29 December 2026,
+ * E2/E3): two copies of one version are one line, so a second version of
+ * the work (SATB and TTBB) is not pushed out of the list. A version kept
+ * only as an internal preservation copy takes no further copy.
+ *
+ * @param entries - the catalog
+ * @param title - title typed
+ * @param composer - composer typed
+ * @param limit - most versions
+ */
+export function similarVersions(entries: Entry[], title: string, composer: string, limit = 5): SimilarVersion[] {
+	const groups = new Map<number, SimilarVersion>()
+	for (const entry of similarEntries(entries, title, composer, Number.POSITIVE_INFINITY)) {
+		const key = entry.version_id ?? -entry.id
+		const group = groups.get(key)
+		if (group) {
+			group.entries.push(entry)
+			group.canAdd = group.canAdd && !entry.preservation_copy
+		} else if (groups.size < limit) {
+			groups.set(key, { key, entries: [entry], canAdd: !!entry.version_id && !entry.preservation_copy })
+		}
+	}
+	return [...groups.values()]
+}

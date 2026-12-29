@@ -17,7 +17,7 @@ import {
 	mdiAlertCircleOutline,
 	mdiArchiveOutline,
 	mdiArchivePlusOutline,
-	mdiBookshelf,
+	mdiCalendarStarOutline,
 	mdiCogOutline,
 } from '@mdi/js'
 import { t } from './l10n.ts'
@@ -33,6 +33,7 @@ import CatalogList from './components/CatalogList.vue'
 import CatalogNavigation from './components/CatalogNavigation.vue'
 import CopySidebar from './components/CopySidebar.vue'
 import DueView from './components/DueView.vue'
+import EmptyArt from './components/EmptyArt.vue'
 import GuideLink from './components/GuideLink.vue'
 import { USER_GUIDE, userGuideUrl } from './docs.ts'
 import { adminSettingsUrl, errorMessage, fetchTasks, resolveLink } from './api.ts'
@@ -42,9 +43,11 @@ import { currentEventId, currentView, navigate, openDueTarget, startNavigation, 
 import { startNotice } from './notices.ts'
 import { WIZARD_HASH } from './settings.ts'
 import { DEFAULT_VIEW, isMissingCopy, parseStartParams } from './startParams.ts'
+import { showsEmptyCatalog } from './emptyCatalog.ts'
 import {
 	archiveDialogOpen,
 	canChangeSettings,
+	canPlanEvents,
 	canSeeFolderBook,
 	canSeeProposals,
 	entries,
@@ -108,6 +111,12 @@ watch(switchedOffNotice, (value) => {
 const hasAccess = computed(() => meta.value !== null && (meta.value.admin || meta.value.roles.length > 0))
 
 const catalogEmpty = computed(() => entriesStatus.value === 'ready' && entries.value.length === 0)
+
+/** The empty page stands instead of the current view. */
+const emptyPage = computed(() => showsEmptyCatalog(catalogEmpty.value, currentView.value))
+
+/** The conductor may plan concerts before there is a catalog (review of 29 December 2026, D2). */
+const canPlanConcerts = computed(() => canPlanEvents.value && isViewActive('concerts'))
 
 /**
  * Title of the browser tab: the open copy, the view and the app, so that
@@ -306,8 +315,8 @@ const setupUrl = adminSettingsUrl(WIZARD_HASH)
 
 			<template v-else>
 				<!-- Without a view (loading, no catalog) the notices stand here;
-					 otherwise under the heading of the view -->
-				<AppNotices v-if="entriesStatus !== 'ready' || catalogEmpty" />
+					 otherwise under the heading of the view, never twice (review of 29 December 2026, T8) -->
+				<AppNotices v-if="entriesStatus !== 'ready' || emptyPage" />
 
 				<!-- Loading the catalog -->
 				<NcEmptyContent v-if="entriesStatus === 'loading' || entriesStatus === 'idle'"
@@ -331,37 +340,48 @@ const setupUrl = adminSettingsUrl(WIZARD_HASH)
 					</template>
 				</NcEmptyContent>
 
-				<!-- Empty catalog -->
-				<!-- the first piece can be recorded without an import (review of 4 December 2026, G2) -->
-				<NcEmptyContent v-else-if="catalogEmpty && currentView !== 'accession'"
+				<!-- Empty catalog: the first piece and concerts open without an import
+					 (reviews of 4 December 2026, G2, and 29 December 2026, D2) -->
+				<NcEmptyContent v-else-if="emptyPage"
 					:name="t('cantoria', 'No catalog yet')">
 					<template #icon>
-						<NcIconSvgWrapper :path="mdiBookshelf" />
+						<EmptyArt kind="binder" />
 					</template>
 					<template #description>
 						<template v-if="isLibrarian">
-							{{ t('cantoria', 'Import the existing catalog (CSV) in the archive management: Archive management → Import catalog. A complete backup is restored there as well.') }}
+							<!-- "by hand" only through the button, which needs the module accession
+								 (review of 29 December 2026, K3) -->
+							{{ t('cantoria', 'Import your existing list (Excel, OpenDocument or CSV) or a backup in the archive management.') }}
 						</template>
 						<template v-else-if="isAdmin">
 							{{ t('cantoria', 'First choose the archive folder and assign the roles in the settings. Then a music librarian imports the catalog. A complete backup can be restored in the settings.') }}
+						</template>
+						<template v-else-if="canPlanConcerts">
+							{{ t('cantoria', 'You can already plan concerts; you link the pieces once they are in the catalog.') }}
 						</template>
 						<template v-else>
 							{{ t('cantoria', 'The music librarian has not imported the catalog yet.') }}
 						</template>
 					</template>
-					<template v-if="isLibrarian || canChangeSettings" #action>
+					<template v-if="isLibrarian || canChangeSettings || canPlanConcerts" #action>
 						<div class="app-actions">
-							<NcButton v-if="isLibrarian" variant="primary" @click="openArchive">
-								<template #icon>
-									<NcIconSvgWrapper :path="mdiArchiveOutline" />
-								</template>
-								{{ t('cantoria', 'Open archive management') }}
-							</NcButton>
 							<NcButton v-if="isLibrarian && isViewActive('accession')" variant="secondary" @click="navigate('accession')">
 								<template #icon>
 									<NcIconSvgWrapper :path="mdiArchivePlusOutline" />
 								</template>
 								{{ t('cantoria', 'Record the first piece') }}
+							</NcButton>
+							<NcButton v-if="isLibrarian" variant="secondary" @click="openArchive">
+								<template #icon>
+									<NcIconSvgWrapper :path="mdiArchiveOutline" />
+								</template>
+								{{ t('cantoria', 'Open archive management') }}
+							</NcButton>
+							<NcButton v-if="canPlanConcerts && !isLibrarian" variant="secondary" @click="navigate('concerts')">
+								<template #icon>
+									<NcIconSvgWrapper :path="mdiCalendarStarOutline" />
+								</template>
+								{{ t('cantoria', 'Concerts') }}
 							</NcButton>
 							<NcButton v-if="canChangeSettings" :href="setupUrl" :variant="isLibrarian ? 'secondary' : 'primary'">
 								<template #icon>

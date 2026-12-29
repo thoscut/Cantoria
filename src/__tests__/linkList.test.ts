@@ -97,6 +97,13 @@ describe('LinkList', () => {
 		expect(wrapper.text()).not.toContain('No active links.')
 	})
 
+	it('counts the openings of other links, not of links for the choir (review of 29 December 2026, T9)', () => {
+		const wrapper = mountList([link(1, day(40)), link(2, day(40), { circle: 'public', hits: 5 })])
+		const items = wrapper.findAll('li')
+		expect(items[0].text()).not.toContain('opened')
+		expect(items[1].text()).toContain('opened 5 times')
+	})
+
 	it('suggests the latest day the server allows and says what sets it', async () => {
 		const until = day(60)
 		const wrapper = mountList([link(1, day(3), { extend_until: until, extend_limit: 'license' })])

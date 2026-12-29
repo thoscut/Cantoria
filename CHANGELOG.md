@@ -10,44 +10,135 @@ All notable changes to this app are documented in this file. The format follows
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- The programme booklet prints lyrics of a confirmed public domain version
-  only without a rights conflict with the persons recorded now, as public
-  links already did.
-- Practice audio of the archive checks the copy as well: a copy of the kind
-  "Preservation copy" is never exported.
-- The programme booklet and the pitch sheet no longer use facts of an older
-  state of a MusicXML file.
-- The incipits in the catalog are readable in the dark theme.
+- "New piece": **Further copy of this version** records a copy with a
+  shelf mark of its own, such as hired material, in a version that is
+  already in the catalog.
+- Playing "Without": every voice but your own, to sing it as in the
+  rehearsal; also for practice files.
+- Learning the lyrics in four steps: whole text, every second word missing,
+  first letters, no text. A tap on a word of the lyrics plays from there.
+- A programme warns when a copy is retired, missing or lent, or when hired
+  material is due back before the concert; nothing is blocked.
+- A checklist to print for testing on phones, tablets and with a screen
+  reader (`docs/device-check.md`, in German `docs/de/geraete-pruefung.md`).
 
 ### Changed
 
-- The pitch display describes instead of judging ("on the note", "a little
-  higher", "lower"), without cents, follows the middle of the last readings
-  and says nothing in the first 200 ms of a tone.
+- One word for each way of playing everywhere: "All equal", "Louder",
+  "Alone", "Without"; "My voice" for singers. A chosen voice is louder at
+  once. The browser remembers the voice for all pieces and the way of
+  playing per piece.
+- "Shared with me" says that the conductor does not see who practises or
+  how. Each piece shows the first line of its note, and "New note" when it
+  changed. A piece that does not play gets a calm sentence instead of
+  rights terms. Calls of links for choir members are no longer counted.
+- Practice files are logged with the day, the copy and the format only: no
+  account, name, voice, measures or tempo, also when made in the archive.
+  The log and the history show them from the next day, in no telling order.
+- The pitch display says where the voice lies ("on the note", "just above",
+  "below") instead of judging, steadier and without arrows. Hints at the
+  pitch display and the recording are two sentences at most.
+- "Record again" asks first while the last recording is not saved.
+- Transposing goes up to an octave. The count-in is one bar until you
+  choose another.
 - In the stage view a tap on the notes or Space no longer starts the
-  playback; the pitch display goes off and the lyrics show in full.
-- A tap on the own voice in the bar makes it louder at once.
-- Links for choir members no longer show how often they were opened.
-- Texts for choir members: the practice file note says the log keeps no
-  name, the recorder explains that a new take replaces the last one, the
-  message to the choir suggests listening first and says nobody sees how
-  anyone practises.
-- With an empty catalog the new accession can be opened, and the empty page
-  offers "Record the first piece".
-- German terms of choir practice: "Musikfolge", "Werkgruppe",
-  "Lizenzierter Ausdruck".
-- The guide for choir members explains how to learn a new piece and what
-  the conductor sees.
+  playback; the lyrics show in full.
+- The page "Not activated yet" (formerly "No access yet") speaks to singers
+  first and links their guide, in two short sentences. While the page for
+  choir members is off it says "Switched off at the moment".
+- Notifications start with shelf mark and title. The rights deadline of a
+  concert goes to the catalog librarian only; "Confirm what was sung" goes
+  to the archive management too.
+- Import: the report names rows as the spreadsheet program shows them,
+  lists skipped rows first and counts the works "Merge" proposes. A
+  duration may be given as m:ss or h:mm:ss, also in cells with a time
+  format of Excel or LibreOffice. The example row of the template is a
+  note, not a skipped row.
+- The annual report counts new accessions without the catalog import, the
+  same on the screen, in the CSV and in the booklet.
+- "Further copy of this version" refuses an internal preservation copy and
+  the fields of the version instead of dropping them.
+- Programme warnings write the date as the language does.
+- API v1: `GET /api/v1/statistics` keeps the meaning of `stock.works`,
+  `stock.versions` and `rights.status`; the figures without empty works and
+  versions are the new fields `works_with_copies`, `versions_with_copies`
+  and `status_with_copies`.
+- Durations read as words ("17 min 40 s"), not like a time of day.
+- "New piece" and the empty catalog: "Record the first piece" next to the
+  import, the further details fold out, one sentence says which fields are
+  optional.
+- Buttons say what they do and end in "…" when they open a dialog.
+  "Large print" stands next to the print button; the A5 booklet says how to
+  print it for folding.
+- The song order is named after date and title, says whether it is the plan
+  or what was sung, and puts the text author under "Text".
+- German: one name per thing ("Neues Stück", "Aufgaben", "Chormappen",
+  "Musikfolge", "Werkgruppe", "Lizenzierter Ausdruck").
+- Documentation: a shorter quick start that begins with "Your first week";
+  a one-page guide for choir members with seven steps to learn a piece;
+  hired material, choir books, children's and youth choirs, and what to do
+  when an import was wrong; when to record a further copy and when to raise
+  the number of originals; "Derive contributors" in the first week.
+- "Further copy of this version": one line per version with arranger,
+  scoring and state; a sentence says when it fits and what the version
+  passes on. Not offered for an internal preservation copy.
+- Import report: skipped rows right below the result, folded when long; a
+  screen reader hears only their count. With no readable row it says what
+  is usually wrong; after an import, "Merge" opens possible duplicates.
+- Tasks filter by "All roles" and "All statuses"; modules switched on along
+  with another one are marked "newly on". Durations use the units of the
+  language, not of the regional format.
+- Practising: below the chosen voice a sentence says what is heard ("…
+  without your voice Alto: you sing it yourself"); "All equal" adds no word
+  to the voice button. "One octave lower" instead of "12 semitones lower".
+  The headphones and what the conductor does not see stand once above the
+  pitch and the recording; on the page of a singer: "The conductor does not
+  see who practises." "Save and record again" names both steps; on an
+  iPhone or iPad the new recording waits for "Record again". After saving,
+  the hint says where to look for the file.
+- "Make it available without a network" at the top of a piece keeps it.
+  A tap on a word plays from the start of the word; a hint under "Learn the
+  lyrics" says so.
+- A note shared with a whole programme stands once under its heading, with
+  "New note" once. The archive says "Voice" and "No voice chosen" instead
+  of "focus voice".
+- Error messages give the next step first; an unexpected error says it is
+  not your fault, and without a network "The server cannot be reached".
 
-### Added
+### Fixed
 
-- Playback "Without focus voice": every voice but the own one, to sing it
-  as in the rehearsal; also for practice files.
-- Learning the lyrics hides the lyrics under the notes as well, so they are
-  not read there.
-- The remembered passages stand beside "Measures and tempo".
+- Durations just under a full hour read "2 hr", not "1 hr 60 min"; the
+  printed programme says "at least" while pieces have no duration.
+- "Every second word missing" alternates also with two or four words in a
+  measure.
+- In the stage view and during a recording a tap on a word no longer
+  plays.
+- The mixer slider of the voice that plays louder or alone stays reachable
+  and says why it stays at 100 %; it no longer counts as "Mixer changed".
+- History: entries of choir members show the day only, not "01:00".
+- A practice file that fails because of the browser no longer shows the
+  browser's English message.
+
+- The programme booklet, the pitch sheet and practice audio respect
+  preservation copies and rights conflicts with the persons recorded now.
+- A changed MusicXML file is read again as soon as the file sync sees the
+  change.
+- Statistics, annual report, concert page and start page no longer count
+  versions or works without a copy, and ask for a valid version only where
+  a work has more than one version with a copy.
+- An expired login shows a translated message with what to do instead of
+  the English text of Nextcloud.
+- The task filter "Only open" no longer shows closed tasks.
+- After "Save recording" the page no longer warns that the recording is not
+  saved.
+- "Every second word missing" hides the same words in the whole piece; a
+  screen reader hears "(word)".
+- In the mixer the own voice stays at 100 % while it plays louder or alone.
+- A retired copy of hired material no longer warns that it is due back.
+- The incipits in the catalog are readable in the dark theme.
+- "New piece" no longer advises a detour that left an empty work behind.
 
 ## [0.18.0] - 2026-11-30
 

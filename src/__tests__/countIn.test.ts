@@ -121,11 +121,14 @@ describe('count-in setting', () => {
 	})
 
 	it('is remembered in the browser, off by default', () => {
-		expect(storedCountIn()).toBe(0)
+		// one bar until another is chosen (review of 29 December 2026, PD9)
+		expect(storedCountIn()).toBe(1)
 		storeCountIn(2)
 		expect(storedCountIn()).toBe(2)
-		window.localStorage.setItem('cantoria.countIn', 'nonsense')
+		storeCountIn(0)
 		expect(storedCountIn()).toBe(0)
+		window.localStorage.setItem('cantoria.countIn', 'nonsense')
+		expect(storedCountIn()).toBe(1)
 	})
 
 	it('works without storage', () => {
@@ -136,7 +139,7 @@ describe('count-in setting', () => {
 			throw new Error('blocked')
 		})
 		expect(() => storeCountIn(1)).not.toThrow()
-		expect(storedCountIn()).toBe(0)
+		expect(storedCountIn()).toBe(1)
 	})
 })
 

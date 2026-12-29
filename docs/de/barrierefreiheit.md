@@ -57,7 +57,8 @@ Was die App tut:
   barrierefreie Alternative.
 - Das **Notenbild** in der Notenansicht ist eine Zeichnung. Sein Inhalt steht
   als Textbeschreibung und über das Abspielen zur Verfügung, nicht als
-  Notenschrift selbst.
+  Notenschrift selbst. Ein Tipp auf eine Note oder ein Wort spielt ab dort;
+  per Tastatur die Pfeiltasten (taktweise).
 - Die **Tonhöhen-Anzeige** zeichnet die gesungene Tonhöhe als Linie neben
   den Tönen der Stimme. Darunter steht dasselbe in Worten (der zu singende
   Ton, der gesungene und wie weit er abweicht, z. B. „etwas zu hoch“). Die
@@ -66,7 +67,7 @@ Was die App tut:
 - **Mikrofon und Aufnahme** brauchen die Erlaubnis des Browsers. Die
   Aufnahme ist eine Tondatei, die sich nur anhören lässt; eine Abschrift
   gibt es nicht.
-- **Ohne Netz** stehen manche Zustände (verfügbar, gesperrt, abgeglichen)
+- **Ohne Netz** stehen manche Zustände (verfügbar, ohne Netz pausiert, abgeglichen)
   als Text da und werden angesagt, sie sind aber noch nicht mit
   Screenreadern auf Handys ausprobiert.
 - Die **Bühnenansicht** (in der Konzertmappe und unter „Mit mir geteilt“)

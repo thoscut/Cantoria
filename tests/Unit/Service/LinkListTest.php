@@ -128,4 +128,13 @@ final class LinkListTest extends TestCase {
 		self::assertSame([null, null], [$this->service($links)->active(null, 'lena')[0]['extend_until'], $this->service($links)->active(null, 'lena')[0]['extend_limit']]);
 		self::assertSame('2027-05-05', $this->service($links, librarian: true)->active(null, 'lena')[0]['extend_until'], 'the catalog librarian extends every link');
 	}
+
+	public function testLinksForChoirMembersShowNoCount(): void {
+		$members = self::link(1, '2026-12-01', '2026-10-01', ExcerptLink::CIRCLE_MEMBERS);
+		$members->setHits(5);
+		$internal = self::link(2, '2026-12-01', '2026-10-01');
+		$internal->setHits(3);
+		$rows = $this->service([$members, $internal])->active(null, 'lena');
+		self::assertSame([null, 3], array_column($rows, 'hits'), 'review of 29 December 2026, T3: no count for choir members');
+	}
 }

@@ -107,7 +107,8 @@ try {
 	$events->reorder($concert->getId(), [$itemB->getId(), $itemA->getId()], $uid);
 	$check('reordered', $events->detail($concert->getId(), $uid)['items'][0]['id'] === $itemB->getId());
 	$csv = $events->songOrderCsv($concert->getId(), $uid, Server::get(IFactory::class)->get('cantoria', 'en'));
-	$check('song order CSV: four rows of the event, an empty one, the header, two pieces', substr_count($csv, "\r\n") === 8
+	$check('song order CSV: five rows of the event with its state, an empty one, the header, two pieces', substr_count($csv, "\r\n") === 9
+		&& str_contains($csv, 'Status;')
 		&& str_contains($csv, '3:05') && str_contains($csv, 'Work number (GEMA)') && str_contains($csv, 'Lyricist'), $csv);
 	$events->setFixed($concert->getId(), $uid);
 	$check('future concert cannot be confirmed', $throws(function () use ($events, $uid) {

@@ -48,7 +48,8 @@ class OdsReader {
 	}
 
 	/**
-	 * Sheets in document order, like XlsxReader::read().
+	 * Sheets in document order, like XlsxReader::read(); empty rows are kept
+	 * (an empty run at the end is left out), so a row's index + 1 is its number.
 	 *
 	 * @return list<array{name: string, rows: list<list<string>>}>
 	 * @throws InvalidInputException when the file is no spreadsheet, damaged or too large
@@ -179,14 +180,16 @@ class OdsReader {
 	}
 
 	/**
-	 * The value of a cell: numbers, dates and truth values as stored,
-	 * everything else as its text.
+	 * The value of a cell: numbers, dates and truth values as stored, a time
+	 * as h:mm:ss, everything else as its text.
 	 */
 	private function value(\DOMElement $cell): string {
 		$stored = match ($cell->getAttributeNS(self::NS_OFFICE, 'value-type')) {
 			'float', 'percentage', 'currency' => $cell->getAttributeNS(self::NS_OFFICE, 'value'),
 			// a date without a time of day: 2026-11-03T00:00:00 is 2026-11-03
 			'date' => preg_replace('/T00:00:00(\.0+)?$/', '', $cell->getAttributeNS(self::NS_OFFICE, 'date-value')) ?? '',
+			// a time (a duration typed as 3:30): PT03H30M00S is 3:30:00 (review of 29 December 2026, round 3, E5)
+			'time' => self::time($cell->getAttributeNS(self::NS_OFFICE, 'time-value')) ?? '',
 			'boolean' => match (strtolower($cell->getAttributeNS(self::NS_OFFICE, 'boolean-value'))) {
 				'true' => '1',
 				'false' => '0',
@@ -205,6 +208,18 @@ class OdsReader {
 			}
 		}
 		return implode("\n", $paragraphs);
+	}
+
+	/**
+	 * An ODS time value (ISO 8601 duration, e.g. PT03H30M00S or PT1H5M) as
+	 * h:mm:ss, as XlsxReader::serialTime() gives it; null for anything else.
+	 */
+	public static function time(string $value): ?string {
+		if (preg_match('/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:[.,]\d+)?)S)?$/i', $value, $m) !== 1 || $value === 'PT') {
+			return null;
+		}
+		$seconds = (int)($m[1] ?? 0) * 3600 + (int)($m[2] ?? 0) * 60 + (int)round((float)str_replace(',', '.', $m[3] ?? '0'));
+		return sprintf('%d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
 	}
 
 	/**

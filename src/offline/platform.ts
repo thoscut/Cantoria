@@ -19,7 +19,16 @@
  */
 export function homeScreenAdvice(nav: Pick<Navigator, 'userAgent' | 'platform' | 'maxTouchPoints'> | undefined = globalThis.navigator,
 	standalone: boolean = runsStandalone()): boolean {
-	if (nav === undefined || standalone) {
+	return !standalone && appleMobile(nav)
+}
+
+/**
+ * Whether this is an iPhone or iPad, in Safari or from the home screen.
+ *
+ * @param nav - the browser's navigator (for tests)
+ */
+export function appleMobile(nav: Pick<Navigator, 'userAgent' | 'platform' | 'maxTouchPoints'> | undefined = globalThis.navigator): boolean {
+	if (nav === undefined) {
 		return false
 	}
 	// an iPad asks for desktop pages and calls itself a Mac with a touch screen

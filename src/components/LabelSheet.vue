@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 				{{ n('cantoria', '%n label', '%n labels', labels.length) }} ·
 				{{ n('cantoria', '%n sheet', '%n sheets', sheets.length) }}
 			</p>
-			<NcButton variant="primary" :disabled="labels.length === 0" @click="print">
+			<NcButton variant="secondary" :disabled="labels.length === 0" @click="print">
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiPrinterOutline" />
 				</template>

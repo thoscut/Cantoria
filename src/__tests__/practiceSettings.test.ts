@@ -23,9 +23,16 @@ describe('settings for practising a shared piece', () => {
 		window.localStorage.setItem('cantoria.practice.k1', JSON.stringify({ v: 2, tempo: 80 }))
 		expect(storedPracticeSettings('k1', [25, 200])).toBeNull()
 		window.localStorage.setItem('cantoria.practice.k1', JSON.stringify({ v: 1, tempo: 900, transpose: 40, metronome: 'yes', mix: { s: 500, a: 20, b: 'x' } }))
-		expect(storedPracticeSettings('k1', [25, 200])).toEqual({ tempo: 200, linkTempo: null, transpose: 6, metronome: false, mix: { a: 20 } })
+		expect(storedPracticeSettings('k1', [25, 200])).toEqual({ tempo: 200, linkTempo: null, transpose: 12, metronome: false, mix: { a: 20 } })
 		window.localStorage.setItem('cantoria.practice.k1', '{broken')
 		expect(storedPracticeSettings('k1', [25, 200])).toBeNull()
+	})
+
+	it('remember the way of playing, and only known ones (review of 29 December 2026, PD4)', () => {
+		storePracticeSettings('k1', { tempo: 80, linkTempo: null, transpose: 0, metronome: false, mix: {}, mode: 'without' })
+		expect(storedPracticeSettings('k1', [25, 200])?.mode).toBe('without')
+		window.localStorage.setItem('cantoria.practice.k1', JSON.stringify({ v: 1, tempo: 80, mode: 'loud' }))
+		expect(storedPracticeSettings('k1', [25, 200])?.mode).toBeUndefined()
 	})
 
 	it('use the practice key of the server', () => {

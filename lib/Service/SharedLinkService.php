@@ -90,6 +90,9 @@ use OCP\Files\File;
  *     credits: list<Credit>, notices: list<string>}
  */
 class SharedLinkService {
+	/** Why a piece does not play on "Shared with me" (instead of the reason of the rights policy) */
+	public const NO_PLAYBACK_FOR_MEMBERS = 'There is no playback of this piece here. You can view the notes and practise with them. If you need practice material, ask the conductor.';
+
 	/** Roles of the person register named on the shared pages besides the composer */
 	private const CREDITED_ROLES = ['lyricist', 'arranger', 'translator'];
 
@@ -171,7 +174,8 @@ class SharedLinkService {
 				'canPlay' => $playDenial === null,
 				'canExportAudio' => $playDenial === null && $this->modules->isEnabled(Modules::MEMBER_PRACTICE_AUDIO)
 					&& $this->policy->memberPracticeAudioDenial($version, $today, $copy) === null,
-				'reason' => $playDenial,
+				// No rights terms for choir members: a calm sentence with a step they can take (review of 29 December 2026, P6)
+				'reason' => $playDenial === null ? null : self::NO_PLAYBACK_FOR_MEMBERS,
 				'scan' => $link->getScanFileId() !== null && $saveDenial === null,
 				'scanSize' => $saveDenial === null ? $this->scanSize($link) : null,
 				// kept on the device (milestone 0.15): a copy, the notes as MusicXML (RightsPolicy::deviceDenial)
@@ -276,7 +280,8 @@ class SharedLinkService {
 
 	/**
 	 * The measures of a link for choir members, or the whole piece, as
-	 * MusicXML; counts the call. `keep`: whether the device of the member
+	 * MusicXML. The call is not counted: nobody learns whether or how often
+	 * the choir members open it (review of 29 December 2026, T3). `keep`: whether the device of the member
 	 * may keep it (header X-Cantoria-Keep, which the service worker follows;
 	 * S N5), checked with every answer, so that a license that ended between
 	 * two checks keeps nothing new on the device.
@@ -287,7 +292,6 @@ class SharedLinkService {
 	public function memberScore(string $token, string $uid): array {
 		['link' => $link, 'copy' => $copy, 'version' => $version] = $this->memberLink($token, $uid);
 		$xml = $this->score($link);
-		$this->links->countHit($link->getId());
 		return ['xml' => $xml, 'keep' => $this->mayKeep(ExcerptLink::CIRCLE_MEMBERS, $version, $this->rights->today($uid), $copy)];
 	}
 

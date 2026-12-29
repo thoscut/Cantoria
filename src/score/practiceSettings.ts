@@ -5,12 +5,14 @@
 
 /**
  * The settings for practising a shared piece (milestone 0.15): tempo,
- * semitones, metronome and mixer, remembered per piece in this browser,
+ * semitones, metronome, mixer and the way the voices play (review of
+ * 29 December 2026, PD4), remembered per piece in this browser,
  * also without a network. The key is the practice key of the server (the
  * same for every link to the same version), never the token of a link.
  * Nothing about it goes to the server; the value carries a version, so that
  * a later change of the format can read or drop old values.
  */
+import type { PlayMode } from './player.ts'
 import type { Mix } from './practising.ts'
 
 import { readStored, removeStoredStarting, writeStored } from '../storage.ts'
@@ -25,7 +27,11 @@ export interface PracticeSettings {
 	transpose: number
 	metronome: boolean
 	mix: Mix
+	/** how the voices play with a voice chosen; missing in values from before 0.19 */
+	mode?: PlayMode
 }
+
+const MODES: PlayMode[] = ['all', 'focus', 'solo', 'without']
 
 interface Stored extends PracticeSettings {
 	v: 1
@@ -75,6 +81,7 @@ export function storedPracticeSettings(practiceKey: string, tempoRange: [number,
 			transpose,
 			metronome: value.metronome === true,
 			mix,
+			mode: MODES.includes(value.mode as PlayMode) ? value.mode : undefined,
 		}
 	} catch {
 		return null

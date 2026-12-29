@@ -369,7 +369,7 @@ export interface ExcerptLink {
 	created: number
 	expires: string | null
 	revoked: number | null
-	hits: number
+	hits: number | null
 	/** `files[].id` of the PDF scan the link offers (choir members and public only); null for none */
 	scan_file_id?: number | null
 	/**
@@ -1246,6 +1246,8 @@ export interface AccessionInput {
 	originals_count?: number | null
 	copies_count?: number | null
 	notes?: string | null
+	/** a further copy of this existing version: no new work or version */
+	version_id?: number | null
 }
 
 export interface ShelfLabel {

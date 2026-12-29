@@ -252,8 +252,16 @@ of file and of cell text, as for a CSV file:
   "snapshot": null, "rows": 25, "created": 25, "changed": 0, "unchanged": 0,
   "fieldsChanged": 0, "notInCsv": [], "withMusicxml": 23, "preservationCopies": 0,
   "distribution": { "rightsStatus": { "public_domain": 25 }, "repertoire": { "aktuell": 8 }, "publication": {} },
-  "warnings": [] }
+  "mergeGroups": 0, "skipped": 0, "exampleRow": null, "warnings": [] }
 ```
+
+`warnings` (translated) name a row as the spreadsheet program shows it,
+with its shelf mark where it has one ("Row 57 (5-12), column …"). The first
+`skipped` of them are rows left out, then values not taken over, then the
+rest; normalized shelf marks and missing columns of the template are one
+warning each. `exampleRow` is the row of the template's example row, which is
+left out without a warning (`null` when there is none). `mergeGroups` counts the
+groups of works that "Merge" proposes after the import (`GET /api/merges/candidates`).
 
 `POST /api/file-sync` returns a report:
 
@@ -317,7 +325,10 @@ version of the app. Please update the app first.` and
 (table, row number from 1, column). Only columns that exist in the installed
 schema are written; others are left out.
 
-`GET /api/audit?limit=200` returns the newest entries first.
+`GET /api/audit?limit=200` returns the newest entries first. Practice audio
+files recorded without an account (action `practice_audio`, `user_id` `null`)
+appear only from the next day, here and in the `audit` of an entry, and with a
+negative `id` that tells nothing about their order.
 
 ## Settings
 
@@ -564,6 +575,9 @@ link; links name no account, only the display name of the creator. Lists
 leave out links to internal preservation copies for roles that may not view
 them.
 
+`hits` counts the calls of internal and public links; it is `null` for
+links for choir members, whose calls are not counted.
+
 A link without `measure_from` and `measure_to` points to the whole piece.
 `scan_file_id` (`files[].id` of a PDF scan) is only set for links for choir
 members and public links that offer the scan. `event_id` (milestone 0.20) is
@@ -608,9 +622,9 @@ to the view "Links"). The `label` is translated, always in the
 plural; the UI shows its own label in singular or plural for the keys it knows
 (`src/dueLabels.ts`) and the server's label for new keys.
 
-`concerts` lists the concerts with a deadline now (conductor and librarian,
-like the notifications; `confirm` only for the conductor), the earliest
-first: `stage` is `10`, `8` or `6` (weeks before, the stage starts on that
+`concerts` lists the concerts with a deadline now (conductor and librarian;
+the notification of stage `8` goes to the librarian only, who can change the
+rights), the earliest first: `stage` is `10`, `8` or `6` (weeks before, the stage starts on that
 day) or `confirm` (after the date, until confirmed as sung); `label` is the
 translated task (`Fix the programme and the valid versions`, `Clarify the
 rights of all pieces`, `Prepare the concert binders`, `Confirm what was
@@ -669,7 +683,7 @@ records the export:
 | `voice` | name of the focus voice (at most 100 characters); `null` for a tutti or with `all_voices` |
 | `mode` | `all` (all voices equal), `focus` (focus voice louder), `solo` (focus voice only), `without` (all but the focus voice); `focus`, `solo` and `without` need a voice |
 | `format` | `wav` or `midi` |
-| `all_voices` | one file per voice plus a tutti; needs `mode` `focus` or `solo` (default `false`) |
+| `all_voices` | one file per voice plus a tutti; needs `mode` `focus`, `solo` or `without` (default `false`) |
 | `tempo` | percent of the score's tempo, 25–200 (default 100) |
 | `repeats` | whether repeats are played (default `true`) |
 
@@ -689,11 +703,12 @@ The answer is `{ "ok": true }`. Without it the UI makes no file. Refusals:
   allowed.`, `The copy does not belong to this version.`, …). The rights are
   checked first.
 
-An allowed export is recorded in the audit log of the version: action
-`practice_audio`, `field` `null`, `new_value` a JSON object such as
-`{"copy":"2-2","measures":"0-11","voice":"Tenor 1","mode":"focus","format":"wav","tempo":80,"repeats":true}`
-(`voice` is `"*"` for every voice, `null` for a tutti). Refused requests are not
-recorded. A cancelled rendering in the browser does not remove the entry.
+An allowed export is recorded in the audit log of the version like one of a
+choir member, whatever the roles of the account: action `practice_audio`,
+`user_id` and `user_name` `null`, `roles` `member`, `time` the start of the day
+(UTC), `field` `null`, `new_value` only copy and format, such as
+`{"copy":"2-2","format":"wav"}`. Voice, measures, mode and tempo would tell in
+a small section who practises what. Refused requests are not recorded. A cancelled rendering in the browser does not remove the entry.
 
 ## Concerts, song lists and repertoire (milestone 0.4)
 
@@ -742,10 +757,12 @@ is **reopened** (status `draft` again). Both are audited.
 ```
 
 `GET /api/events/{id}` returns `{ event, items, totalDuration, missingDurations }`;
-each item adds `shelfmark`, `title`, `composer`, `arranger_text`, `publisher`
-and `warnings` (translated texts: preservation copy, protected without
-license or counted originals, rights not clarified, no valid version / another
-valid version).
+each item adds `shelfmark`, `title`, `composer`, `arranger_text`, `publisher`,
+`originals_count`, `copies_count` and `return_date` of the copy (for the
+binder list) and `warnings` (translated texts: preservation copy, protected
+without license or counted originals, rights not clarified, no valid version
+/ another valid version, the copy retired, missing or lent, hired material due
+back before the date with that date, or returned and to be hired again).
 
 | Method and path | Body | Role |
 |---|---|---|
@@ -764,7 +781,7 @@ valid version).
 | `POST /api/events/{id}/reopen` | – | conductor, librarian; cancelled concerts; returns the event (status `draft`) |
 | `GET /api/event-items/ambiguous` | – | any role |
 | `POST /api/event-items/{id}/resolve` | `{ copyId }` or `{ copyId: null }` (= not in the catalog) | conductor, librarian |
-| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11): four rows with event, date, start and location, an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
+| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11), file name "Song order <date> <title>.csv" in the language of the account: five rows with event, date, start, location and status (draft, programme fixed, confirmed as sung or cancelled), an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text` (segments with a role phrase for the text, such as "Text: Claudius", go to the lyricist; `text_origin` `traditional` gives "traditional"); cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
 | `GET /api/repertoire` | – | `{ thresholds: { current, dormant }, works: { workId: { performances, first, last, class, songLists } } }` |
 | `PUT /api/repertoire/thresholds` | `{ current, dormant }` (years) | settings (admins and the groups given the settings page); the current values are in `GET /api/settings` |
 | `POST /api/performances/import` | `{ fileId, dryRun, ownChoir? }` | librarian; `.xlsx` or `.csv` |
@@ -874,7 +891,14 @@ Required: `title`, `composer`, `title_source`, `accession_date` (not in the
 future) and `origin`. `binder` and `number` default to the proposal; a
 number at or below the highest used one is refused. `rights_status` defaults
 to `open`. Accession date and origin are written into the notes of the
-version ("Accession on … from: …", in the librarian's language). `fileId`
+version ("Accession on … from: …", in the librarian's language). With
+`version_id`, the copy is a further copy of that existing version: no work
+or version is created, `title` and `composer` are not needed, the version
+fields (`rights_status`, `version_kind`, `arranger_text`, `publisher`) are
+refused with 400 (`"%s" belongs to the version and cannot be given for a
+further copy.`), a version marked as internal preservation copy is refused with
+400, and the note (with the shelf mark in front) is added to the notes of
+that version. `fileId`
 (optional) is the Nextcloud id of a file inside the archive folder; it is
 linked by hand (see below). Response:
 `{ "copyId": 81, "versionId": 81, "workId": 81, "shelfmark": "10-75", "label": { … } }`.
@@ -1293,7 +1317,10 @@ end before it starts; otherwise 400
   (`accession`) or the catalog import (`import`); copies without such an
   entry count with their creation date (`other`). One row per year of the
   period.
-- `rights.status` (always the four keys in this order), `portal`,
+- `stock.works` counts the listed works with at least one copy (as the
+  catalog lists them). `rights.status` (always the four keys in this order)
+  counts the versions with at least one copy: a version left empty by
+  moving its copy is no open rights question. `portal`,
   `printStation` and `publication` each add up to `versions`. `portal` and
   `printStation` are the states of the release lists (`GET /api/lists/…`
   with `all=1`); the print station knows no `ok` and `remove`. License groups
@@ -1342,7 +1369,8 @@ assistant recorded in the year. `licenses.valid` counts the licenses valid
 on `validOn` (the last day of the year, today for the current year);
 `started` (by `valid_from`, without it by the day it was recorded) and
 `ended` (by `valid_until`) list those of the year. `openRights` and `stock`
-are those of today; `protectionEnded` and `conflicts` match the kinds
+are those of today, `openRights` (status counts) and `stock.works` only of
+versions and works with a copy; `protectionEnded` and `conflicts` match the kinds
 `ended` and `conflict` of `GET /api/protection/review`.
 
 `GET /api/statistics/csv?from=YYYY&to=YYYY` and
@@ -2370,8 +2398,10 @@ keys.
 
 Only active links of the circle `members` whose version is still released,
 newest first; no shelf marks and no account names. `measure_from` and
-`measure_to` are `null` for the whole piece. `reason` (translated) says why
-the piece cannot be played; `canExportAudio` needs the module
+`measure_to` are `null` for the whole piece. `reason` (translated) is set
+when the piece cannot be played: always the same calm sentence for choir
+members, `There is no playback of this piece here. …`, never the rights
+terms of the policy; `canExportAudio` needs the module
 `member_practice_audio` and the rights for practice audio; `scan` says that
 the link offers the scan.
 
@@ -2406,9 +2436,11 @@ the moment.` when the link offers no scan, or the file is no longer a PDF of
 the copy or cannot be read; other errors as for `…/score`. Calls of the scan
 are not counted.
 
-`…/practice-audio` allows one file of one voice and records it like every
-export (`practice_audio`, see "Practice audio files"; the entry has the role
-`member`). Accepted: `voice`, `mode` (`all`, `focus`, `solo`), `format`
+`…/practice-audio` allows one file of one voice and records it as an
+export (`practice_audio`, see "Practice audio files"), but the entry has
+only the role `member`, the day, and in `new_value` only `copy` and
+`format`: no voice, measures, mode or tempo. Accepted: `voice`, `mode`
+(`all`, `focus`, `solo`, `without`), `format`
 (`wav`, `midi`), `tempo` (25–200), `repeats`, `measure_from` and
 `measure_to` (400 `Unknown field: %s` for others, for example `copy_id`).
 The copy is that of the link. For an excerpt the measures are those of the

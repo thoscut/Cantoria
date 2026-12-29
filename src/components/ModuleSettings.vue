@@ -41,6 +41,14 @@ const loadError = ref('')
 const busy = ref(false)
 /** Result of the last change, announced in a status region */
 const statusText = ref('')
+/** Module whose switch made the last change: the result shows next to it (review of 29 December 2026, D6) */
+const changedKey = ref<string | null>(null)
+/**
+ * Modules switched on together with another one: marked "newly on" until
+ * the page is loaded again, because they often stand in another group, far
+ * from the switch that was used (review of 29 December 2026, round 3, D11).
+ */
+const newlyOn = ref(new Set<string>())
 
 const modules = computed<ModuleInfo[]>(() => settings.value?.modules ?? [])
 
@@ -131,16 +139,23 @@ function announce(changes: ModuleChanges): void {
 		parts.push(t('cantoria', 'Working again: {modules}.', { modules: labelsOf(changes.activated) }))
 	}
 	statusText.value = parts.length > 0 ? parts.join(' ') : t('cantoria', 'Nothing has changed.')
+	const marked = new Set([...newlyOn.value, ...changes.alsoEnabled])
+	for (const key of changes.disabled) {
+		marked.delete(key)
+	}
+	newlyOn.value = marked
 }
 
 /**
  * Send a change to the server, then reload what the app shows.
  *
  * @param change - switches or a preset
+ * @param key - module whose switch was changed, if any
  */
-async function apply(change: { modules: Record<string, boolean> } | { preset: string } | { scenario: string }): Promise<boolean> {
+async function apply(change: { modules: Record<string, boolean> } | { preset: string } | { scenario: string }, key: string | null = null): Promise<boolean> {
 	busy.value = true
 	statusText.value = ''
+	changedKey.value = key
 	try {
 		const result = await saveModules(change)
 		settings.value = {
@@ -212,7 +227,7 @@ async function onToggle(module: ModuleInfo, on: boolean): Promise<void> {
 			return
 		}
 	}
-	await apply({ modules: { [module.key]: on } })
+	await apply({ modules: { [module.key]: on } }, module.key)
 }
 
 /**
@@ -229,7 +244,7 @@ async function confirmOff(): Promise<void> {
 	if (pending === null) {
 		return
 	}
-	await apply({ modules: { [pending.module.key]: false } })
+	await apply({ modules: { [pending.module.key]: false } }, pending.module.key)
 	pendingOff.value = null
 	await focusAfterDialog(() => document.getElementById(switchId(pending.module.key)))
 }
@@ -432,9 +447,10 @@ function alsoOnText(module: ModuleInfo): string {
 
 			<!-- Result of the last change; always present, so that screen readers announce it -->
 			<div class="module-settings__status" role="status">
-				<NcNoteCard v-if="statusText" type="success">
+				<NcNoteCard v-if="statusText && changedKey === null" type="success">
 					{{ statusText }}
 				</NcNoteCard>
+				<span v-else-if="statusText" class="hidden-visually">{{ statusText }}</span>
 			</div>
 
 			<template v-for="group in groups" :key="group.key">
@@ -454,6 +470,7 @@ function alsoOnText(module: ModuleInfo): string {
 								:disabled="busy"
 								@update:model-value="onToggle(module, $event)">
 								{{ module.label }}
+								<span v-if="newlyOn.has(module.key)" class="module-settings__new">{{ t('cantoria', 'newly on') }}</span>
 								<template #description>
 									<span class="module-settings__description">{{ module.description }}</span>
 									<span v-if="needsText(module)" class="module-settings__description">{{ needsText(module) }}</span>
@@ -463,6 +480,9 @@ function alsoOnText(module: ModuleInfo): string {
 									</span>
 								</template>
 							</NcCheckboxRadioSwitch>
+							<p v-if="statusText && changedKey === module.key" class="module-settings__changed" aria-hidden="true">
+								{{ statusText }}
+							</p>
 						</div>
 					</fieldset>
 				</details>
@@ -477,6 +497,7 @@ function alsoOnText(module: ModuleInfo): string {
 							:disabled="busy"
 							@update:model-value="onToggle(module, $event)">
 							{{ module.label }}
+							<span v-if="newlyOn.has(module.key)" class="module-settings__new">{{ t('cantoria', 'newly on') }}</span>
 							<template #description>
 								<span class="module-settings__description">{{ module.description }}</span>
 								<span v-if="needsText(module)" class="module-settings__description">{{ needsText(module) }}</span>
@@ -487,6 +508,9 @@ function alsoOnText(module: ModuleInfo): string {
 								</span>
 							</template>
 						</NcCheckboxRadioSwitch>
+						<p v-if="statusText && changedKey === module.key" class="module-settings__changed" aria-hidden="true">
+							{{ statusText }}
+						</p>
 					</div>
 				</fieldset>
 			</template>
@@ -697,6 +721,22 @@ function alsoOnText(module: ModuleInfo): string {
 
 .module-settings__description {
 	display: block;
+}
+
+.module-settings__changed {
+	margin: 0;
+	margin-inline-start: calc(var(--default-clickable-area) + var(--default-grid-baseline) * 2);
+	color: var(--color-success-text);
+	font-weight: bold;
+}
+
+.module-settings__new {
+	margin-inline-start: var(--default-grid-baseline);
+	padding: 0 var(--default-grid-baseline);
+	border: 1px solid var(--color-success-text);
+	border-radius: var(--border-radius-small, 4px);
+	color: var(--color-success-text);
+	font-size: var(--font-size-small, 13px);
 }
 
 .module-settings__description--inactive {

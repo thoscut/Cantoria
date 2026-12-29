@@ -149,15 +149,12 @@ class DueService {
 			}
 		}
 		if ($isConductor && $active['valid_version']) {
+			// The rule of the concert page: a work with one version needs no
+			// choice (review of 29 December 2026, round 2, P8)
 			$withoutValid = [];
-			$valid = [];
-			foreach ($this->versions->findAllById() as $version) {
-				if ($version->getValidSince() !== null) {
-					$valid[$version->getWorkId()] = true;
-				}
-			}
+			$perWork = ValidVersionRule::perWork($this->versions->findAllById(), $this->copies->findAll());
 			foreach ($current as $version) {
-				if (!isset($valid[$version->getWorkId()])) {
+				if (ValidVersionRule::needsChoice($perWork[$version->getWorkId()] ?? null)) {
 					$withoutValid[$version->getWorkId()] = true;
 				}
 			}
@@ -170,7 +167,9 @@ class DueService {
 			$today = $this->rights->today($uid);
 			foreach ($this->events->findByKind(Event::CONCERT) as $event) {
 				$stage = ConcertDeadlines::stage($event, $today);
-				if ($stage === '' || ($stage === 'confirm' && !$isConductor)) {
+				// The catalog librarian may confirm what was sung, too, and often
+				// sends the song order (review of 29 December 2026, E2)
+				if ($stage === '') {
 					continue;
 				}
 				$concerts[] = ['id' => $event->getId(), 'title' => (string)$event->getTitle(), 'date' => (string)$event->getEventDate(),

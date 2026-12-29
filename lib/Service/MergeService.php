@@ -196,12 +196,13 @@ class MergeService {
 			foreach ($moved['versions'] as $versionId) {
 				$version = $this->loadVersion($versionId);
 				if ($version->getWorkId() !== $target->getId()) {
-					throw new InvalidInputException('This merge cannot be undone because the data has changed since.');
+					$copy = $this->copies->findByVersion($versionId)[0] ?? null;
+					throw $this->changedSince($copy?->getShelfmark(), $version->getWorkId());
 				}
 				$versions[$versionId] = $version;
 			}
 			if ($source->getMergedInto() !== $target->getId()) {
-				throw new InvalidInputException('This merge cannot be undone because the data has changed since.');
+				throw $this->changedSince($source->getTitle(), $source->getMergedInto());
 			}
 			$movedItems = $moved['eventItems'];
 			$this->db->beginTransaction();
@@ -238,7 +239,7 @@ class MergeService {
 		$moved = $merge->movedCopy();
 		$fromVersionId = $moved['fromVersion'];
 		if ($copy->getVersionId() !== $merge->getTargetId()) {
-			throw new InvalidInputException('This merge cannot be undone because the data has changed since.');
+			throw $this->changedSince($copy->getShelfmark(), $this->loadVersion($copy->getVersionId())->getWorkId());
 		}
 		$from = $this->loadVersion($fromVersionId);
 		$this->db->beginTransaction();
@@ -458,6 +459,28 @@ class MergeService {
 			throw new InvalidInputException('"%s" is too long.', ['Reason']);
 		}
 		return trim($reason);
+	}
+
+	/**
+	 * Why a merge cannot be undone: what has moved on, and where it is now,
+	 * so that the librarian knows the next step (review of 29 December 2026,
+	 * round 2, P13).
+	 *
+	 * @param ?string $what the shelf mark of the copy, or the title of the work
+	 * @param ?int $workId the work it belongs to now
+	 */
+	private function changedSince(?string $what, ?int $workId): InvalidInputException {
+		$title = null;
+		if ($workId !== null) {
+			try {
+				$title = $this->works->find($workId)->getTitle();
+			} catch (DoesNotExistException) {
+			}
+		}
+		if ($what === null || $what === '' || $title === null || $title === '') {
+			return new InvalidInputException('This merge cannot be undone because the data has changed since.');
+		}
+		return new InvalidInputException('This merge cannot be undone: %1$s now belongs to the work "%2$s". Undo that merge first, or move it back.', [$what, $title]);
 	}
 
 	private function loadWork(int $id): Work {

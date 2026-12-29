@@ -29,7 +29,7 @@ import { countInFor, metronomeClicks, slotAt, storeCountIn, storedCountIn } from
 import { scoreTarget } from './hit.ts'
 import { playbackTimeline } from './model.ts'
 import { ScorePlayer, voiceGains } from './player.ts'
-import { mixedGains, startingTones, transposedFifths, transposeTimeline } from './practising.ts'
+import { heardVoice, mixedGains, startingTones, transposedFifths, transposeTimeline } from './practising.ts'
 import { timbre } from './sungVoice.ts'
 import { measureStarts, nextPass, noteStarts } from './timeline.ts'
 import { eventVowels } from './vowels.ts'
@@ -115,7 +115,7 @@ export function usePlayback(options: PlaybackOptions) {
 	}
 
 	function gains(): (voice: string) => number {
-		return mixedGains(voiceGains(focusVoice.value?.members ?? [], mode.value), model.value?.voices ?? [], mix.value)
+		return mixedGains(voiceGains(focusVoice.value?.members ?? [], mode.value), model.value?.voices ?? [], mix.value, heardVoice(focusVoice.value, mode.value))
 	}
 
 	/** Clicks of the metronome, none while it is off. */
@@ -320,6 +320,16 @@ export function usePlayback(options: PlaybackOptions) {
 		player = null
 	}
 
+	// A chosen voice is heard at once: "all equal" becomes "voice louder",
+	// whether it was chosen by a chip, the list or a point of the review;
+	// "alone" and "without" stay as chosen (review of 4 December 2026, PD1;
+	// 29 December 2026, T11). At once, so that a view that sets the voice
+	// and then a remembered way of playing keeps the remembered one.
+	watch(focusKey, (key, before) => {
+		if (key !== '' && key !== before && mode.value === 'all') {
+			mode.value = 'focus'
+		}
+	}, { flush: 'sync' })
 	watch([focusKey, mode], () => {
 		options.applyFocus()
 		player?.setGains(gains())

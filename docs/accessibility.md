@@ -51,7 +51,9 @@ What the app does:
   notation cannot be read by a screen reader. Where a MusicXML file exists,
   the score viewer and playback are the accessible alternative.
 - **Notation** in the score viewer is a drawing. Its content is available as
-  the text description and through playback, not as the notation itself.
+  the text description and through playback, not as the notation itself. A
+  tap on a note or word plays from there; by keyboard, use the arrow keys
+  (by measure).
 - The **pitch display** draws the sung pitch as a line next to the tones
   of the voice. Below it the same stands in words (the tone to sing, the
   sung tone and how far off it is, e.g. "a little high"). The words change
@@ -60,7 +62,7 @@ What the app does:
 - **Microphone and recording** need the permission of the browser. The
   recording is a sound file that can only be listened to; there is no
   transcript.
-- **Without a network**, some states (kept, locked, checked) are shown as
+- **Without a network**, some states (kept, paused without a network, checked) are shown as
   text and announced, but they have not yet been tried with screen readers
   on phones.
 - The **stage view** (in the concert folder and under "Shared with me")

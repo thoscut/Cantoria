@@ -24,11 +24,29 @@ export const currentEventId = ref<number | null>(null)
 export const taskFilters = reactive({
 	/** 'mine': tasks for my roles; 'all': all tasks */
 	scope: 'mine' as 'mine' | 'all',
-	/** '' = open and answered */
-	status: '' as '' | 'open' | 'answered',
-	/** also show closed tasks (applied, discarded) */
-	closed: false,
+	/** '' = open and answered; 'closed': applied or discarded (one choice: review of 29 December 2026, D8) */
+	status: '' as '' | 'open' | 'answered' | 'closed' | 'all',
 })
+
+/**
+ * Whether a task with this status is shown under the status filter.
+ *
+ * @param status - status of the task
+ * @param filter - status filter of the task list
+ */
+export function taskShownFor(status: string, filter: typeof taskFilters.status): boolean {
+	const closed = status === 'applied' || status === 'discarded'
+	switch (filter) {
+	case 'all':
+		return true
+	case 'closed':
+		return closed
+	case '':
+		return !closed
+	default:
+		return status === filter
+	}
+}
 
 /** Status shown first in a release list ('' = all). */
 export const releaseFilter = ref<ReleaseStatus | ''>('')

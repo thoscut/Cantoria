@@ -47,11 +47,19 @@ Ein **Werk** ist das Stück selbst mit Titel und Komposition, zum Beispiel
 „Der Mond ist aufgegangen“. Eine **Fassung** (englisch *version*) ist eine
 Ausgabe oder Bearbeitung des Werks, zum Beispiel ein Satz für Männerchor aus
 einem Verlag; die Rechte gehören zur Fassung, nicht zum Werk. Ein
-**Exemplar** (englisch *copy*) ist ein gedrucktes oder digitales Exemplar
-einer Fassung mit eigener Signatur, zum Beispiel die gedruckten Blätter in
-einer Archivmappe oder ein Scan. Ein Werk kann mehrere Fassungen haben und
-eine Fassung mehrere Exemplare (siehe
-[Die Angaben zu einem Exemplar](#die-angaben-zu-einem-exemplar)).
+**Exemplar** (englisch *copy*) ist ein Platz im Archiv mit eigener
+Signatur, zum Beispiel die gedruckten Blätter in einer Archivmappe oder ein
+Scan. Es kann viele gedruckte Hefte derselben Fassung umfassen; wie viele,
+steht in **Anzahl Originale** und **Anzahl Kopien**. **Art des Exemplars**
+sagt, was es ist: **Originaldruck**, **Kopie**, **Erhaltungskopie**,
+**Lizenzierter Ausdruck** (gekaufte Download-Noten mit Druckrecht) oder
+**Handschrift**. Ein Werk kann mehrere Fassungen haben und eine Fassung
+mehrere Exemplare (siehe
+[Die Angaben zu einem Exemplar](#die-angaben-zu-einem-exemplar)). Die
+**Werkgruppe** eines Werks hält seine Fassungen zusammen; ihr Wert ist die
+Signatur des Hauptexemplars, nach einem Zusammenführen eine Nummer wie
+`W-0001`. Sie ist nicht die **Werknummer (GEMA)** der Fassung, die in die
+**Musikfolge** für die GEMA kommt.
 
 ### Signatur
 
@@ -130,7 +138,7 @@ Die Navigation links zeigt die Ansichten der App in Gruppen:
   **Links**
 - **Programme:** **Konzerte**, **Notenlisten** und **Unklare
   Programmpunkte**
-- **Bestandspflege:** **Neuzugang** (für die anderen Rollen **Etiketten**),
+- **Bestandspflege:** **Neues Stück** (für die anderen Rollen **Etiketten**),
   **Zusammenführen**, **Inventur**, **Mappenbuch** (für die Rollen, die es
   lesen) und **Prüfsummen**
 
@@ -228,17 +236,31 @@ anderen Chor geliehen sind, trägst du am Exemplar **Geliehen von** und
 Organisation). Ab 30 Tage vor dem Tag und danach zeigt die Startseite der
 Archivverwaltung die Karte der geliehenen Exemplare, die zurückzugeben sind,
 und **Weitere Filter** → **Leihmaterial zurückzugeben (30 Tage)** listet sie.
-Ist das Material zurück, setze das Exemplar auf **ausgemustert** (oder leere
-**Zurück bis**) und schreib als Grund „zurückgegeben am …“; so bleibt im
-Protokoll, wann es zurückging.
+Ist das Material zurück, setze das Exemplar auf **ausgemustert** und schreib
+als Grund „an … zurückgegeben am …“. So zählt es nicht mehr zum Bestand, und
+im Protokoll bleibt, wann es zurückging. Leere dafür nicht **Zurück bis**,
+sonst zählt fremdes Material weiter als eigener Bestand.
 
-Aus der Praxis: Gib Leihmaterial eine eigene Archivmappe mit hohen Nummern
-(etwa 900 bis 999), damit es die Signaturen des eigenen Bestands nicht
-belegt und in Auswertungen leicht zu erkennen ist. Den Leihschein oder die
-Rechnung des Verlags verknüpfst du als Beleg. Verleiht der Chor selbst
-Noten, setze das Exemplar auf **verliehen** und schreib als Grund „an …,
-zurück bis …“. Eigene Felder für Empfänger und Frist der ausgehenden Leihe
-gibt es noch nicht (siehe Roadmap).
+Aus der Praxis:
+
+- Gib Leihmaterial eine eigene Archivmappe mit hohen Nummern (etwa 900 bis
+  999). Trage dann unter **Neues Stück** bei **Offene Archivmappen für neue
+  Exemplare** die Mappe 900 und deine eigenen Mappen ein und speichere;
+  sonst gilt nur die höchste Mappe als offen, also 900.
+- Das Formular **Neues Stück erfassen** kennt **Geliehen von** und **Zurück
+  bis** noch nicht. Erfasse das Stück, trag als Herkunft den Verleih ein und
+  danach am Exemplar die beiden Felder. Ist die Fassung schon im Archiv,
+  nimm **Weiteres Exemplar dieser Fassung**.
+- Notiere Nummer und Ablageort des Leihscheins im Grund oder in der
+  Anmerkung. Lege den Leihschein nicht mit der Signatur am Dateianfang in
+  den Archivordner: Der Dateiabgleich ordnet ihn sonst dem Exemplar als
+  Datei zu, und eine PDF zählt als digitale Kopie, was eine falsche
+  Rechtewarnung auslösen kann.
+- Lies die Bedingungen im Leihschein: Mietmaterial darf meist nicht kopiert
+  werden, und Eintragungen sind vor der Rückgabe zu entfernen.
+- Verleiht der Chor selbst Noten, setze das Exemplar auf **verliehen** und
+  schreib als Grund „an …, zurück bis …“. Eigene Felder für Empfänger und
+  Frist der ausgehenden Leihe gibt es noch nicht (siehe Roadmap).
 
 Das **Rechte-Kennzeichen** zeigt immer Text und Symbol, nie nur eine Farbe:
 
@@ -284,7 +306,7 @@ Rechte-Kennzeichen, den Status, wenn das Exemplar nicht aktiv ist, und
 - **Rechte:** Bestätigung, Freigaben, die geltende Fassung, Lizenzen, offene
   Vorschläge, die beteiligten Personen mit dem Vorschlag zur Schutzfrist
   sowie die Felder zu Rechten und MusicXML.
-- **Fragen:** Rückfragen und Aufgaben zum Exemplar und seine Ausschnitt-Links
+- **Aufgaben:** Rückfragen und Aufgaben zum Exemplar und seine Ausschnitt-Links
   (der Reiter heißt **Links**, solange die Aufgaben abgeschaltet sind).
 - **Dateien:** die verknüpften Dateien aus dem Archivordner, jede mit einem
   Symbol für ihre Dateiart und dem Ordner, in dem sie liegt (nicht dem
@@ -490,25 +512,26 @@ verwirft sie.
 Schriften und Klänge sind Teil der App; nichts wird von anderen Servern
 geladen.
 
-1. Trage **Von Takt** und **Bis Takt** ein und wähle **Takte zeigen**. Es
-   gelten die gedruckten Taktnummern; der Auftakt ist Takt 0. **Alle Takte**
-   zeigt wieder das ganze Stück.
-2. Wähle eine **Hervorgehobene Stimme**, auch eine, die sich ein
+1. Öffne **Stimme, Takte und Üben**. Trage unter **Takte und Tempo** **Von
+   Takt** und **Bis Takt** ein und wähle **Takte zeigen**. Es gelten die
+   gedruckten Taktnummern; der Auftakt ist Takt 0. **Alle Takte** zeigt
+   wieder das ganze Stück.
+2. Wähle unter **Stimme** eine Stimme, auch eine, die sich ein
    Notensystem mit einer anderen Stimme teilt (zum Beispiel Tenor II im
    System „Tenor I/II“). Die hervorgehobene Stimme erscheint farbig mit
    kräftigeren Notenköpfen und Hälsen, die übrigen Stimmen in hellerem Grau;
    der Liedtext ihres Systems bleibt dunkel.
-3. Wähle unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**,
-   **Nur diese Stimme** oder **Ohne diese Stimme** (alle anderen Stimmen,
-   zum Singen der eigenen Stimme wie in der Probe). **Tempo, Lautstärke und Üben** öffnet die Regler
-   für Tempo und Lautstärke, die Schalter **Wiederholungen spielen** und
-   **Mitscrollen** und die Werkzeuge zum Üben (siehe unten).
+3. Wähle **Lauter**, **Allein**, **Ohne** (alle anderen Stimmen, zum
+   Singen der eigenen Stimme wie in der Probe) oder **Alle gleich**. Unter **Takte und
+   Tempo** stehen außerdem das Tempo, der **Einzähler**, die Schalter
+   **Wiederholungen spielen**, **Gesungene Stimme (Vokale des Liedtexts)**
+   und **Mitscrollen** und die Lautstärke; **Mehr zum Üben** öffnet die
+   Werkzeuge zum Üben (siehe unten).
 4. **Abspielen**, **Pause** und **Stopp** steuern die Wiedergabe.
 
 **Kleiner** und **Größer** ändern die Größe der Noten; dein Browser merkt
-sie sich für das nächste Stück. Auf dem Handy stehen über den Noten zuerst
-nur **Abspielen** und **Stopp**; **Takte, Stimme und Größe** zeigt die
-übrigen Leisten.
+sie sich für das nächste Stück. Auf dem Handy zeigt **Stimme, Takte und
+Üben** auch die übrigen Werkzeuge für die gezeigte Stelle.
 
 Tastatur: Die Leertaste spielt ab und hält an, außer ein Bedienelement hat
 den Fokus. `+` und `-` ändern die Größe, solange die Noten den Fokus haben;
@@ -520,38 +543,41 @@ Stimmen, hervorgehobene Stimme, Tonart und Taktart).
 
 #### So übst du eine Stelle in Schleife
 
-1. Trage die Stelle in **Von Takt** und **Bis Takt** ein.
-2. Schalte daneben **Schleife** ein. Die Stelle wird gezeigt und beim
+1. Trage unter **Stimme, Takte und Üben** die Stelle in **Von Takt** und
+   **Bis Takt** ein.
+2. Schalte darunter **Schleife** ein. Die Stelle wird gezeigt und beim
    Abspielen immer wieder gespielt, bis du **Pause** oder **Stopp** wählst.
    Screenreader hören „Schleife an“ mit den Takten.
 3. Schalte **Schleife** aus, um wieder bis zum Ende zu spielen.
 
 #### So zählst du vor dem Abspielen ein
 
-Wähle unter **Tempo, Lautstärke und Üben** einen **Einzähler**: **Aus**, **1 Takt**
-oder **2 Takte**. Bevor die Musik beginnt, hörst du Klicks in Taktart und
+Wähle unter **Stimme, Takte und Üben** bei **Takte und Tempo** einen
+**Einzähler**: **Aus**, **1 Takt** oder **2 Takte**. Anfangs ist **1 Takt**
+gewählt. Bevor die Musik beginnt, hörst du Klicks in Taktart und
 Tempo der Stelle, an der die Wiedergabe beginnt, die erste Zählzeit jedes
 Takts höher. Ein Auftakt setzt auf den letzten Zählzeiten des Einzählers ein.
 Die Wahl merkt sich dein Browser, auch für geteilte Ausschnitte.
 
 #### So übst du mit Anfangstönen, Metronom, Tonhöhe, Mischpult, Stellen und Aufnahmen
 
-Diese Werkzeuge stehen unter **Tempo, Lautstärke und Üben**, in der
-Notenansicht und bei geteilten Stücken und Ausschnitten. Sie arbeiten nur in
+Diese Werkzeuge stehen unter **Stimme, Takte und Üben**, in der
+Notenansicht und bei geteilten Stücken und Ausschnitten: die gemerkten
+Stellen direkt unter den Takten, alles andere unter **Mehr zum Üben**. Sie arbeiten nur in
 deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
 
 - **Anfangstöne** spielt den ersten Ton jeder Stimme ab der Stelle, an der
   die Wiedergabe beginnt, nacheinander von unten und dann zusammen. Bei
-  **Nur diese Stimme** hörst du nur den Ton der hervorgehobenen Stimme; eine
+  **Allein** hörst du nur den Ton der hervorgehobenen Stimme; eine
   im Mischpult stumme Stimme fällt weg. Screenreader hören die Namen, zum
   Beispiel „Anfangstöne: Bass F3, Tenor A3, Alt C4, Sopran F4“.
 - **Metronom** klickt während der Musik jede Zählzeit, die erste jedes Takts
   höher, wie der Einzähler.
-- **Tonhöhe** verschiebt den Klang um bis zu sechs Halbtöne nach oben oder
-  unten, zum Beispiel um ein Stück tiefer zu singen. Die Noten bleiben, wie
-  sie notiert sind. Übe-Dateien übernehmen die Tonhöhe.
+- **Transponieren** verschiebt den Klang um bis zu einer Oktave nach oben oder
+  unten, zum Beispiel um im Stimmwechsel tiefer zu singen. Die Noten bleiben, wie sie notiert sind. Übe-Dateien
+  übernehmen das.
 - **Mischpult** öffnet einen Regler je Stimme. Er wirkt zusätzlich zu
-  **Stimmen beim Abspielen**: Bei 0 % ist eine Stimme stumm, bei 50 % halb so
+  **Lauter**, **Allein** und **Ohne**: Bei 0 % ist eine Stimme stumm, bei 50 % halb so
   laut. **Alle Stimmen auf 100 %** setzt es zurück. Eine Übe-Datei eines
   geteilten Stücks klingt wie das Mischpult. Die Regler tragen die Farbe und
   den Buchstaben der Stimmgruppe.
@@ -560,44 +586,47 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   Noten ohne Text ein neutrales „ah“. Der Klang entsteht künstlich in
   deinem Browser, er ist keine Aufnahme, und er singt nur Vokale, keine
   Wörter. Übe-Dateien übernehmen ihn.
-- **… merken** hält die gezeigten Takte als Stelle fest, auf Wunsch mit
+- **… merken** (unter **Gemerkte Stellen**) hält die gezeigten Takte als Stelle fest, auf Wunsch mit
   Namen („Fuge“, „Einsatz Tenor“). Ein Klick auf eine gemerkte Stelle zeigt
   sie und spielt sie in Schleife; das Kreuz entfernt sie. Die Stellen bleiben
   je Stück nur in diesem Browser.
 - **Selbst aufnehmen** fragt nach dem Mikrofon und startet die Wiedergabe
-  (mit Einzähler) ab der aktuellen Stelle; sing mit. **Aufnahme beenden**
+  (mit dem gewählten Einzähler) ab der aktuellen Stelle; sing mit. **Aufnahme beenden**
   oder **Stopp** beendet sie. Danach hörst du die Aufnahme an, wählst **Mit
   Begleitung anhören**, um sie zusammen mit der Wiedergabe zu hören,
   **Aufnahme speichern**, um sie als Datei zu behalten, oder **Aufnahme
   löschen**. Die Aufnahme bleibt in deinem Browser und ist weg, wenn du die
-  Seite verlässt. Nimm Kopfhörer, sonst wird die Begleitung mit aufgenommen.
+  Seite verlässt. Nimm Kopfhörer und lass ein Ohr frei, sonst wird die
+  Begleitung mit aufgenommen.
   Aufnehmen geht nur über https.
 - **Text mitlesen** (wenn die Noten Text haben) zeigt über den Noten die
   Zeile deiner hervorgehobenen Stimme (oder der ersten Stimme mit Text) groß an, die
   gesungene Silbe fett und unterstrichen, darunter die nächste Zeile. Bei
-  einer Wiederholung kommt die nächste Strophe. **Text lernen** blendet
-  Schritt für Schritt Buchstaben aus: **Einige ausgeblendet**, **Die meisten
-  ausgeblendet** und **Nur Anfangsbuchstaben**, wo nur der erste Buchstabe
-  jedes Wortes bleibt. Solange eine dieser Stufen gewählt ist, ist der Text
-  unter den Noten ausgeblendet, damit du ihn nicht dort abliest.
+  einer Wiederholung kommt die nächste Strophe. **Text lernen** führt in
+  Stufen zum Auswendigsingen: **Ganzer Text**, **Jedes zweite Wort fehlt**,
+  **Anfangsbuchstaben** und
+  **Ohne Text**; ab der zweiten Stufe ist der Text unter den Noten
+  ausgeblendet. Ein Tipp auf ein Wort spielt ab dort (nicht in der
+  Bühnenansicht).
 - **Meine Tonhöhe zeigen** (mit einer hervorgehobenen Stimme) fragt nach dem Mikrofon
   und zeigt über den Noten die Töne der hervorgehobenen Stimme als Kästchen und deinen
   Gesang als Linie, dazu in Worten, etwa „Sopran: A4 · Gesungen: G4,
-  tiefer“. Die Worte beschreiben, wo die Stimme liegt („trifft den Ton“ bis
-  30 Cent, „etwas höher“ oder „etwas tiefer“ bis einen Halbton, sonst
-  „höher“ oder „tiefer“); sie folgen der Mitte der letzten Messungen und
+  darunter“. Die Worte beschreiben, wo die Stimme liegt, und sind keine
+  Anweisung: „trifft den Ton“, „knapp darüber“ oder „knapp darunter“, sonst
+  „darüber“ oder „darunter“; sie folgen der Mitte der letzten Messungen und
   schweigen in den ersten 200 ms eines Tons, damit Vibrato und ein
   normaler Einsatz nicht als Fehler erscheinen. Eine Linie, die um den Ton
   schwingt, ist Vibrato und kein Fehler. Verglichen wird in der
   Oktave der Stimme, so kann ein Mann eine Sopranlinie mitsingen. Die
   Tonhöhe wird in deinem Browser ausgewertet; nichts wird aufgenommen
   oder gespeichert, und niemand sonst sieht sie. Ausschalten gibt das Mikrofon frei. Nimm
-  Kopfhörer; es geht nur über https.
+  Kopfhörer und lass ein Ohr frei; sing allein im Raum, sonst hört das
+  Mikrofon andere Stimmen mit. Es geht nur über https.
 
 #### So startest du an einer bestimmten Note
 
 - **Maus oder Touch:** Klicke auf eine Note in den Noten (oder auf einen
-  Takt). Die Wiedergabe beginnt dort, mit Einzähler. Läuft sie schon,
+  Takt). Die Wiedergabe beginnt dort, mit dem gewählten Einzähler. Läuft sie schon,
   springt sie dorthin. In einer wiederholten Stelle nimmt sie den nächsten
   Durchgang ab der aktuellen Position.
 - **Tastatur:** Bring den Fokus in die Noten (Tab) und nutze die Pfeiltasten
@@ -641,8 +670,8 @@ bekommen eine Warnung.
 > Der Server prüft vor jedem Export die Rechte: Übe-Dateien gibt es nur für
 > bestätigt gemeinfreie Fassungen und für Fassungen mit einer gültigen Lizenz
 > für Übe-Audio, nie für interne Erhaltungskopien. Ohne das Recht steht
-> statt der Schaltfläche der Grund da. Jeder Export steht im Protokoll der
-> Fassung (Takte, Stimme, Modus, Format).
+> statt der Schaltfläche der Grund da. Jeder Export steht im Protokoll, nur
+> mit Tag, Exemplar und Format, ohne Konto und Namen.
 
 Der Klang ist synthetisch und ersetzt keine Einspielung. Die Dateien sind nur
 zum Üben im Chor, soweit die Rechte oder die Lizenz es erlauben. Lade sie
@@ -653,14 +682,14 @@ Stimme aus einem mit ihnen geteilten Stück oder Ausschnitt erstellen (siehe
 
 ### Eine Rückfrage stellen oder eine Aufgabe geben
 
-![Der Reiter „Fragen“ von Exemplar 2-1 mit einer offenen Rückfrage an die Chorleitung zu den Takten 5 bis 8 im Tenor II und darunter ein interner Link auf dieselbe Stelle.](../screenshots/de/task-question.png)
+![Der Reiter „Aufgaben“ von Exemplar 2-1 mit einer offenen Rückfrage an die Chorleitung zu den Takten 5 bis 8 im Tenor II und darunter ein interner Link auf dieselbe Stelle.](../screenshots/de/task-question.png)
 
 Eine Rückfrage oder Aufgabe gehört immer zu einem Exemplar und kann eine
 Stelle in den Noten nennen: Seite, Takte, Stimme und Strophe.
 
 1. Wähle in der Notenansicht die Stelle, dann **Diese Stelle** und **Neue
    Aufgabe zu dieser Stelle**, oder
-   wähle in der Seitenleiste im Reiter **Fragen** **Neue Aufgabe**.
+   wähle in der Seitenleiste im Reiter **Aufgaben** **Neue Aufgabe**.
 2. Wähle die Art (**Rückfrage**, **Prüfung** oder **Meldung**) und die Rolle,
    **Für** die sie ist (Chorleitung, Bestand, Betrieb oder Lesen).
 3. Beschreibe sie, füge die Stelle hinzu und auf Wunsch eine Kategorie, ein
@@ -677,7 +706,7 @@ Aufgaben, auch die abgeschlossenen, und lässt sich drucken.
 
 Wartet nichts, sagt **Aufgaben** das und bietet **Werkverzeichnis öffnen**
 an: Eine Aufgabe legst du immer in der Seitenleiste eines Exemplars (Reiter
-**Fragen**) oder in der Notenansicht an.
+**Aufgaben**) oder in der Notenansicht an.
 
 ### Eine Stelle in den Noten teilen
 
@@ -693,8 +722,9 @@ Notenansicht:
   Stimme hervor. Ein Link gilt höchstens sechs Monate, lässt sich jederzeit
   von der Person, die ihn erstellt hat, oder von der Archivverwaltung
   widerrufen und sagt, wenn sich die Noten seitdem geändert haben. Der
-  Server prüft bei jedem Aufruf die Rechte; Aufrufe werden ohne Namen
-  gezählt. **Links** in der Navigation zeigt alle aktiven Links und sagt bei
+  Server prüft bei jedem Aufruf die Rechte; Aufrufe interner und öffentlicher
+  Links werden ohne Namen gezählt, die von Links für Chormitglieder gar
+  nicht. **Links** in der Navigation zeigt alle aktiven Links und sagt bei
   jedem, wer ihn öffnen kann und was er teilt. Sind Links für Chormitglieder
   oder öffentliche Links eingeschaltet, heißt die Schaltfläche **Teilen …**,
   und derselbe Dialog fragt, wer den Link öffnen kann (siehe
@@ -720,8 +750,8 @@ als MusicXML im Browser ankommen.
 Archivverwaltung, Betrieb und Chorleitung teilen aus der Notenansicht (oder
 mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
 
-1. Öffne die Noten und wähle die **Hervorgehobene Stimme**; stelle bei Bedarf
-   das Tempo ein.
+1. Öffne die Noten. Für den ganzen Chor lass die **Stimme** leer: Jedes
+   Chormitglied hört dann seine eigene.
 2. Wähle **Teilen …**.
 3. Wähle unter **Wer kann den Link öffnen?** **Chormitglieder**
    (oder **Archivrollen (intern)**, **Öffentlich (ohne Anmeldung)**).
@@ -730,9 +760,9 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
    wähle **Ausschnitt (Takte)** und gib **Von Takt** und **Bis Takt** an.
    Zeigt die Notenansicht einen Bereich von Takten, beginnt der Dialog mit
    dem Ausschnitt.
-5. Prüfe Stimme, Strophe und Tempo sowie das Datum **Gültig bis** (höchstens
-   sechs Monate). **Notiz (optional)**: Die Chormitglieder sehen diese Notiz,
-   zum Beispiel „Bitte bis Donnerstag üben“.
+5. Prüfe Strophe und Tempo (der Dialog übernimmt es aus der Notenansicht)
+   sowie das Datum **Gültig bis** (höchstens sechs Monate). **Notiz (optional)**: Die Chormitglieder sehen diese Notiz,
+   zum Beispiel „Takt 17–32 mit Text, das nehmen wir uns Donnerstag vor“.
 6. Hat das Exemplar einen Scan, gibt **Scan (PDF) mitgeben** ihn ebenfalls
    mit (bei mehreren Scans wählst du einen unter **Welcher Scan?**). Wer den
    Link hat, sieht den Scan in der Seite. Wer den Scan sieht,
@@ -745,6 +775,13 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
 8. Wähle **Link erstellen** und dann **Link kopieren**, wenn du ihn
    verschicken willst. Chormitglieder finden es ohnehin unter „Mit mir
    geteilt“, bis der Link abläuft.
+
+**Übe-Auftrag:** Teile einen Ausschnitt, lass die Stimme leer und wähle das
+Tempo bewusst. Schreib genau eine Aufgabe in die erste Zeile der Notiz (nur
+sie steht in der Liste), als Ziel für die Probe, nicht als Pflicht. Lass den
+Link bis nach dem Konzert gelten und kündige ihn in der Probe an. Für
+Kinder- und Jugendchöre siehe das
+[Administrationshandbuch](administrationshandbuch.md#kinder--und-jugendchor).
 
 Ein Link für Chormitglieder ist nur für eine Fassung möglich, die **für das
 Chorportal freigegeben** ist: bestätigt gemeinfrei oder mit einer gültigen
@@ -785,7 +822,8 @@ Stück wie für einen Ausschnitt.
 **Links** in der Navigation zeigt jeden aktiven Link mit seinem Kreis
 (**Intern**, **Für Chormitglieder**, **Öffentlich**), mit dem, was er teilt
 (**Ganzes Stück** oder die Takte, dazu **mit Scan (PDF)**), seiner
-Gültigkeit und der Zahl der Aufrufe; *„Endet in … Tagen“* warnt in der
+Gültigkeit und der Zahl der Aufrufe (nicht bei Links für Chormitglieder);
+*„Endet in … Tagen“* warnt in der
 letzten Woche. Links, die in einer Woche enden, stehen in der Liste vorn
 und werden darüber gezählt; die Startseite zeigt eine Karte für die Links,
 die du verlängern kannst und die in einer Woche enden oder abgelaufen
@@ -1195,9 +1233,11 @@ der Musikfolgebogen der GEMA aufgebaut: zuerst die Veranstaltung (Titel,
 Datum, Beginn, Ort), dann je Stück Position, Signatur, Titel, Komposition,
 Text, Bearbeitung, Verlag, die **Werknummer (GEMA)** der Fassung, der
 Rechtestatus und die Dauer. Komposition, Text und Bearbeitung kommen aus dem
-Personenregister, sonst aus den Textfeldern; der Rechtestatus zählt, weil
-eine gemeinfreie Melodie in einem geschützten Satz nur für die Bearbeitung
-zählt. Die Spalten stehen in der Sprache deines Kontos. **Drucken** bietet das
+Personenregister, sonst aus den Textfeldern („Text: …“ im Feld
+„Bearbeiter / Text“ kommt in die Spalte Text). Die fünfte Zeile sagt, ob das
+Programm ein Entwurf, festgelegt, gesungen oder abgesagt ist. Signatur und
+Rechtestatus sind für euch; löscht die Spalten vor dem Versand, wenn der
+Empfänger sie nicht braucht. Die Spalten stehen in der Sprache deines Kontos. **Drucken** bietet das
 Programm, die Liste für die Konzertmappen mit Spalten zum Abhaken und die
 Notenliste, auch in Großdruck. Mit dem Modul „Stände einer Fassung“ behält
 jedes Stück den [Stand](#stände-einer-fassung), der gesungen wurde, und das
@@ -1419,7 +1459,7 @@ Konzert einmal mit Netz: Safari kann, was eine Seite behält, nach einigen
 Tagen ohne Besuch löschen, und der Start gleicht die Stücke mit dem Server
 ab. Wie bei „Mit
 mir geteilt“ gleicht jeder Start mit Netz sie mit dem Server ab, und nach
-30 Tagen ohne Netz sind sie gesperrt. Ohne das Modul speichert die
+30 Tagen ohne Netz pausieren sie, bis die Seite wieder mit Netz geöffnet wird. Ohne das Modul speichert die
 Konzertmappe nichts auf dem Gerät.
 
 Ohne Netz verfügbar wird ein Stück nur, wo die Rechte eine Kopie auf dem
@@ -1522,6 +1562,24 @@ vorhandene Bestätigung auf.
 > [!NOTE]
 > Die Rechte-Hilfen bilden deutsches Urheberrecht ab. Sie unterstützen eine
 > Entscheidung, sind aber keine Rechtsberatung.
+
+#### Wer entscheidet über die Rechte?
+
+Mit der Rolle Archivverwaltung entscheidest du für den Chor, nach bestem
+Wissen und mit den Angaben, die du hast. Name und Datum im Protokoll machen
+die Entscheidung nachvollziehbar; sie sind nicht dafür da, deine Arbeit zu
+bewerten. Kommt später etwas Neues heraus, änderst du den Status. Das ist
+kein Fehler, sondern genau so gedacht.
+
+- Wer im Verein für den Umgang mit Noten verantwortlich ist, legt der
+  Vorstand fest. Sprecht das einmal ab, am besten schriftlich, und sagt,
+  wen du bei schwierigen Fällen fragen kannst.
+- Bist du unsicher, setze **Im Zweifel: auf offen setzen**. Dann gilt
+  das Stück vorsichtshalber wie geschützt, bis jemand entscheidet.
+- Hintergrund zu Schutzfristen und Lizenzen steht im
+  [Rechtlichen Hintergrund](rechtlicher-hintergrund.md). Diese Seite ist
+  keine Rechtsberatung; bei einer echten Rechtsfrage hilft euer
+  Chorverband.
 
 ### Eine Lizenz erfassen
 
@@ -1742,29 +1800,41 @@ bleibt, wie auch immer die Datei heißt. Eine Datei, deren Name auf
 `bericht.json` endet, ist der Bericht einer Übertragung: Der Abgleich liest
 ihn als Prüfpunkte ein, statt ihn als Notendatei zu verknüpfen.
 
-### Neuzugänge und Etiketten
+### Neues Stück und Etiketten
 
 ![Das Formular „Neues Stück erfassen“: Archivmappe und Nummer mit der vorgeschlagenen nächsten freien Nummer, die daraus folgende Signatur, Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft sowie eine Schaltfläche, um eine Datei zu verknüpfen.](../screenshots/de/accession-form.png)
 
-1. **Neuzugang** → **Neues Stück erfassen**.
+1. **Neues Stück** öffnet das Formular **Neues Stück erfassen**.
 2. Wähle die Archivmappe. Die App schlägt die nächste freie Nummer vor;
    Nummern werden nie wiederverwendet, auch nicht die von ausgemusterten
    Exemplaren.
 3. Trage Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft ein;
    unter **Weitere Angaben (Bearbeitung, Verlag, Rechte, Anzahl)** stehen
    Bearbeitung, Verlag, Rechte und Anzahl. Schon beim Tippen des Titels nennt
-   das Formular die Exemplare, die vielleicht dasselbe Stück sind (gleicher
-   Titel, auch mit anderem Artikel oder Akzenten, und gleiche Komposition, wo
-   beide angegeben sind); ein Klick öffnet eines. Ob du erfasst, entscheidest
-   weiter du.
+   das Formular die Exemplare, die vielleicht dasselbe Stück sind; ein Klick
+   öffnet eines; zu **Weiteres Exemplar dieser Fassung** siehe unten.
 4. Wähle auf Wunsch mit **Datei verknüpfen (optional) …** eine Datei aus dem
    Archivordner.
-5. **Zugang erfassen**. Werk, Fassung und Exemplar werden angelegt, und das
+5. **Stück erfassen**. Werk, Fassung und Exemplar werden angelegt, und das
    Etikett kommt auf den Etikettenbogen darunter.
 
 Bestätige danach im Reiter „Rechte“ die Rechte und füge die beteiligten
 Personen hinzu. Neue Exemplare kommen nur in die **Offenen Archivmappen für
 neue Exemplare**; eröffne eine neue Archivmappe, wenn die aktuelle voll ist.
+
+**Weiteres Exemplar oder Anzahl erhöhen?** Nur Hefte nachgekauft, die zu
+den vorhandenen ins Fach kommen: Erhöhe am Exemplar **Anzahl Originale** und
+schreib Datum und Beleg in die **Begründung der Änderung**. Ein eigener
+Stapel mit eigener Signatur und eigenem Etikett, etwa Leihmaterial oder ein
+zweiter Satz an anderem Ort: **Weiteres Exemplar dieser Fassung**. An einer
+Fassung mit interner Erhaltungskopie gibt es den Knopf nicht.
+
+**Chorbücher und Sammelbände** kennt die App noch nicht als eigenen Vorgang
+(siehe Roadmap): Erfasse das Buch einmal als Exemplar mit seiner Anzahl. Für
+jeden Satz, den ihr singt, legst du ein eigenes Stück mit eigener Signatur
+an und trägst unter **Bezug zu anderen Signaturen** ein, wo es steht, etwa
+„in Chorbuch 7-3, S. 45“; die Anzahl steht nur am Buch. Inventur und
+Lizenzen verstehen diese Verbindung noch nicht.
 
 **Etiketten:** Trage Signaturen ein (durch Kommas oder Zeilenumbrüche
 getrennt; `10-70..75` steht für 10-70 bis 10-75) und wähle **Etiketten
@@ -2028,8 +2098,8 @@ gegangen sind.
 1. Öffne **Signaturlücken** (bei der Inventur unter **Bestandspflege**).
 2. Prüfe jede Lücke am Regal. Ein Hinweis unter den Lücken nennt Nummern,
    die eine Datei im Archivordner verwendet: vermutlich ein Exemplar, das
-   noch nicht im Werkverzeichnis steht; erfasse es mit **Neuzugang**, der den
-   Dateinamen berücksichtigt.
+   noch nicht im Werkverzeichnis steht. Erfasse es unter **Neues Stück**;
+   das Formular berücksichtigt den Dateinamen.
 3. **Drucken** druckt die Liste auf A4.
 
 Die Liste dient nur zur Information. Lücken werden nie aufgefüllt: Ein
@@ -2137,7 +2207,7 @@ beantwortet die Aufgaben, die an sie gerichtet sind. Sie ändert nichts.
 - Der [Jahresbericht](#auswertungen-und-jahresbericht) fasst ein Jahr für
   die Mitgliederversammlung zusammen.
 - **Links** zeigt jeden aktiven Ausschnitt-Link mit seinem Kreis, seinem
-  Ablauf und der Zahl der Aufrufe.
+  Ablauf und, außer bei Links für Chormitglieder, der Zahl der Aufrufe.
 - Der Reiter **Verlauf** eines Exemplars zeigt sein Protokoll: wer was wann
   und warum geändert hat.
 - **Jahresstände** vergleicht den eingefrorenen Stand zweier Jahre (siehe
@@ -2148,7 +2218,9 @@ beantwortet die Aufgaben, die an sie gerichtet sind. Sie ändert nichts.
 
 ![Die Auswertungen des Demo-Archivs: der Zeitraum, Links zu den Abschnitten Bestand, Rechte, Repertoire und Aufführungen, Pflege und Jahresbericht sowie die Tabelle der Kennzahlen mit einem Balken neben jeder Zahl.](../screenshots/de/statistics.png)
 
-**Auswertungen** (unter *Archiv*) steht jeder Archivrolle offen. Wähle den
+**Auswertungen** (unter *Archiv*) steht jeder Archivrolle offen, wo das
+Modul **Auswertungen und Jahresbericht** an ist (in „Standard“ aus: Bitte
+die Administration darum). Wähle den
 Zeitraum mit **Ab Jahr** und **Bis Jahr** (Voreinstellung: die letzten zehn
 Jahre); Zahlen ohne Jahr gelten für heute. Jede Zahl steht als Zahl in einer
 Tabelle; die Balken daneben dienen nur dem schnellen Vergleich.
@@ -2187,8 +2259,9 @@ die Mitgliederversammlung: eine Titelseite, das Jahr in großen Zahlen, die
 Konzerte als Zeitleiste und die Tabellen. Es entsteht in deinem Browser.
 
 > [!NOTE]
-> Offene Rechtefragen und der Bestand gelten immer für heute, weil das
-> Archiv keine früheren Stände davon aufbewahrt.
+> Offene Rechtefragen und der Bestand sind Zahlen von heute, nicht vom
+> Jahresende. Den Stand zum Jahreswechsel halten die
+> [Jahresstände](#jahresstände) fest.
 
 ## Für Chormitglieder
 
@@ -2197,7 +2270,8 @@ Links für Chormitglieder eingeschaltet hat, sehen sie nur die Seite **Mit
 mir geteilt** mit den Stücken und Ausschnitten, die mit dem Chor geteilt
 sind. Zum Weitergeben an den Chor gibt es die einseitige
 [Anleitung für Chormitglieder](fuer-chormitglieder.md). Siehst du Cantoria
-gar nicht, lies [Kein Zugang zum Notenarchiv](#kein-zugang-zum-notenarchiv).
+gar nicht oder nur „Noch nicht freigeschaltet“, lies
+[Kein Zugang zum Notenarchiv](#kein-zugang-zum-notenarchiv).
 
 ### Mit mir geteilt
 
@@ -2230,14 +2304,14 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
    durch die Noten scrollst. **Stimme, Takte und Üben** zeigt oder verbirgt
    die Einstellungen; auf dem Handy sind sie zuerst verborgen. Sie stehen in
    drei Gruppen, in der Reihenfolge, in der man sie meist braucht:
-   - **Meine Stimme**: Wähle unter **Hervorgehobene Stimme** deine Stimme
-     und unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**
-     oder **Nur diese Stimme**.
+   - **Meine Stimme**: Wähle deine Stimme und dann **Lauter**, **Allein**,
+     **Ohne** (die anderen Stimmen, zum Singen deiner Stimme wie in der
+     Probe) oder **Alle gleich**.
    - **Takte und Tempo**: Gib **Von Takt** und **Bis Takt** an und wähle
      **Takte zeigen**; **Schleife** spielt die gezeigten Takte immer wieder,
-     **Alle Takte** zeigt wieder alles. Darunter das Tempo und der
-     **Einzähler**, der einen oder zwei Takte vor der Musik klickt, und die
-     gemerkten Stellen.
+     **Alle Takte** zeigt wieder alles. Direkt darunter die **Gemerkten
+     Stellen**, dann das Tempo und der **Einzähler**, der einen Takt
+     (anfangs) oder zwei Takte vor der Musik klickt.
    - **Mehr zum Üben** (zuerst eingeklappt): Anfangstöne, Metronom,
      Transponieren, Mischpult, Text, deine Tonhöhe und Selbst aufnehmen; sie arbeiten wie in der Notenansicht (siehe
      [So übst du mit Anfangstönen, Metronom, Tonhöhe, Mischpult, Stellen und Aufnahmen](#so-übst-du-mit-anfangstönen-metronom-tonhöhe-mischpult-stellen-und-aufnahmen)).
@@ -2251,15 +2325,16 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
 4. **Textverweis** und **Beschreibung des Stücks** (oder **des
    Ausschnitts**) beschreiben es in Worten.
 5. Wo Übe-Dateien angeboten werden (**Übe-Dateien: ja**): Stelle unter
-   **Stimme, Takte und Üben** die Stimme und „Stimme betont“ oder „Nur diese
-   Stimme“ ein, dann unter **Übe-Datei** das Format **WAV (Audio)** oder
-   **MIDI** und **Übe-Datei erstellen**. Die Datei umfasst die gezeigten
-   Takte; sie entsteht in deinem Browser, und jede Übe-Datei wird im
-   Protokoll des Notenarchivs festgehalten.
+   **Stimme, Takte und Üben** die Stimme und **Lauter**, **Allein**
+   oder **Ohne** ein, dann unter **Übe-Datei** das Format **WAV
+   (Audio)** oder **MIDI** und **Übe-Datei erstellen**. Die Datei umfasst
+   die gezeigten Takte; sie entsteht in deinem Browser. Das Protokoll hält
+   nur Tag, Exemplar und Format fest.
 
 Dein Browser merkt sich das Tempo, **Transponieren**, **Metronom**, das
-**Mischpult** und die Stellen jedes Stücks, auch für einen neuen Link zum
-selben Stück.
+**Mischpult**, wie die Stimmen klingen, und die Stellen jedes Stücks, auch
+für einen neuen Link zum selben Stück. Ist ein Stück transponiert oder das
+Mischpult verändert, sagt es die Leiste; **Zurücksetzen** stellt es zurück.
 
 ### Üben ohne Netz
 
@@ -2285,8 +2360,9 @@ Es geht im Browser.
    Abspielen, Einzähler, Metronom, Transponieren, Mischpult, Stellen, Text
    und Selbst aufnehmen gehen alle; **Übe-Datei** braucht ein Netz.
 4. Jeder Start mit Netz gleicht die Stücke ab: Abgelaufene oder widerrufene
-   Links verschwinden vom Gerät. Nach 30 Tagen ohne Netz sind die Stücke
-   gesperrt, bis du die Seite einmal mit Netz öffnest.
+   Links verschwinden vom Gerät. Nach 30 Tagen ohne Netz pausieren die
+   Stücke (**Ohne Netz pausiert**), bis du die Seite einmal mit Netz
+   öffnest; dann geht es sofort weiter.
 5. **Ohne Netz**, unten auf der Seite, zeigt, wie viele Stücke verfügbar
    sind und wie viel Platz sie belegen. Cantoria legt sie in diesem Browser
    auf diesem Gerät ab; ein anderer Browser sieht sie nicht. **Alles auf
@@ -2333,12 +2409,14 @@ ist. Probleme der Einrichtung stehen im
 ### Kein Zugang zum Notenarchiv
 
 *„Du hast keinen Zugang zum Notenarchiv.“* Dein Konto hat keine Rolle im
-Notenarchiv; die App oder die Seite „Noch kein Zugang“ sagt dir das. Rollen
-hängen an Nextcloud-Gruppen, nicht an Personen. Bitte die Administration,
-dein Konto in die Gruppe deiner Rolle aufzunehmen (siehe das
+Notenarchiv. Bitte die Administration, dein Konto in die Gruppe deiner
+Rolle aufzunehmen
+(siehe das
 [Administrationshandbuch](administrationshandbuch.md#2-rollen-und-gruppen)).
-Chormitglieder haben keine Rolle: Sie sehen nur **Mit mir geteilt**,
-und das nur, solange Links für Chormitglieder eingeschaltet sind.
+Chormitglieder brauchen keine Rolle im Notenarchiv, nur die Gruppe der
+Chormitglieder: „Noch nicht freigeschaltet“ heißt, sie fehlt, „Gerade
+ausgeschaltet“, die Links für Chormitglieder sind aus. Beides klärt die
+Chorleitung.
 
 ### „Die Noten können nicht angezeigt werden“
 
@@ -2502,4 +2580,4 @@ Jahresstände und die Auswertungen. Ein Programm druckt als Programm, als
 Konzertmappenliste mit Spalten zum Abhaken oder als Notenliste; Programme,
 Auswertungen und der Jahresbericht auch in großer Schrift. Etiketten drucken
 auf Etikettenbögen (siehe
-[Neuzugänge und Etiketten](#neuzugänge-und-etiketten)).
+[Neues Stück und Etiketten](#neues-stück-und-etiketten)).

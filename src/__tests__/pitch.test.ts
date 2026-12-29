@@ -7,7 +7,7 @@ import type { PlayEvent, Timeline } from '../score/timeline.ts'
 import type { Voice } from '../score/voices.ts'
 
 import { describe, expect, it } from 'vitest'
-import { detectPitch, frequencyToMidi, listeningProblem, nearOctave, pitchRange, settledTargetAt, steadyPitch, targetAt, targetNotes, tuningOf } from '../score/pitch.ts'
+import { addReading, detectPitch, FIRST_READINGS, frequencyToMidi, listeningProblem, nearOctave, NO_READINGS, pitchRange, settledTargetAt, steadyPitch, targetAt, targetNotes, tuningOf } from '../score/pitch.ts'
 
 const RATE = 48000
 
@@ -105,7 +105,9 @@ describe('how it is sung', () => {
 		expect(nearOctave(75, 69)).toBe(63)
 		expect(tuningOf(57.2, 69)).toEqual({ cents: 20, tuning: 'in-tune' })
 		expect(tuningOf(68.5, 69)).toEqual({ cents: -50, tuning: 'bit-low' })
-		expect(tuningOf(69.8, 69)).toEqual({ cents: 80, tuning: 'bit-high' })
+		expect(tuningOf(69.4, 69)).toEqual({ cents: 40, tuning: 'bit-high' })
+		// "just" ends at 50 cents: a half tone off is another tone (review of 29 December 2026, PD9)
+		expect(tuningOf(69.8, 69)).toEqual({ cents: 80, tuning: 'high' })
 		expect(tuningOf(71, 69)).toEqual({ cents: 200, tuning: 'high' })
 		expect(tuningOf(66, 69)).toEqual({ cents: -300, tuning: 'low' })
 	})
@@ -126,6 +128,56 @@ describe('words without judging the onset (review of 4 December 2026, P1)', () =
 		expect(settledTargetAt(notes, 1.05)).toBeNull()
 		expect(settledTargetAt(notes, 1.3)).toBe(62)
 		expect(settledTargetAt(notes, 3)).toBeNull()
+	})
+
+	it('waits for the onset in real time, not in seconds of the score (review of 29 December 2026, T13)', () => {
+		// at half the tempo 0.1 s of the score are 0.2 s of real time
+		expect(settledTargetAt(notes, 0.15, 1)).toBeNull()
+		expect(settledTargetAt(notes, 0.15, 0.5)).toBe(60)
+		// at double tempo the onset lasts 0.4 s of the score
+		expect(settledTargetAt(notes, 0.3, 2)).toBeNull()
+		expect(settledTargetAt(notes, 0.45, 2)).toBe(60)
+	})
+
+	it('keeps the readings over a short gap and starts anew after silence (P2)', () => {
+		let readings = NO_READINGS
+		readings = addReading(readings, 60, 0)
+		readings = addReading(readings, 60.1, 40)
+		// a consonant: no pitch for 120 ms
+		readings = addReading(readings, null, 80)
+		readings = addReading(readings, null, 120)
+		readings = addReading(readings, null, 160)
+		expect(readings.pitches).toEqual([60, 60.1])
+		readings = addReading(readings, 59.9, 200)
+		expect(readings.count).toBe(3)
+		// 250 ms without a tone: the voice has stopped
+		readings = addReading(readings, null, 450)
+		expect(readings).toEqual(NO_READINGS)
+	})
+
+	it('counts the readings since the own onset, so a late entry is not judged at once (P2)', () => {
+		let readings = NO_READINGS
+		for (let i = 0; i < FIRST_READINGS - 1; i++) {
+			readings = addReading(readings, 62, i * 40)
+		}
+		expect(readings.count).toBeLessThan(FIRST_READINGS)
+		readings = addReading(readings, 62, 200)
+		expect(readings.count).toBe(FIRST_READINGS)
+	})
+
+	it('changes a word only 5 cents past a border, so it does not flicker (P2)', () => {
+		// 33 cents: past the border of 30, but on the note before
+		expect(tuningOf(69.33, 69, 'in-tune').tuning).toBe('in-tune')
+		expect(tuningOf(69.36, 69, 'in-tune').tuning).toBe('bit-high')
+		// back below 30, but not yet below 25
+		expect(tuningOf(69.28, 69, 'bit-high').tuning).toBe('bit-high')
+		expect(tuningOf(69.24, 69, 'bit-high').tuning).toBe('in-tune')
+		// the border of 50 the same way
+		expect(tuningOf(69.53, 69, 'bit-high').tuning).toBe('bit-high')
+		expect(tuningOf(69.47, 69, 'high').tuning).toBe('high')
+		expect(tuningOf(68.44, 69, 'bit-low').tuning).toBe('low')
+		// without a word before, the borders themselves
+		expect(tuningOf(69.33, 69).tuning).toBe('bit-high')
 	})
 
 	it('takes the middle of the last readings, so vibrato and stray readings do not jump', () => {

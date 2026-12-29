@@ -72,19 +72,19 @@ describe('new since the last visit (U24)', () => {
 	const t0 = Date.UTC(2026, 10, 3, 18)
 
 	it('marks nothing at the first visit and the pieces added since at the next', () => {
-		expect(newSinceLastVisit([link('a'), link('b')], 'anna', t0)).toEqual(new Set())
+		expect(newSinceLastVisit([link('a'), link('b')], 'anna', t0).pieces).toEqual(new Set())
 		const later = t0 + 3 * 24 * 3600 * 1000
-		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', later)).toEqual(new Set(['c']))
-		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', later + 2 * VISIT_MS), 'the visit after that').toEqual(new Set())
+		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', later).pieces).toEqual(new Set(['c']))
+		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', later + 2 * VISIT_MS).pieces, 'the visit after that').toEqual(new Set())
 	})
 
 	it('keeps the marks while one visit lasts, also after a reload', () => {
 		newSinceLastVisit([link('a')], 'anna', t0)
 		const next = t0 + 7 * 24 * 3600 * 1000
-		expect(newSinceLastVisit([link('a'), link('b')], 'anna', next)).toEqual(new Set(['b']))
-		expect(newSinceLastVisit([link('a'), link('b')], 'anna', next + 10 * 60 * 1000), 'a reload ten minutes later').toEqual(new Set(['b']))
-		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', next + 20 * 60 * 1000)).toEqual(new Set(['b', 'c']))
-		expect(newSinceLastVisit([link('a'), link('c')], 'anna', next + 30 * 60 * 1000), 'an expired link is gone').toEqual(new Set(['c']))
+		expect(newSinceLastVisit([link('a'), link('b')], 'anna', next).pieces).toEqual(new Set(['b']))
+		expect(newSinceLastVisit([link('a'), link('b')], 'anna', next + 10 * 60 * 1000).pieces, 'a reload ten minutes later').toEqual(new Set(['b']))
+		expect(newSinceLastVisit([link('a'), link('b'), link('c')], 'anna', next + 20 * 60 * 1000).pieces).toEqual(new Set(['b', 'c']))
+		expect(newSinceLastVisit([link('a'), link('c')], 'anna', next + 30 * 60 * 1000).pieces, 'an expired link is gone').toEqual(new Set(['c']))
 	})
 
 	it('remembers marks, not the addresses of the links, and keeps two accounts apart', () => {
@@ -99,8 +99,28 @@ describe('new since the last visit (U24)', () => {
 		expect(linkMark(token)).toMatch(/^[0-9a-f]{16}$/)
 		expect(linkMark(token)).not.toBe(linkMark(token.replace('xy', 'xz')))
 
-		expect(newSinceLastVisit([link(token), link('other')], 'bert', t0 + 1), 'the first visit of another account on the device').toEqual(new Set())
-		expect(newSinceLastVisit([link(token), link('other')], 'anna', t0 + 2 * VISIT_MS)).toEqual(new Set(['other']))
+		expect(newSinceLastVisit([link(token), link('other')], 'bert', t0 + 1).pieces, 'the first visit of another account on the device').toEqual(new Set())
+		expect(newSinceLastVisit([link(token), link('other')], 'anna', t0 + 2 * VISIT_MS).pieces).toEqual(new Set(['other']))
+	})
+
+	it('marks a link whose note is new or changed, apart from new pieces (review of 29 December 2026, round 2, PD8)', () => {
+		const noted = (token: string, note: string | null) => ({ ...link(token), note })
+		newSinceLastVisit([noted('a', null), noted('b', 'Bis Donnerstag: T. 1–8')], 'anna', t0)
+		const next = t0 + 7 * 24 * 3600 * 1000
+		const result = newSinceLastVisit([noted('a', 'Einsatz Alt in T. 17'), noted('b', 'Bis Donnerstag: T. 9–16'), noted('c', 'Neu im Programm')], 'anna', next)
+		expect(result.pieces).toEqual(new Set(['c']))
+		expect(result.notes).toEqual(new Set(['a', 'b']))
+		expect(newSinceLastVisit([noted('a', 'Einsatz Alt in T. 17'), noted('b', 'Bis Donnerstag: T. 9–16'), noted('c', 'Neu im Programm')], 'anna', next + 2 * VISIT_MS).notes, 'the visit after that').toEqual(new Set())
+		// the note is kept as a mark only, not as text
+		expect(Object.values(window.localStorage).join('')).not.toContain('Einsatz')
+	})
+
+	it('counts no note as new after an update from a version that remembered no notes', () => {
+		const key = 'cantoria.member.seen.x'
+		newSinceLastVisit([link('a')], 'anna', t0)
+		const stored = Object.keys(window.localStorage).find((candidate) => candidate.startsWith('cantoria.member.seen.')) ?? key
+		window.localStorage.setItem(stored, JSON.stringify({ seen: [linkMark('a')], fresh: [], at: t0 }))
+		expect(newSinceLastVisit([{ ...link('a'), note: 'Alt: T. 5' }], 'anna', t0 + 2 * VISIT_MS).notes).toEqual(new Set())
 	})
 
 	it('forgets everything with "Delete everything on this device", and works without storage', () => {
@@ -109,9 +129,9 @@ describe('new since the last visit (U24)', () => {
 		window.localStorage.setItem('cantoria.zoom', '3')
 		forgetVisits()
 		expect(Object.keys(window.localStorage)).toEqual(['cantoria.zoom'])
-		expect(newSinceLastVisit([link('a'), link('b')], 'anna', t0 + 2 * VISIT_MS), 'a first visit again').toEqual(new Set())
+		expect(newSinceLastVisit([link('a'), link('b')], 'anna', t0 + 2 * VISIT_MS).pieces, 'a first visit again').toEqual(new Set())
 
 		window.localStorage.setItem(Object.keys(window.localStorage).find((key) => key.startsWith('cantoria.member.seen.'))!, '{broken')
-		expect(newSinceLastVisit([link('a')], 'anna', t0 + 4 * VISIT_MS), 'a damaged entry counts as a first visit').toEqual(new Set())
+		expect(newSinceLastVisit([link('a')], 'anna', t0 + 4 * VISIT_MS).pieces, 'a damaged entry counts as a first visit').toEqual(new Set())
 	})
 })

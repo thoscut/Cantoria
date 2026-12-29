@@ -11,14 +11,14 @@
  * for when the switch goes on and released when it goes off; nothing is
  * kept or scored (score/pitch.ts).
  */
-import type { SungPoint, TargetNote, Tuning } from '../score/pitch.ts'
+import type { Readings, SungPoint, TargetNote, Tuning } from '../score/pitch.ts'
 
 import { getLanguage } from '@nextcloud/l10n'
 import { t } from '../l10n.ts'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import { midiPitchName } from '../score/practising.ts'
-import { listeningProblem, nearOctave, pitchRange, PitchListener, settledTargetAt, steadyPitch, targetAt, tuningOf } from '../score/pitch.ts'
+import { addReading, FIRST_READINGS, listeningProblem, nearOctave, NO_READINGS, pitchRange, PitchListener, settledTargetAt, steadyPitch, targetAt, tuningOf } from '../score/pitch.ts'
 import { problemOf } from '../score/recording.ts'
 
 const props = defineProps<{
@@ -28,6 +28,8 @@ const props = defineProps<{
 	position: number
 	/** whether the playback is running */
 	playing: boolean
+	/** tempo of the playback, 1 = 100 % */
+	rate?: number
 	/** name of the focus voice, null without one */
 	voiceLabel: string | null
 	/** key signature of the sound, for the names of the tones */
@@ -55,9 +57,10 @@ const HEIGHT = 120
 
 const listener = props.part === 'display' ? new PitchListener() : null
 const sung = ref<number | null>(null)
-/** The last readings for the words, so that they do not jump (P1) */
-const recent = shallowRef<number[]>([])
-const STEADY_READINGS = 5
+/** The last readings for the words, so that they do not jump (P1, P2) */
+const readings = shallowRef<Readings>(NO_READINGS)
+/** Where the voice lies next to the tone, null while there are no words */
+const tuning = ref<Tuning | null>(null)
 const history = shallowRef<SungPoint[]>([])
 const listening = ref(false)
 let frame = 0
@@ -94,12 +97,24 @@ function tick(now: number): void {
 	}
 	lastRead = now
 	sung.value = listener.read()
-	recent.value = sung.value === null ? [] : [...recent.value, sung.value].slice(-STEADY_READINGS)
+	readings.value = addReading(readings.value, sung.value, now)
+	judge()
 	if (!props.playing) {
 		return
 	}
 	const kept = history.value.filter((point) => point.time >= props.position - PAST && point.time <= props.position)
 	history.value = [...kept, { time: props.position, pitch: sung.value }]
+}
+
+/**
+ * Where the voice lies next to the tone: only after the own onset and the
+ * onset of the tone, and with the word shown before, so that it does not
+ * flicker (review of 29 December 2026, P2).
+ */
+function judge(): void {
+	const steady = readings.value.count >= FIRST_READINGS ? steadyPitch(readings.value.pitches) : null
+	const settled = settledTargetAt(props.notes, props.position, props.rate ?? 1)
+	tuning.value = steady === null || settled === null ? null : tuningOf(steady, settled, tuning.value).tuning
 }
 
 /** Ask for the microphone and start reading the pitch. */
@@ -135,7 +150,8 @@ async function listen(): Promise<void> {
 function silence(quiet = false): void {
 	cancelAnimationFrame(frame)
 	sung.value = null
-	recent.value = []
+	readings.value = NO_READINGS
+	tuning.value = null
 	if (listener && listening.value) {
 		listener.stop()
 		listening.value = false
@@ -200,14 +216,18 @@ const dot = computed(() => sung.value === null ? null : y(drawnPitch(sung.value,
 const german = getLanguage().toLowerCase().startsWith('de')
 const nameOf = (pitch: number) => midiPitchName(Math.round(pitch), props.fifths, german)
 
-// Words that describe, not judge: where the voice is next to the tone,
-// without a number of cents (review of 4 December 2026, P1)
+// Words that describe, not judge: where the voice lies next to the tone,
+// without a number of cents (review of 4 December 2026, P1). A place, not
+// a comparative: "higher" reads as the call to sing higher (review of
+// 29 December 2026, P1). No arrow beside them: an arrow reads as a place
+// and as an instruction at once; the line in the display shows the place
+// (review of 29 December 2026, round 2, P1, D1, T14).
 const TUNINGS: Record<Tuning, () => string> = {
 	'in-tune': () => t('cantoria', 'on the note'),
-	'bit-high': () => t('cantoria', 'a little higher'),
-	'bit-low': () => t('cantoria', 'a little lower'),
-	high: () => t('cantoria', 'higher'),
-	low: () => t('cantoria', 'lower'),
+	'bit-high': () => t('cantoria', 'just above'),
+	'bit-low': () => t('cantoria', 'just below'),
+	high: () => t('cantoria', 'above'),
+	low: () => t('cantoria', 'below'),
 }
 
 /** In words: the tone to sing, the sung one and where it lies */
@@ -216,17 +236,16 @@ const words = computed(() => {
 	const goal = target.value === null
 		? t('cantoria', '{voice}: rest', { voice })
 		: t('cantoria', '{voice}: {tone}', { voice, tone: nameOf(target.value) })
-	const steady = steadyPitch(recent.value)
+	const steady = steadyPitch(readings.value.pitches)
 	if (steady === null) {
-		return `${goal} · ${t('cantoria', 'You: –')}`
+		return `${goal} · ${t('cantoria', 'You: (nothing heard)')}`
 	}
 	const you = t('cantoria', 'You: {tone}', { tone: nameOf(steady) })
-	// No words in the onset of a tone: the voice is still finding it
-	const settled = settledTargetAt(props.notes, props.position)
-	if (target.value === null || settled === null) {
+	// No words in the onset of a tone or of the voice: it is still finding it
+	if (target.value === null || tuning.value === null) {
 		return `${goal} · ${you}`
 	}
-	return `${goal} · ${you}, ${TUNINGS[tuningOf(steady, settled).tuning]()}`
+	return `${goal} · ${you}, ${TUNINGS[tuning.value]()}`
 })
 </script>
 
@@ -237,10 +256,18 @@ const words = computed(() => {
 				? t('cantoria', 'Show my pitch ({voice})', { voice: voiceLabel })
 				: t('cantoria', 'Show my pitch') }}
 		</NcCheckboxRadioSwitch>
+		<!-- two sentences at most: before switching on what it uses, once on what helps;
+		     the headphones are said once above the pitch and the recording, also while
+		     the pitch is on (review of 29 December 2026, round 2, P6, D12; round 3, P10) -->
 		<p class="practice-pitch__hint">
-			{{ voiceLabel
-				? t('cantoria', 'Uses the microphone while it is on. The pitch is found in this browser; nothing is recorded or kept. Use headphones.')
-				: t('cantoria', 'Choose a focus voice to compare your pitch with it.') }}
+			<template v-if="voiceLabel && shown">
+				{{ t('cantoria', 'The line sways with vibrato and at the start of a tone; that is normal. Other voices in the room disturb the display.') }}
+			</template>
+			<template v-else>
+				{{ voiceLabel
+					? t('cantoria', 'Uses the microphone while it is on; nothing is recorded or kept.')
+					: t('cantoria', 'Choose a voice to compare your pitch with it.') }}
+			</template>
 		</p>
 		<p v-if="problem" class="practice-pitch__hint">
 			{{ problem }}

@@ -137,6 +137,12 @@ class CopyAssistantService {
 	 * rights status defaults to `open`; accession date and origin are written
 	 * into the notes of the version.
 	 *
+	 * With `version_id`, the copy is a further copy of that existing version:
+	 * no work or version is created, title and composer are not needed (and
+	 * ignored), the fields of the version are refused, a version marked as
+	 * internal preservation copy is refused, and the accession note is added
+	 * to the notes of that version.
+	 *
 	 * @param array<array-key, mixed> $data field => value (request data)
 	 * @return array<string, mixed> ids, shelf mark and label data
 	 */
@@ -144,10 +150,31 @@ class CopyAssistantService {
 		$this->roles->requireRole($uid, [Roles::LIBRARIAN]);
 		$data = Input::values($data);
 		$allowed = ['binder', 'number', 'title', 'composer', 'arranger_text', 'title_source', 'accession_date', 'origin', 'rights_status',
-			'version_kind', 'kind', 'pages', 'originals_count', 'copies_count', 'notes', 'publisher'];
+			'version_kind', 'kind', 'pages', 'originals_count', 'copies_count', 'notes', 'publisher', 'version_id'];
 		foreach (array_keys($data) as $field) {
 			if (!in_array($field, $allowed, true)) {
 				throw new InvalidInputException('Unknown field: %s', [$field]);
+			}
+		}
+		$target = null;
+		$versionId = self::int($data['version_id'] ?? null, 'Version', 1, PHP_INT_MAX);
+		if ($versionId !== null) {
+			try {
+				$target = $this->versions->find($versionId);
+			} catch (DoesNotExistException) {
+				throw new NotFoundException('Not found.');
+			}
+			// The copy would become a preservation copy too and vanish for the
+			// singers, also a bought print (review of 29 December 2026, round 3, E3, T4).
+			if ($target->getPreservationCopy() === true) {
+				throw new InvalidInputException('An internal preservation copy gets no further copies. Enter the new copy as a new piece.');
+			}
+			// The fields of the version stay as they are: say so instead of dropping them.
+			foreach (['rights_status' => 'rights_status', 'version_kind' => 'kind', 'arranger_text' => 'arranger_text', 'publisher' => 'publisher'] as $key => $field) {
+				if (($data[$key] ?? null) !== null && $data[$key] !== '') {
+					throw new InvalidInputException('"%s" belongs to the version and cannot be given for a further copy.',
+						[Fields::all()[Fields::VERSION][$field]['label']]);
+				}
 			}
 		}
 		$open = $this->openBinders();
@@ -170,6 +197,9 @@ class CopyAssistantService {
 		$origin = self::text($data['origin'] ?? null, ['label' => 'Origin', 'max' => 1000]);
 		$accession = Input::text($data['accession_date'] ?? null, 'Accession date');
 		$required = ['Title' => $title, 'Composer' => $composer, 'Title source' => $titleSource, 'Accession date' => $accession, 'Origin' => $origin];
+		if ($target !== null) {
+			unset($required['Title'], $required['Composer']);
+		}
 		foreach ($required as $label => $value) {
 			if ($value === null || $value === '') {
 				throw new InvalidInputException('Please fill in "%s".', [$label]);
@@ -200,31 +230,47 @@ class CopyAssistantService {
 
 		$now = $this->time->getTime();
 		$shelfmark = $binder . '-' . $number;
+		if ($target !== null) {
+			// several copies share the notes of the version: say which one came in
+			$notes = $shelfmark . ': ' . $notes;
+		}
 		$sortOrder = 0;
 		foreach ($this->copies->findAll() as $existing) {
 			$sortOrder = max($sortOrder, $existing->getSortOrder());
 		}
 		$operation = $this->audit->newOperation();
+		$oldNotes = null;
+		$newNotes = null;
 		$this->db->beginTransaction();
 		try {
-			$newWork = new Work();
-			$newWork->setTitle($title);
-			$newWork->setComposer($composer);
-			$newWork->setCreated($now);
-			$newWork->setModified($now);
-			$newWork = $this->works->insert($newWork);
+			if ($target !== null) {
+				$oldNotes = $target->getNotes();
+				$newNotes = ($oldNotes === null || $oldNotes === '' ? '' : $oldNotes . "\n") . $notes;
+				$target->setNotes($newNotes);
+				$target->setModified($now);
+				$newVersion = $this->versions->update($target);
+				$workId = $newVersion->getWorkId();
+			} else {
+				$newWork = new Work();
+				$newWork->setTitle($title);
+				$newWork->setComposer($composer);
+				$newWork->setCreated($now);
+				$newWork->setModified($now);
+				$newWork = $this->works->insert($newWork);
 
-			$newVersion = new WorkVersion();
-			$newVersion->setWorkId($newWork->getId());
-			$newVersion->setValue('kind', $versionKind);
-			$newVersion->setValue('arranger_text', $arranger);
-			$newVersion->setValue('publisher', $publisher);
-			$newVersion->setValue('rights_status', $rightsStatus);
-			$newVersion->setValue('preservation_copy', false);
-			$newVersion->setValue('notes', $notes);
-			$newVersion->setCreated($now);
-			$newVersion->setModified($now);
-			$newVersion = $this->versions->insert($newVersion);
+				$newVersion = new WorkVersion();
+				$newVersion->setWorkId($newWork->getId());
+				$newVersion->setValue('kind', $versionKind);
+				$newVersion->setValue('arranger_text', $arranger);
+				$newVersion->setValue('publisher', $publisher);
+				$newVersion->setValue('rights_status', $rightsStatus);
+				$newVersion->setValue('preservation_copy', false);
+				$newVersion->setValue('notes', $notes);
+				$newVersion->setCreated($now);
+				$newVersion->setModified($now);
+				$newVersion = $this->versions->insert($newVersion);
+				$workId = $newWork->getId();
+			}
 
 			$newCopy = new Copy();
 			$newCopy->setVersionId($newVersion->getId());
@@ -243,8 +289,12 @@ class CopyAssistantService {
 			$newCopy->setModified($now);
 			$newCopy = $this->copies->insert($newCopy);
 
-			$this->audit->record($operation, $uid, Fields::WORK, $newWork->getId(), 'created', 'title', null, $title, 'accession');
-			$this->audit->record($operation, $uid, Fields::VERSION, $newVersion->getId(), 'created', 'rights_status', null, $rightsStatus, 'accession');
+			if ($target !== null) {
+				$this->audit->record($operation, $uid, Fields::VERSION, $newVersion->getId(), 'changed', 'notes', $oldNotes, $newNotes, 'accession');
+			} else {
+				$this->audit->record($operation, $uid, Fields::WORK, $workId, 'created', 'title', null, $title, 'accession');
+				$this->audit->record($operation, $uid, Fields::VERSION, $newVersion->getId(), 'created', 'rights_status', null, $rightsStatus, 'accession');
+			}
 			$this->audit->record($operation, $uid, Fields::COPY, $newCopy->getId(), 'created', 'shelfmark', null, $shelfmark, 'accession');
 			if ($fileId !== null) {
 				$this->link($newCopy, $fileId, $uid, $operation);
@@ -260,7 +310,7 @@ class CopyAssistantService {
 			$this->db->rollBack();
 			throw $e;
 		}
-		return ['copyId' => $newCopy->getId(), 'versionId' => $newVersion->getId(), 'workId' => $newWork->getId(),
+		return ['copyId' => $newCopy->getId(), 'versionId' => $newVersion->getId(), 'workId' => $workId,
 			'shelfmark' => $shelfmark, 'label' => $this->labels([$newCopy->getId()])[0] ?? null];
 	}
 

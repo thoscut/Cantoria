@@ -100,6 +100,26 @@ export function practiceParts(voices: Voice[], labelOf: (voice: Voice) => string
 }
 
 /**
+ * The name of a file's part in the file name: the voice with the way it
+ * plays where the name alone would mislead, so that the file without the
+ * tenor is not called "Tenor" (review of 29 December 2026, T4).
+ *
+ * @param part - the file
+ * @param words - translated names
+ * @param words.solo - the voice alone, e.g. "Tenor alone"
+ * @param words.without - all but the voice, e.g. "Without Tenor"
+ */
+export function partFileLabel(part: PracticePart, words: { solo: (voice: string) => string, without: (voice: string) => string }): string {
+	if (part.voice === null) {
+		return part.label
+	}
+	if (part.mode === 'without') {
+		return words.without(part.label)
+	}
+	return part.mode === 'solo' ? words.solo(part.label) : part.label
+}
+
+/**
  * Gain of every voice member key in a file, as during playback.
  *
  * @param part - the file

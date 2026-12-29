@@ -23,8 +23,12 @@ export interface LyricSyllable {
 	start: number
 	/** index into timeline.measures */
 	slot: number
+	/** index of the measure in the score, the same with any range shown */
+	measure: number
 	/** the last syllable of a word (a space follows) */
 	wordEnd: boolean
+	/** the first syllable of a word; false for the rest of a word from the measure before */
+	wordStart?: boolean
 }
 
 /** Measures per line when reading along */
@@ -95,7 +99,7 @@ export function lyricSyllables(model: Pick<ScoreModel, 'notesByMeasure'>, timeli
 			continue
 		}
 		lastStart = event.start
-		syllables.push({ text: syllable.text, start: event.start, slot, wordEnd: syllable.wordpos === '' || syllable.wordpos === 's' || syllable.wordpos === 't' })
+		syllables.push({ text: syllable.text, start: event.start, slot, measure: timeline.measures[slot]?.index ?? slot, wordEnd: syllable.wordpos === '' || syllable.wordpos === 's' || syllable.wordpos === 't', wordStart: syllable.wordpos === '' || syllable.wordpos === 's' || syllable.wordpos === 'i' })
 	}
 	return syllables
 }
@@ -134,35 +138,109 @@ export function currentSyllable(syllables: LyricSyllable[], time: number): numbe
 	return found
 }
 
-/** Steps of the learning mode: 0 all letters … 3 only the first letter of each word */
+/**
+ * Whether a syllable starts a word: after the end of a word, or as the first
+ * of the list when it is not the rest of a word.
+ *
+ * @param syllables - in playing order
+ * @param index - of the syllable
+ */
+function startsWord(syllables: LyricSyllable[], index: number): boolean {
+	return index === 0 ? syllables[0].wordStart !== false : syllables[index - 1].wordEnd
+}
+
+/**
+ * For each measure of the score, the number of words that start before it,
+ * counted along the whole piece without repeats: the first pass of each
+ * measure.
+ *
+ * @param syllables - of the whole piece, in playing order
+ */
+export function wordsBefore(syllables: LyricSyllable[]): number[] {
+	const counts: number[] = []
+	const firstSlot = new Map<number, number>()
+	syllables.forEach((syllable, index) => {
+		if (!firstSlot.has(syllable.measure)) {
+			firstSlot.set(syllable.measure, syllable.slot)
+		}
+		if (firstSlot.get(syllable.measure) === syllable.slot && startsWord(syllables, index)) {
+			counts[syllable.measure] = (counts[syllable.measure] ?? 0) + 1
+		}
+	})
+	const before: number[] = []
+	let sum = 0
+	for (let measure = 0; measure <= counts.length; measure++) {
+		before.push(sum)
+		sum += counts[measure] ?? 0
+	}
+	return before
+}
+
+/**
+ * The number of the word of each syllable, for "every second word
+ * missing": the words of the whole piece before its measure, plus its
+ * place in the measure. So the words take turns, also with two or four
+ * words in a measure, and the same words are missing in the whole piece
+ * and in a range or loop that starts anywhere (review of 29 December 2026,
+ * round 2, PD6; round 3, PD1). A syllable within a word keeps the number
+ * of its word.
+ *
+ * @param syllables - in playing order
+ * @param before - from wordsBefore() for the whole piece; without, the syllables are the whole piece
+ */
+export function wordNumbers(syllables: LyricSyllable[], before: number[] = wordsBefore(syllables)): number[] {
+	let word = 0
+	let inSlot = 0
+	let slot = -1
+	return syllables.map((syllable, index) => {
+		if (syllable.slot !== slot) {
+			slot = syllable.slot
+			inSlot = 0
+		}
+		const first = before[syllable.measure] ?? before[before.length - 1] ?? 0
+		if (startsWord(syllables, index)) {
+			word = first + inSlot
+			inSlot++
+		} else if (index === 0) {
+			// the rest of a word from the measure before
+			word = first - 1
+		}
+		return word
+	})
+}
+
+/**
+ * Steps of the learning mode, from reading to recalling (review of
+ * 29 December 2026, PD6): 0 the whole text, 1 every second word missing,
+ * 2 only the first letter of each word, 3 no text, only a mark per
+ * syllable in the rhythm.
+ */
 export const MASK_STEPS = 3
 
 const LETTER = /\p{L}/u
 
 /**
- * A syllable with letters hidden for learning the lyrics: the first letter
- * of a word always stays; of the others, one in three is hidden at step 1,
- * two in three at step 2, all at step 3. The same letters stay hidden while
- * the step stays, so the text can be learned.
+ * A syllable as shown in the learning mode. The same words stay hidden
+ * while the step stays, so the text can be learned line by line.
  *
  * @param text - the syllable
  * @param step - 0 … MASK_STEPS
  * @param wordStart - whether the syllable starts a word
+ * @param word - number of its word in the lyrics, from 0
  */
-export function maskSyllable(text: string, step: number, wordStart: boolean): string {
-	if (step <= 0) {
+export function maskSyllable(text: string, step: number, wordStart: boolean, word = 0): string {
+	if (step <= 0 || (step === 1 && word % 2 === 0)) {
 		return text
+	}
+	if (step >= MASK_STEPS) {
+		return '_'
 	}
 	let letter = 0
 	return [...text].map((char) => {
 		if (!LETTER.test(char)) {
 			return char
 		}
-		const index = letter++
-		if (wordStart && index === 0) {
-			return char
-		}
-		const position = wordStart ? index : index + 1
-		return step >= MASK_STEPS || position % 3 < step ? '_' : char
+		const first = wordStart && letter++ === 0
+		return step === 2 && first ? char : '_'
 	}).join('')
 }

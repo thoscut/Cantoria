@@ -253,7 +253,9 @@ namespace OCA\Cantoria;
  *     today: string,
  *     stock: array{
  *         works: int,
+ *         works_with_copies: int,
  *         versions: int,
+ *         versions_with_copies: int,
  *         copies: int,
  *         active: int,
  *         active_with_file: int,
@@ -264,6 +266,7 @@ namespace OCA\Cantoria;
  *     },
  *     rights: array{
  *         status: list<array{status: string, confirmed: int, unconfirmed: int, total: int}>,
+ *         status_with_copies: list<array{status: string, confirmed: int, unconfirmed: int, total: int}>,
  *         valid_versions: array{works: int, with_valid: int, without_valid: int, current_without_valid: int},
  *         licenses: array{total: int, active: int, ending: int, ended: int, future: int},
  *         portal: array<string, int>,

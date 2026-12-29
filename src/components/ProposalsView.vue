@@ -313,7 +313,7 @@ async function decide(): Promise<void> {
 									<span class="proposals-view__meta">{{ formatDateTime(proposal.created) }}<template v-if="proposal.created_by_name || proposal.created_by">, {{ proposal.created_by_name || proposal.created_by }}</template></span>
 								</td>
 								<td v-if="isLibrarian" class="proposals-view__actions no-print">
-									<NcButton variant="primary"
+									<NcButton variant="secondary"
 										:aria-label="t('cantoria', 'Accept: {field}', { field: fieldLabel(proposal.object_type, proposal.field) })"
 										@click="startDecision(proposal, true)">
 										<template #icon>

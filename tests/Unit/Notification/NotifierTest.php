@@ -108,7 +108,7 @@ final class NotifierTest extends TestCase {
 
 	public function testNewReviewPointsOpenTheReview(): void {
 		$this->prepare(NotificationService::REVIEW_POINTS, ['count' => 3, 'shelfmark' => '5-1', 'title' => 'Ave', 'copyId' => 35]);
-		self::assertSame('[5-1 Ave: 3 new review points of the transcription for your role]', $this->parsedSubject);
+		self::assertSame('[5-1 Ave: 3 new review points of the transcription]', $this->parsedSubject);
 		self::assertSame('https://cloud.example.org/apps/cantoria/?copy=35&review=1', $this->link);
 	}
 
@@ -117,7 +117,15 @@ final class NotifierTest extends TestCase {
 		self::assertSame('[5-1 Ave: a corrected MusicXML file was saved in the app.]', $this->parsedSubject);
 		self::assertSame('https://cloud.example.org/apps/cantoria/?copy=35&review=1', $this->link);
 		$this->prepare(NotificationService::CORRECTION_RECEIVED, ['kind' => 'report', 'shelfmark' => '5-1', 'title' => 'Ave', 'copyId' => 35]);
-		self::assertSame('[5-1 Ave: a new transcription has done review points.]', $this->parsedSubject);
+		self::assertSame('[5-1 Ave: a new transcription settles open review points – please have a look.]', $this->parsedSubject);
+	}
+
+	public function testNotificationsAboutAPieceStartWithIt(): void {
+		// Review of 29 December 2026, D7: "{shelf mark} {title}: {what} – {what to do}"
+		$this->prepare(NotificationService::TASK_NEW, ['shelfmark' => '5-1', 'title' => 'Ave']);
+		self::assertSame('[5-1 Ave: new question or task.]', $this->parsedSubject);
+		$this->prepare(NotificationService::LICENSE_EXPIRING, ['shelfmark' => '5-1', 'title' => 'Ave', 'date' => '2027-01-31']);
+		self::assertSame('[5-1 Ave: the license ends on 2027-01-31.]', $this->parsedSubject);
 	}
 
 	public function testReviewPointsOfASwitchedOffReviewAreWithdrawn(): void {

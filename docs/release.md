@@ -151,7 +151,19 @@ the checksum of a listed file.
    step 3 and stays directly under the heading of the version, before
    `### Added`: the app store shows the `CHANGELOG.md` section of the
    released version, and a reader sees its first lines first.
-5. Run the checks: `composer test:unit`, `composer psalm`,
+5. **Bring the overview up to date.** In `ROADMAP.md`, update the table
+   under **Stand auf einen Blick** and the sentence after it on the last
+   version with a tag, so that it names the version you are releasing.
+   Check that every milestone in the table has the same state as in its own
+   section further down.
+6. **Take the pictures again** when texts of the interface changed since
+   the last screenshots (the date and version at the top of
+   [screenshots/README.md](screenshots/README.md)): run
+   [tools/screenshots](../tools/screenshots/README.md) with the demo data,
+   check that the guides still describe what the pictures show, and update
+   the date and version in `docs/screenshots/README.md`. The app store
+   shows the pictures of the tag, so they must be in the commit you tag.
+7. Run the checks: `composer test:unit`, `composer psalm`,
    `composer cs:check`, `npm run lint`, `npm run stylelint`, `npm test`,
    `npm run typecheck`, `npm run l10n` (fails on
    missing translations), and the integration tests in `tests/Integration`
@@ -164,7 +176,7 @@ the checksum of a listed file.
    the job `archive` built (`tools/release/package.sh --unreleased`). When
    the supported range in `<dependencies>` changes, change the Nextcloud
    versions of the `integration` job as well.
-6. Tag the version (`git tag -a v<version>`) and push the tag. The
+8. Tag the version (`git tag -a v<version>`) and push the tag. The
    workflow **Release** (`.github/workflows/release.yml`):
    - runs the whole CI for the tag; its job `archive` builds the archive
      with all checks of a final version (clean checkout, the tag on `HEAD`,
@@ -187,7 +199,7 @@ the checksum of a listed file.
    compiled into Verovio with their copyright notices) and nothing internal
    or for development. It is reproducible: files sorted, times of the last
    commit, no owner names.
-7. **Test the upgrade before the upload.** On a test instance that runs the
+9. **Test the upgrade before the upload.** On a test instance that runs the
    previous release (with data, e.g. the demo data of `tools/demo`), replace
    `apps/cantoria` with the content of
    `cantoria-<version>-unsigned.tar.gz` of the draft release (remove the old
@@ -198,40 +210,40 @@ the checksum of a listed file.
    archive is fine for a test instance; Nextcloud only reports the missing
    signature in the integrity check.) A failure here costs a new tag, not a
    broken update for every choir.
-8. **Sign the archive of the draft release** on a machine with PHP, OpenSSL
-   and `occ` of a Nextcloud server archive that is unpacked but not
-   installed (for `occ integrity:sign-app`); Node.js and npm are not needed,
-   nothing is built there. A Nextcloud that is not installed registers its
-   own commands, among them `integrity:sign-app`, but loads no apps, so no
-   code of an app runs next to the key; `occ` of an installed instance
-   would start all its apps first, and `sign.sh` warns about it. Download
-   `nextcloud-<version>.tar.bz2` with its `.sha512` and `.asc` from
-   [download.nextcloud.com](https://download.nextcloud.com/server/releases/),
-   check both (`sha512sum -c`, `gpg --verify` with the
-   [key of Nextcloud](https://nextcloud.com/nextcloud.asc)) and unpack it;
-   do not run the installer:
+10. **Sign the archive of the draft release** on a machine with PHP, OpenSSL
+    and `occ` of a Nextcloud server archive that is unpacked but not
+    installed (for `occ integrity:sign-app`); Node.js and npm are not needed,
+    nothing is built there. A Nextcloud that is not installed registers its
+    own commands, among them `integrity:sign-app`, but loads no apps, so no
+    code of an app runs next to the key; `occ` of an installed instance
+    would start all its apps first, and `sign.sh` warns about it. Download
+    `nextcloud-<version>.tar.bz2` with its `.sha512` and `.asc` from
+    [download.nextcloud.com](https://download.nextcloud.com/server/releases/),
+    check both (`sha512sum -c`, `gpg --verify` with the
+    [key of Nextcloud](https://nextcloud.com/nextcloud.asc)) and unpack it;
+    do not run the installer:
 
-   ```sh
-   tools/release/sign.sh cantoria-<version>-unsigned.tar.gz SHA256SUMS \
-     /path/cantoria.key /path/cantoria.crt /path/to/nextcloud/occ
-   ```
+    ```sh
+    tools/release/sign.sh cantoria-<version>-unsigned.tar.gz SHA256SUMS \
+      /path/cantoria.key /path/cantoria.crt /path/to/nextcloud/occ
+    ```
 
-   Compare the checksum in `SHA256SUMS` with the one in the log of the run
-   first. The script checks the archive against `SHA256SUMS`, writes the
-   code signature (`appinfo/signature.json`), packs the archive again in the
-   same reproducible way as `build/release/signed/cantoria-<version>.tar.gz`,
-   checks with `tools/release/compare.sh` that only
-   `appinfo/signature.json` was added, checks the archive signature against
-   the certificate and prints it.
-9. Attach `build/release/signed/cantoria-<version>.tar.gz` to the draft
-   release, publish the release (the app store downloads the archive from a
-   public HTTPS URL), and upload that URL with the printed signature on
-   apps.nextcloud.com (account → upload app release). Mark pre-releases as
-   nightly or with a pre-release version such as `1.0.0-rc.1` (built with
-   all checks of a final version, see above).
-10. After the app store has published the release, update a test instance
+    Compare the checksum in `SHA256SUMS` with the one in the log of the run
+    first. The script checks the archive against `SHA256SUMS`, writes the
+    code signature (`appinfo/signature.json`), packs the archive again in the
+    same reproducible way as `build/release/signed/cantoria-<version>.tar.gz`,
+    checks with `tools/release/compare.sh` that only
+    `appinfo/signature.json` was added, checks the archive signature against
+    the certificate and prints it.
+11. Attach `build/release/signed/cantoria-<version>.tar.gz` to the draft
+    release, publish the release (the app store downloads the archive from a
+    public HTTPS URL), and upload that URL with the printed signature on
+    apps.nextcloud.com (account → upload app release). Mark pre-releases as
+    nightly or with a pre-release version such as `1.0.0-rc.1` (built with
+    all checks of a final version, see above).
+12. After the app store has published the release, update a test instance
     from the app store once more and check that the update arrives.
-11. Raise `<version>` on `main` to the next pre-release (e.g. `0.18.0-dev.1`).
+13. Raise `<version>` on `main` to the next pre-release (e.g. `0.18.0-dev.1`).
 
 Any change to a file after signing invalidates the code signature; sign the
 archive of the draft release again instead of editing the signed archive.

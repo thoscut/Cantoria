@@ -103,12 +103,4 @@ trait RunsActions {
 		}
 		return $texts;
 	}
-
-	/**
-	 * @param list<string> $texts English source strings without parameters
-	 * @return list<string>
-	 */
-	private function translateTexts(array $texts): array {
-		return array_map(fn (string $text): string => $this->l->t($text), $texts);
-	}
 }

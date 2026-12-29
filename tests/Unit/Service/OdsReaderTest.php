@@ -86,6 +86,7 @@ final class OdsReaderTest extends TestCase {
 			. '<table:table-cell office:value-type="date" office:date-value="2026-11-03T18:30:00"><text:p>18:30</text:p></table:table-cell>'
 			. '<table:table-cell office:value-type="boolean" office:boolean-value="true"><text:p>WAHR</text:p></table:table-cell>'
 			. '<table:table-cell office:value-type="percentage" office:value="0.5"><text:p>50 %</text:p></table:table-cell>'
+			. '<table:table-cell office:value-type="time" office:time-value="PT00H03M30S"><text:p>00:03:30</text:p></table:table-cell>'
 			. '</table:table-row></table:table-row-group>'
 			. '<table:table-row table:number-rows-repeated="2">' . self::cell('x', ' table:number-columns-repeated="2"') . '<table:covered-table-cell/>'
 			. self::cell('y') . '</table:table-row>'
@@ -98,7 +99,7 @@ final class OdsReaderTest extends TestCase {
 			['5-1', "Ave verum  corpus\nzweite\tZeile\ndritte"],
 			[],
 			[],
-			['', '', '12.5', '2026-11-03', '2026-11-03T18:30:00', '1', '0.5'],
+			['', '', '12.5', '2026-11-03', '2026-11-03T18:30:00', '1', '0.5', '0:03:30'],
 			['x', 'x', '', 'y'],
 			['x', 'x', '', 'y'],
 		], $sheets[0]['rows'], 'empty runs at the end of a row and of the sheet are left out, a comment is no text');
@@ -233,5 +234,13 @@ final class OdsReaderTest extends TestCase {
 		$rows = $this->read($this->ods(['S' => '<table:table-row><table:table-cell table:number-columns-repeated="16383"/>' . self::cell('7') . '</table:table-row>']))[0]['rows'];
 		self::assertCount(XlsxReader::MAX_COLUMNS, $rows[0]);
 		self::assertSame('7', $rows[0][XlsxReader::MAX_COLUMNS - 1]);
+	}
+
+	public function testATimeIsReadAsHoursMinutesAndSeconds(): void {
+		// review of 29 December 2026, round 3, E5
+		self::assertSame(['3:30:00', '0:03:30', '1:05:00', '0:00:45'], [OdsReader::time('PT03H30M00S'), OdsReader::time('PT0H3M30S'),
+			OdsReader::time('PT1H5M'), OdsReader::time('PT44.6S')]);
+		self::assertNull(OdsReader::time('PT'));
+		self::assertNull(OdsReader::time('3:30'));
 	}
 }

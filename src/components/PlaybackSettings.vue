@@ -35,6 +35,7 @@ import PracticeRecorder from './PracticeRecorder.vue'
 import PracticeTools from './PracticeTools.vue'
 import { readStored, writeStored } from '../storage.ts'
 import { sungVoice } from '../score/sungVoice.ts'
+import { MODE_WORDS } from '../practiceLabels.ts'
 
 export interface VoiceOption {
 	id: string
@@ -77,7 +78,21 @@ const props = withDefaults(defineProps<{
 	playbackPosition: () => number
 	startPlayback: (from: number) => Promise<void>
 	pausePlayback: () => void
-}>(), {})
+	/**
+	 * The page of a singer: the heading says "My voice", the archive "Voice";
+	 * the ways of playing have the same words in both (review of 29 December
+	 * 2026, D4; round 2, PD4, K7, D9)
+	 */
+	singer?: boolean
+	/**
+	 * what the conductor does not see (round 2, P4): below the voice, and
+	 * with the microphone once "More for practising" is open, not twice
+	 * (round 3, D3, P11)
+	 */
+	voiceNote?: string
+	/** what is heard with the chosen voice, below the choice (round 3, P2) */
+	voiceText?: string
+}>(), { singer: false, voiceNote: '', voiceText: '' })
 
 const emit = defineEmits<{
 	applyRange: []
@@ -116,6 +131,7 @@ const rangeErrorId = useId()
 const rangeHintId = useId()
 
 const hasFocus = computed(() => focus.value.id !== '')
+const voiceHeading = computed(() => props.singer ? t('cantoria', 'My voice') : t('cantoria', 'Voice'))
 
 /** The further tools: folded until opened, remembered in this browser */
 const MORE_KEY = 'practice.more'
@@ -129,30 +145,38 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 	<div class="playback-settings">
 		<section class="playback-settings__section" :aria-labelledby="voiceHeadingId">
 			<h3 :id="voiceHeadingId" class="playback-settings__heading">
-				{{ t('cantoria', 'My voice') }}
+				{{ voiceHeading }}
 			</h3>
 			<div class="playback-settings__row">
+				<!-- the heading names the list; not a second visible "My voice" (D9) -->
 				<NcSelect v-model="focus"
 					class="playback-settings__voice"
-					:input-label="t('cantoria', 'Focus voice')"
+					v-bind="{ ariaLabelCombobox: voiceHeading }"
 					:options="voiceOptions"
 					:clearable="false"
 					:searchable="false" />
+				<!-- one word per way of playing, the same at the chip of the voice (PD4, K7) -->
 				<NcRadioGroup v-if="canPlay" v-model="mode" :label="t('cantoria', 'Voices during playback')">
-					<NcRadioGroupButton value="all" :label="t('cantoria', 'All equal')" />
-					<NcRadioGroupButton value="focus"
-						:label="t('cantoria', 'Focus voice louder')"
-						:disabled="!hasFocus" />
-					<NcRadioGroupButton value="solo"
-						:label="t('cantoria', 'Focus voice only')"
-						:disabled="!hasFocus" />
-					<NcRadioGroupButton value="without"
-						:label="t('cantoria', 'Without focus voice')"
-						:disabled="!hasFocus" />
+					<NcRadioGroupButton value="all" :label="MODE_WORDS.all()" />
+					<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" :disabled="!hasFocus" />
+					<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" :disabled="!hasFocus" />
+					<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" :disabled="!hasFocus" />
 				</NcRadioGroup>
+				<!-- how the voice sounds belongs to the voice, not to the tempo (review of 29 December 2026, PD11) -->
+				<!-- the sung voice: vowels of the lyrics through formants; the organ tone otherwise -->
+				<NcCheckboxRadioSwitch v-if="canPlay" v-model="sungVoice" type="switch">
+					{{ t('cantoria', 'Sung voice (vowels of the lyrics)') }}
+				</NcCheckboxRadioSwitch>
 			</div>
 			<p v-if="canPlay && !hasFocus" class="playback-settings__hint">
-				{{ t('cantoria', 'Choose your voice to hear it louder or alone.') }}
+				{{ t('cantoria', 'Choose a voice: then you hear it louder or alone, or the others without it.') }}
+			</p>
+			<!-- with a remembered voice the hint above is gone: what the word means, in a sentence (round 3, P2) -->
+			<p v-else-if="canPlay && voiceText" class="playback-settings__hint">
+				{{ voiceText }}
+			</p>
+			<p v-if="voiceNote && !(canPlay && moreShown)" class="playback-settings__hint">
+				{{ voiceNote }}
 			</p>
 		</section>
 
@@ -237,10 +261,6 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 					<NcCheckboxRadioSwitch v-model="repeats" type="switch">
 						{{ t('cantoria', 'Play repeats') }}
 					</NcCheckboxRadioSwitch>
-					<!-- the sung voice: vowels of the lyrics through formants; the organ tone otherwise -->
-					<NcCheckboxRadioSwitch v-model="sungVoice" type="switch">
-						{{ t('cantoria', 'Sung voice (vowels of the lyrics)') }}
-					</NcCheckboxRadioSwitch>
 					<!-- the score view adds "Scroll along" and the volume -->
 					<slot name="playback" />
 				</div>
@@ -268,6 +288,12 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 			<p v-if="!moreShown" class="playback-settings__hint">
 				{{ t('cantoria', 'Starting tones, metronome, transposing, mixer, lyrics, your pitch and recording yourself.') }}
 			</p>
+			<!-- opened: once for the pitch and the recording, whatever they show (round 3, P10, D8);
+			     what the conductor does not see moves here from the voice, where the microphone is (D3, P11) -->
+			<p v-else class="playback-settings__hint">
+				{{ voiceNote }}
+				{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
+			</p>
 			<!-- v-show: a running recording or the microphone go on while folded -->
 			<!-- each tool under a small heading of its own (D25) -->
 			<div v-show="moreShown" :id="moreId" class="playback-settings__more">
@@ -279,6 +305,7 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 						v-model:transpose="transpose"
 						v-model:metronome="metronome"
 						:voices="mixerVoices"
+						:heard="hasFocus && (mode === 'focus' || mode === 'solo') ? focus.id : null"
 						:playing="playing"
 						@tones="emit('tones')" />
 				</section>

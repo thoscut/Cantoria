@@ -10,13 +10,40 @@ import type { ImportReport } from '../types.ts'
 
 import { n, t } from '../l10n.ts'
 import { computed } from 'vue'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ReportList from './ReportList.vue'
-import { choiceLabel } from '../store.ts'
+import { navigate } from '../navigation.ts'
+import { choiceLabel, isModuleActive } from '../store.ts'
 
 const props = defineProps<{
 	report: ImportReport
 }>()
+
+/**
+ * The server names the skipped rows first and counts them (`skipped`), and
+ * the groups of works "Merge" proposes (`mergeGroups`; review of 29 December
+ * 2026, round 2, E6, E7). The example row of the template is a note, not
+ * a skipped row (`exampleRow`, round 3, E6). Older servers send none of them.
+ */
+const extra = computed(() => props.report as ImportReport & { skipped?: number, mergeGroups?: number, exampleRow?: string | null })
+const skipped = computed(() => props.report.warnings.slice(0, extra.value.skipped ?? 0))
+const otherWarnings = computed(() => props.report.warnings.slice(extra.value.skipped ?? 0))
+const mergeGroups = computed(() => (isModuleActive('merge') ? extra.value.mergeGroups ?? 0 : 0))
+
+/**
+ * Skipped rows come right below the result, folded from 20 on with the
+ * first reason in the summary. Only the count is announced, not the whole
+ * list; when no row could be read, a sentence says why that usually is
+ * instead of the counts (review of 29 December 2026, round 3, D4, T6).
+ */
+const SKIPPED_OPEN_UP_TO = 20
+const skippedSummary = computed(() => {
+	const count = n('cantoria', '%n row was skipped', '%n rows were skipped', skipped.value.length)
+	return skipped.value.length > SKIPPED_OPEN_UP_TO ? `${count} – ${skipped.value[0]}` : count
+})
+const nothingRead = computed(() => skipped.value.length > 0
+	&& props.report.created + props.report.changed + props.report.unchanged === 0)
 
 const counts = computed(() => [
 	{ label: t('cantoria', 'Rows in the file'), value: props.report.rows },
@@ -89,6 +116,23 @@ const distributions = computed<Distribution[]>(() => [
 			</template>
 		</NcNoteCard>
 
+		<!-- role "note": an error card is an alert, which would read out every row (T6) -->
+		<NcNoteCard v-if="skipped.length > 0" type="error" role="note">
+			<p class="hidden-visually" role="alert">
+				{{ n('cantoria', '%n row was skipped', '%n rows were skipped', skipped.length) }}
+			</p>
+			<p v-if="nothingRead">
+				{{ t('cantoria', 'No row could be read. Usually the separator or the header row does not match.') }}
+			</p>
+			<ReportList :summary="skippedSummary"
+				:items="skipped"
+				:open-up-to="SKIPPED_OPEN_UP_TO" />
+		</NcNoteCard>
+
+		<p v-if="extra.exampleRow">
+			{{ t('cantoria', 'The example row of the template (row {row}) was left out.', { row: extra.exampleRow }) }}
+		</p>
+
 		<p>
 			<strong>{{ report.restore ? t('cantoria', 'Restore: yes') : t('cantoria', 'Restore: no') }}</strong>
 			–
@@ -100,7 +144,7 @@ const distributions = computed<Distribution[]>(() => [
 			</template>
 		</p>
 
-		<dl class="import-report__counts">
+		<dl v-if="!nothingRead" class="import-report__counts">
 			<div v-for="count in counts" :key="count.label">
 				<dt>{{ count.label }}</dt>
 				<dd>{{ count.value }}</dd>
@@ -121,10 +165,17 @@ const distributions = computed<Distribution[]>(() => [
 			</table>
 		</div>
 
-		<NcNoteCard v-if="report.warnings.length > 0" type="warning">
-			<ReportList :summary="n('cantoria', '%n warning', '%n warnings', report.warnings.length)"
-				:items="report.warnings" />
+		<NcNoteCard v-if="otherWarnings.length > 0" type="warning">
+			<ReportList :summary="n('cantoria', '%n warning', '%n warnings', otherWarnings.length)"
+				:items="otherWarnings" />
 		</NcNoteCard>
+
+		<p v-if="mergeGroups > 0" class="import-report__merge">
+			{{ n('cantoria', '%n work may be in the catalog more than once (same title and composer).', '%n works may be in the catalog more than once (same title and composer).', mergeGroups) }}
+			<NcButton v-if="!report.dryRun" @click="navigate('merges')">
+				{{ t('cantoria', 'Merge') }}
+			</NcButton>
+		</p>
 
 		<div v-if="report.notInCsv.length > 0">
 			<ReportList :summary="n('cantoria', '%n copy is no longer in the import file', '%n copies are no longer in the import file', report.notInCsv.length)"
@@ -199,6 +250,13 @@ const distributions = computed<Distribution[]>(() => [
 .import-report__table td {
 	text-align: end;
 	font-variant-numeric: tabular-nums;
+}
+
+.import-report__merge {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(2 * var(--default-grid-baseline));
 }
 
 .import-report__muted {

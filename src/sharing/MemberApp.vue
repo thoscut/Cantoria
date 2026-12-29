@@ -33,7 +33,7 @@ import type { FocusTarget } from '../focus.ts'
 import type { PieceForDevice } from '../offline/rules.ts'
 import type { MemberLink, MemberPageState, MemberPracticeAudioInput } from '../types.ts'
 
-import { mdiAlertCircleOutline, mdiArrowUp, mdiCellphoneCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowDown, mdiArrowUp, mdiCellphoneCheck, mdiCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
 import { getCurrentUser } from '@nextcloud/auth'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '../l10n.ts'
@@ -64,7 +64,7 @@ import { authorizeMemberPracticeAudio, fetchMemberLinks, fetchMemberScore } from
 import { useLeaveGuard } from './leaveGuard.ts'
 import { daysLeft, deviceUntil, endsSoon } from './linkDates.ts'
 import { scopeText } from './linkScope.ts'
-import { forgetVisits, groupByProgramme, newSinceLastVisit } from './memberList.ts'
+import { commonNote, forgetVisits, groupByProgramme, newSinceLastVisit } from './memberList.ts'
 import { useStage } from './stage.ts'
 
 /**
@@ -93,8 +93,19 @@ function initialOffline(): { enabled: boolean, version: string } {
 
 const links = initialLinks()
 const offlineConfig = initialOffline()
-/** Tokens of the links that came since the last visit in this browser (U24) */
-const newTokens = ref(newSinceLastVisit(links, getCurrentUser()?.uid ?? ''))
+/** Tokens of the links that came since the last visit in this browser (U24), and of those with a new note (PD8) */
+const since = newSinceLastVisit(links, getCurrentUser()?.uid ?? '')
+const newTokens = ref(since.pieces)
+const newNotes = ref(since.notes)
+
+/**
+ * The first line of the note with a piece, for the list (review of 29 December 2026, round 2, PD8).
+ *
+ * @param link - member link
+ */
+function noteLine(link: Pick<MemberLink, 'note'>): string {
+	return (link.note ?? '').trim().split('\n')[0].trim()
+}
 const deviceHeadingId = useId()
 const listHeadingId = useId()
 const excerptHeadingId = useId()
@@ -116,6 +127,7 @@ const pendingLink = ref<MemberLink | null>(null)
 useLeaveGuard(recordingUnsaved)
 const stageButton = ref<FocusTarget>(null)
 const viewer = ref<InstanceType<typeof ExcerptViewer> | null>(null)
+const keepSwitch = ref<InstanceType<typeof KeepOffline> | null>(null)
 const { on: stageOn, toggle: toggleStage } = useStage(() => focusAfterUpdate(stageButton))
 /** In the stage view the notes are in view: the page shows only the bar and the notes (D27, U48) */
 const notesOnStage = computed(() => stageOn.value && scoreStatus.value === 'ready')
@@ -272,12 +284,26 @@ const sections = (() => {
 		heading: programme.title || t('cantoria', 'Programme'),
 		date: programme.date ? formatDate(programme.date) : '',
 		links: programme.links,
+		// one note for all its pieces: once under the heading (round 3, PD6)
+		note: commonNote(programme.links),
 	}))
 	if (others.length > 0) {
-		list.push({ key: 'others', heading: programmes.length > 0 ? t('cantoria', 'More pieces') : '', date: '', links: others })
+		list.push({ key: 'others', heading: programmes.length > 0 ? t('cantoria', 'More pieces') : '', date: '', links: others, note: '' })
 	}
 	return list
 })()
+
+/**
+ * Whether the note of a programme is new: marked once at its heading, not
+ * at each of its pieces (round 3, PD6).
+ *
+ * @param section - a section of the list
+ * @param section.note - the note of the programme, '' without one
+ * @param section.links - its links
+ */
+function sectionNoteNew(section: { note: string, links: MemberLink[] }): boolean {
+	return section.note !== '' && section.links.some((link) => newNotes.value.has(link.token) && !newTokens.value.has(link.token))
+}
 /** New pieces, counted once even when they stand in two programmes */
 const newCount = computed(() => links.filter((link) => newTokens.value.has(link.token)).length)
 
@@ -302,6 +328,7 @@ async function deleteDevice(): Promise<void> {
 	await device.deleteDevice()
 	forgetVisits()
 	newTokens.value = new Set()
+	newNotes.value = new Set()
 	reportDevice(t('cantoria', 'Everything Cantoria kept on this device is deleted.'), true)
 }
 
@@ -327,16 +354,15 @@ function place(link: MemberLink): string {
 }
 
 /**
- * What the recipients may do with the chosen piece, in one line.
+ * What is different with the chosen piece, in one line: only what does not
+ * go, and the scan; what goes, the buttons show (review of 29 December
+ * 2026, D8).
  *
  * @param link - member link
  */
 function abilities(link: MemberLink): string {
-	return [
-		link.canPlay ? t('cantoria', 'Playback: yes') : t('cantoria', 'Playback: no'),
-		link.canExportAudio ? t('cantoria', 'Practice files: yes') : '',
-		link.scan ? t('cantoria', 'with scan (PDF)') : '',
-	].filter((part) => part !== '').join(' · ')
+	// no "Playback: no": the card above the notes says it (review of 29 December 2026, round 2, D10)
+	return link.scan ? t('cantoria', 'with scan (PDF)') : ''
 }
 
 async function loadSelectedScore(): Promise<void> {
@@ -475,7 +501,8 @@ onMounted(async () => {
 		select(linked, false, 'replace')
 		nextTick(() => excerptHeading.value?.scrollIntoView?.({ block: 'start' }))
 	} else if (token !== null) {
-		notice.value = t('cantoria', 'This link is not available to you, or no longer: it may have expired or been revoked. Please ask the conductor or the music librarians for a new link. Everything else shared with you is listed below.')
+		// A normal case, not a rejection (review of 29 December 2026, P7)
+		notice.value = `${t('cantoria', 'This piece is no longer shared here, mostly because the concert is over or the link has expired. If you still need it, ask the conductor.')} ${t('cantoria', 'Everything else shared with you is listed below.')}`
 	} else if (links.length === 1) {
 		select(links[0], false, 'replace')
 	}
@@ -494,6 +521,11 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 				</h1>
 				<p class="member-app__intro no-print">
 					{{ t('cantoria', 'Pieces and excerpts that the conductor or the music librarians share with the choir members: view, listen and practise your voice. Each link is valid for a limited time.') }}
+					<!-- the promise where the worry arises (review of 29 December 2026, P4); with a piece open
+					     it stands once, beside the voice where one practises (round 2, P4, K1); "du", not "euch" (round 3, K6) -->
+					<template v-if="!selected">
+						{{ t('cantoria', 'The conductor does not see who practises.') }}
+					</template>
 				</p>
 				<!-- Always there, not only on the empty page (U33): what to do when something does not work -->
 				<p v-if="links.length > 0 && !stageOn" class="member-app__help no-print">
@@ -506,7 +538,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 					:remove="deleteDevice"
 					@removed="focusAfterUpdate(deviceHeading)" />
 
-				<NcNoteCard v-if="notice" type="warning" role="status">
+				<NcNoteCard v-if="notice" type="info" role="status">
 					{{ notice }}
 				</NcNoteCard>
 				<NcNoteCard v-if="withoutNetwork" type="info" role="status">
@@ -576,7 +608,16 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 									{{ section.heading }}<template v-if="section.date">
 										<span class="member-app__group-date"> · {{ section.date }}</span>
 									</template>
+									<template v-if="sectionNoteNew(section)">
+										<span class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
+										<span class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
+									</template>
 								</h3>
+								<!-- the note of the whole programme once, not with each piece (round 3, PD6) -->
+								<p v-if="section.note" class="member-app__item-note member-app__group-note">
+									<NcIconSvgWrapper :path="mdiNoteTextOutline" :size="16" inline />
+									<span>{{ noteLine(section) }}</span>
+								</p>
 								<ul class="member-app__items" :aria-labelledby="section.heading ? `${listHeadingId}-${section.key}` : listHeadingId">
 									<li v-for="link in section.links"
 										:key="link.token"
@@ -587,13 +628,22 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 												class="member-app__open"
 												:aria-current="link.token === selectedToken ? 'true' : undefined"
 												@click="select(link)">
-												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span>
+												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span><span v-else-if="newNotes.has(link.token) && !section.note" class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
 											</button>
 											<!-- a word, not only a color (WCAG 1.4.1); in the name of the button for screen readers (U49, D35) -->
 											<span v-if="newTokens.has(link.token)" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New') }}</span>
+											<span v-else-if="newNotes.has(link.token) && !section.note" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
 										</span>
 										<p class="member-app__muted">
 											{{ [link.composer, place(link)].filter(Boolean).join(' · ') }}
+										</p>
+										<!-- the task of the week without opening each piece (PD8): an icon and words -->
+										<p v-if="noteLine(link) && !section.note" class="member-app__item-note">
+											<NcIconSvgWrapper :path="mdiNoteTextOutline"
+												:size="16"
+												inline
+												:name="t('cantoria', 'Note with this piece')" />
+											<span>{{ noteLine(link) }}</span>
 										</p>
 										<p v-if="link.expires || (offlineOn && (isKept(link) || withoutNetwork))" class="member-app__meta">
 											<span v-if="link.expires" class="member-app__muted">
@@ -666,39 +716,30 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 								{{ place(selected) }}<template v-if="selected.expires">
 									· {{ t('cantoria', 'Valid until {date}', { date: formatDate(selected.expires) }) }}
 								</template>
-								· {{ abilities(selected) }}
+								<template v-if="abilities(selected)">
+									· {{ abilities(selected) }}
+								</template>
+							</p>
+							<!-- Music first: the switch and the scan are below the notes, here only one line (D8);
+							     before it is kept, the button keeps it and leads to the switch with its progress
+							     (review of 29 December 2026, round 2, D2; round 3, D2) -->
+							<p v-if="offlineOn && isKept(selected)" class="member-app__kept member-app__off-stage no-print">
+								<NcIconSvgWrapper :path="mdiCheck" :size="16" aria-hidden="true" />
+								<span>{{ t('cantoria', 'Available without a network') }}</span>
+							</p>
+							<p v-else-if="offlineOn && selected.offline === true && !withoutNetwork" class="member-app__off-stage no-print">
+								<NcButton variant="tertiary" @click="keepSwitch?.keep()">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiArrowDown" />
+									</template>
+									{{ t('cantoria', 'Make it available without a network') }}
+								</NcButton>
 							</p>
 							<!-- ends within a week: said in time, with who can help (U-2) -->
 							<p v-if="endingText(selected)" class="member-app__ending member-app__off-stage no-print">
 								<NcIconSvgWrapper :path="mdiClockAlertOutline" :size="16" aria-hidden="true" />
 								<span>{{ endingText(selected) }} · {{ t('cantoria', 'The conductor or the music librarians can extend the link.') }}</span>
 							</p>
-							<KeepOffline v-if="offlineOn"
-								:key="selected.token"
-								class="no-print member-app__off-stage"
-								:kept="isKept(selected)"
-								:scan-kept="scanKept(selected)"
-								:scan-offered="selected.scan === true"
-								:scan-size="selected.scanSize ?? null"
-								:allowed="selected.offline === true"
-								:without-network="withoutNetwork"
-								:busy="keeping === selected.token"
-								:locked="keeping !== null && keeping !== selected.token"
-								:progress="keeping === selected.token ? t('cantoria', 'Making it available without a network …') : ''"
-								:error="keepErrors[selected.token] ?? ''"
-								:lock="isKept(selected) ? lockText(selected) : ''"
-								:first-keep="keptCount === 0 && !keepAllHint"
-								@change="(keep: boolean, withScan: boolean) => setKept(selected!, keep, withScan)" />
-							<p v-if="selected.scan && withoutNetwork && !scanKept(selected)" class="member-app__muted no-print member-app__off-stage">
-								{{ t('cantoria', 'The scan is not available without a network.') }}
-							</p>
-							<ScanFrame v-else-if="selected.scan"
-								:key="selected.token"
-								class="no-print member-app__off-stage"
-								collection="member"
-								:piece-key="selected.token"
-								:title="selected.title" />
-
 							<NcEmptyContent v-if="scoreStatus === 'loading'" :name="t('cantoria', 'Loading the score …')">
 								<template #icon>
 									<NcLoadingIcon :size="64" />
@@ -748,6 +789,32 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 									</NcButton>
 								</template>
 							</ExcerptViewer>
+							<KeepOffline v-if="offlineOn"
+								:key="selected.token"
+								ref="keepSwitch"
+								class="no-print member-app__off-stage"
+								:kept="isKept(selected)"
+								:scan-kept="scanKept(selected)"
+								:scan-offered="selected.scan === true"
+								:scan-size="selected.scanSize ?? null"
+								:allowed="selected.offline === true"
+								:without-network="withoutNetwork"
+								:busy="keeping === selected.token"
+								:locked="keeping !== null && keeping !== selected.token"
+								:progress="keeping === selected.token ? t('cantoria', 'Making it available without a network …') : ''"
+								:error="keepErrors[selected.token] ?? ''"
+								:lock="isKept(selected) ? lockText(selected) : ''"
+								:first-keep="keptCount === 0 && !keepAllHint"
+								@change="(keep: boolean, withScan: boolean) => setKept(selected!, keep, withScan)" />
+							<p v-if="selected.scan && withoutNetwork && !scanKept(selected)" class="member-app__muted no-print member-app__off-stage">
+								{{ t('cantoria', 'The scan is not available without a network.') }}
+							</p>
+							<ScanFrame v-else-if="selected.scan"
+								:key="selected.token"
+								class="no-print member-app__off-stage"
+								collection="member"
+								:piece-key="selected.token"
+								:title="selected.title" />
 						</section>
 						<p v-else class="member-app__muted">
 							{{ t('cantoria', 'Choose a piece from the list to see and hear it.') }}
@@ -985,6 +1052,11 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 	overflow-wrap: anywhere;
 }
 
+/* the note of a programme, below its heading, in line with it */
+.member-app__group-note {
+	padding: var(--default-grid-baseline) calc(2 * var(--default-grid-baseline)) 0;
+}
+
 .member-app__group-date {
 	color: var(--color-text-maxcontrast);
 	font-weight: normal;
@@ -998,6 +1070,19 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 }
 
 /* "New": a word in a frame, not only a color */
+.member-app__item-note {
+	display: flex;
+	align-items: flex-start;
+	gap: calc(var(--default-grid-baseline) / 2);
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.member-app__group-title .member-app__new {
+	margin-inline-start: var(--default-grid-baseline);
+	font-weight: normal;
+}
+
 .member-app__new {
 	padding: 0 var(--default-grid-baseline);
 	border: 1px solid var(--color-primary-element);
@@ -1042,7 +1127,8 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 
 /* "available without a network", "ends in 3 days": an icon and words, not only a color */
 .member-app__badge,
-.member-app__ending {
+.member-app__ending,
+.member-app__kept {
 	display: inline-flex;
 	align-items: center;
 	gap: calc(var(--default-grid-baseline) / 2);
