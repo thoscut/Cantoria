@@ -484,13 +484,12 @@ sounds are part of the app; nothing is loaded from other servers.
    enter **From measure** and **To measure** and choose **Show measures**.
    Measures are the printed numbers; the pickup is measure 0. **All
    measures** shows the whole piece again.
-2. Under **My voice**, choose a **Focus voice**, also one that shares a staff with another voice
+2. Under **Voice**, choose a voice, also one that shares a staff with another voice
    (for example Tenor II on the staff "Tenor I/II"). The focus voice is shown
    in colour with bolder note heads and stems, the other voices in a lighter
    grey; the lyrics of its staff stay dark.
-3. Choose **Voices during playback**: **All equal**, **Focus voice louder**,
-   **Focus voice only** or **Without focus voice** (all other voices, to sing
-   your own voice as in the rehearsal). **Measures and tempo** also holds
+3. Choose **Louder**, **Alone**, **Without** (all other voices, to sing
+   your own voice as in the rehearsal) or **All equal**. **Measures and tempo** also holds
    the tempo, the **Count-in**, the switches **Play repeats**, **Sung voice
    (vowels of the lyrics)** and **Scroll along** and the volume; **More for
    practising** opens the tools for practising (see below).
@@ -535,7 +534,7 @@ about your practising is stored on the server.
 
 - **Starting tones** plays the first tone of every voice from the place where
   the playback starts, one after the other from the lowest, then together.
-  With **Focus voice only** you hear the tone of the focus voice alone; a
+  With **Alone** you hear the tone of the focus voice alone; a
   voice muted in the mixer is left out. Screen readers hear the names, for
   example "Starting tones: Bass F3, Tenor A3, Alto C4, Soprano F4".
 - **Metronome** clicks every beat while the music plays, the first beat of
@@ -544,8 +543,8 @@ about your practising is stored on the server.
   example to sing a piece in a lower key. The notes stay as written.
   Practice files take it, too. Practise a high passage two semitones lower
   first and then in the original key; that spares the voice.
-- **Mixer** opens a slider for every voice. It works on top of **Voices
-  during playback**: at 0 % a voice is muted, at 50 % it is half as loud.
+- **Mixer** opens a slider for every voice. It works on top of **Louder**,
+  **Alone** and **Without**: at 0 % a voice is muted, at 50 % it is half as loud.
   **All voices at 100 %** resets it. A practice file of a shared piece
   sounds like the mixer. The sliders carry the colour and the letter of the
   voice group.
@@ -708,7 +707,8 @@ browser can be saved there, so do not promise a publisher "no download" or
 Music librarians, operations and the conductor share from the score viewer
 (or with **New link** on the tab of tasks and links of a copy):
 
-1. Open the score and choose the **Focus voice**; set the tempo if needed.
+1. Open the score. For the whole choir leave the **Voice** empty: each
+   choir member then hears their own.
 2. Choose **Share …**.
 3. Under **Who can open the link?** choose **Choir members**
    (or **Archive roles (internal)**, **Public (without signing in)**).
@@ -716,8 +716,8 @@ Music librarians, operations and the conductor share from the score viewer
    with repeats and jumps as in the score. For a passage choose **Excerpt
    (measures)** and enter **From measure** and **To measure**; the dialog
    starts with the excerpt when the score viewer shows a range of measures.
-5. Check voice, verse and tempo, and the **Valid until** date (at most six
-   months). **Note (optional)**: the choir members see this note, for
+5. Check verse and tempo (the dialog takes it from the score view) and the
+   **Valid until** date (at most six months). **Note (optional)**: the choir members see this note, for
    example "Please practise until Thursday".
 6. Where the copy has a scan, **Include the scan (PDF)** offers it too (with
    several scans, choose one under **Which scan?**). The recipients see the
@@ -730,6 +730,11 @@ Music librarians, operations and the conductor share from the score viewer
    how long the link is valid.
 8. **Create link**, then **Copy link** if you want to send it. Choir members
    find it under "Shared with me" anyway, until it expires.
+
+**Practice assignment:** share an excerpt, leave the voice empty and
+choose the tempo on purpose. Write exactly one task into the note, such as
+"Measures 17–32 with words, by Thursday", let the link last until after
+the concert and announce it in the rehearsal.
 
 A link for choir members is only possible for a version **released for the
 singers' portal**: confirmed public domain, or a valid license with the use
@@ -1150,9 +1155,11 @@ figures update by themselves, and the programme can no longer be changed.
 event (title, date, start, location), then per piece position, shelf mark,
 title, composer, lyricist, arranger, publisher, the **Work number (GEMA)**
 of the version, the rights status and the duration. Composer, lyricist and
-arranger come from the register of persons, otherwise from the text fields;
-the rights status matters because a public domain melody in a protected
-setting counts only for the arranger. The columns are in the language of
+arranger come from the register of persons, otherwise from the text fields
+("Text: …" in the field "Arranger / lyrics" goes into the lyricist column).
+The fifth row says whether the programme is a draft, fixed, sung or
+cancelled. Shelf mark and rights status are for you; delete those columns
+before sending if the recipient does not need them. The columns are in the language of
 your account. **Print** offers the programme, the concert binder list
 with columns to tick and the song list, also in large print. With the
 module "Revisions of a version" each piece keeps the
@@ -2147,9 +2154,9 @@ device** forgets it, too.
    the notes. **Voice, measures and practising** shows or hides the
    settings; on a phone they are hidden at first. They come in three
    groups, in the order they are usually needed:
-   - **My voice**: choose your voice, then **All equal**, **Mine louder**,
-     **Only mine** or **Without mine** (the other voices, to sing your own
-     as in the rehearsal).
+   - **My voice**: choose your voice, then **Louder**, **Alone**,
+     **Without** (the other voices, to sing your own as in the rehearsal)
+     or **All equal**.
    - **Measures and tempo**: enter **From measure** and **To measure** and
      choose **Show measures**; **Loop** plays the shown measures again and again,
      **All measures** shows everything again. Right below are the
@@ -2167,17 +2174,18 @@ device** forgets it, too.
 4. **Text reference** and **Description of the piece** (or **of the
    excerpt**) describe it in words.
 5. Where practice files are offered (**Practice files: yes**): set the
-   voice and **Mine louder**, **Only mine** or **Without mine** under
+   voice and **Louder**, **Alone** or **Without** under
    **Voice, measures and practising**, then under **Practice file** the
    format **WAV (audio)** or **MIDI** and **Make practice file**. The file
    covers the shown measures; it is made in your browser. Every practice
-   file is recorded in the audit log of the music archive, for choir members
-   only with the copy and the format, without account, name, voice,
-   measures or tempo.
+   file is recorded in the audit log of the music archive, only with the
+   day, the copy and the format, without account, name, voice, measures or
+   tempo.
 
 Your browser remembers the tempo, **Transpose**, **Metronome**, the
-**Mixer** and the passages of each piece, also for a new link to the same
-piece.
+**Mixer**, how the voices sound, and the passages of each piece, also for
+a new link to the same piece. When a piece is transposed or the mixer
+changed, the bar says so; **Reset** sets it back.
 
 ### Practising without a network
 
@@ -2251,7 +2259,7 @@ what you notice, and says what to do. Problems of the setup are in the
 ### No access to the music archive
 
 *"You have no access to the music archive."* Your account has no role in the
-music archive; the app, or the page "No access yet", says so. Roles are
+music archive; the app, or the page "Not activated yet", says so. Roles are
 bound to Nextcloud groups, not to persons. Ask the administration to add your
 account to the group of your role (see the
 [administration guide](admin-guide.md#2-roles-and-groups)). Choir members

@@ -35,6 +35,7 @@ require __DIR__ . '/harness.php';
 use OCA\Cantoria\AppInfo\Application;
 use OCA\Cantoria\Db\ArchiveFileMapper;
 use OCA\Cantoria\Db\CopyMapper;
+use OCA\Cantoria\Db\ScoreFactMapper;
 use OCA\Cantoria\Db\WorkMapper;
 use OCA\Cantoria\Db\WorkVersionMapper;
 use OCA\Cantoria\Search\CatalogSearchProvider;
@@ -126,6 +127,16 @@ try {
 		throw new RuntimeException('no MusicXML file of a copy; run the file sync first');
 	}
 	$copy = $copies->find((int)$musicxml->getCopyId());
+	// The query of the booklet and the pitch sheet against the real database
+	// (review of 29 December 2026, round 2, T11), and the mark of the file sync (T4).
+	$byCopies = $archiveFiles->findMusicxmlByCopies([$copy->getId(), $copy->getId()]);
+	$check('MusicXML files of chosen copies', array_keys($byCopies) === [$copy->getId()]
+		&& in_array($musicxml->getId(), array_map(fn ($f): int => $f->getId(), $byCopies[$copy->getId()]), true));
+	$check('MusicXML files of no copy', $archiveFiles->findMusicxmlByCopies([]) === []);
+	$scoreFacts = Server::get(ScoreFactMapper::class);
+	$scoreFacts->markChanged($musicxml->getId());
+	$fact = $scoreFacts->findByFile($musicxml->getId());
+	$check('a changed file has unread facts', $fact === null || $fact->getAnalyzedAt() === 0);
 	$version = $versions->find($copy->getVersionId());
 	$work = $works->find($version->getWorkId());
 	$statusBefore = $version->getRightsStatus();

@@ -128,8 +128,9 @@ class PracticeAudioService {
 		$request = self::request($fixed + $values);
 		// Only the copy and the format: voice, measures, mode and tempo would
 		// tell in a small section who practises what (Guideline 1; review of
-		// 29 December 2026, T2). The rights need no more.
-		$this->audit->record($this->audit->newOperation(), $uid, Fields::VERSION, $version->getId(), self::ACTION, null, null, [
+		// 29 December 2026, T2). The rights need no more. Always as a choir
+		// member, also for an account with a role in the archive (round 2, T1).
+		$this->audit->recordForMember($this->audit->newOperation(), Fields::VERSION, $version->getId(), self::ACTION, null, null, [
 			'copy' => $copy->getShelfmark(),
 			'format' => $request['format'],
 		]);

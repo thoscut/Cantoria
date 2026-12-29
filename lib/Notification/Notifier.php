@@ -66,9 +66,9 @@ class Notifier implements INotifier {
 			NotificationService::TASK_NEW => $l->t('%1$s %2$s: new question or task.', [(string)($p['shelfmark'] ?? ''), (string)($p['title'] ?? '')]),
 			NotificationService::TASK_ANSWERED => $l->t('%1$s %2$s: a question has been answered – it can be applied.', [(string)($p['shelfmark'] ?? ''), (string)($p['title'] ?? '')]),
 			NotificationService::CONCERT_DEADLINE => match ((int)($p['weeks'] ?? 0)) {
-				10 => $l->t('%1$s on %2$s is in 10 weeks: please fix the programme and the valid versions.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
-				8 => $l->t('%1$s on %2$s is in 8 weeks: please clarify the rights of all pieces.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
-				default => $l->t('%1$s on %2$s is in 6 weeks: please prepare the concert binders.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
+				10 => $l->t('%1$s on %2$s: please fix the programme and the valid versions.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
+				8 => $l->t('%1$s on %2$s: please clarify the rights of all pieces.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
+				default => $l->t('%1$s on %2$s: please prepare the concert binders.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
 			},
 			NotificationService::CONCERT_CONFIRM => $l->t('Please confirm what was sung at %1$s on %2$s.', [(string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),
 			NotificationService::PROTECTION_ENDED => $l->t('%1$s %2$s: marked as protected, but public domain since %3$s by the life dates of the persons involved – please check the rights status.', [(string)($p['shelfmark'] ?? ''), (string)($p['title'] ?? ''), (string)($p['date'] ?? '')]),

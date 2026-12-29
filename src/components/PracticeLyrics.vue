@@ -17,7 +17,7 @@ import { computed } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcRadioGroup from '@nextcloud/vue/components/NcRadioGroup'
 import NcRadioGroupButton from '@nextcloud/vue/components/NcRadioGroupButton'
-import { currentSyllable, lyricLines, maskSyllable } from '../score/lyrics.ts'
+import { currentSyllable, lyricLines, maskSyllable, wordNumbers } from '../score/lyrics.ts'
 
 const props = defineProps<{
 	/** syllables of the voice in playing order */
@@ -28,6 +28,11 @@ const props = defineProps<{
 	voiceLabel: string
 	/** 'choices': the switch and the learning mode (in the settings); 'text': the lyrics (in the bar that stays at the top) */
 	part: 'choices' | 'text'
+}>()
+
+const emit = defineEmits<{
+	/** a tap on a word: play from there, seconds of the timeline (review of 29 December 2026, round 2, PD13) */
+	play: [time: number]
 }>()
 
 const shown = defineModel<boolean>('shown', { required: true })
@@ -43,8 +48,11 @@ const lineIndex = computed(() => {
 
 interface Shown {
 	text: string
+	/** for the screen reader instead of a hidden syllable; null: the text as it is (round 2, T9) */
+	spoken: string | null
 	sung: boolean
 	space: boolean
+	start: number
 }
 
 /**
@@ -61,21 +69,31 @@ function shownLine(line: LyricSyllable[] | undefined): Shown[] {
 		const index = props.syllables.indexOf(syllable)
 		const wordStart = index <= 0 || props.syllables[index - 1].wordEnd
 		const text = maskSyllable(syllable.text, Number(step.value), wordStart, words.value[index])
+		// not "underscore underscore …": a word that is missing, or its first letter (T9)
+		let spoken: string | null = null
+		if (text !== syllable.text) {
+			spoken = !wordStart ? '' : (step.value === '2' ? `${text.charAt(0)}…` : t('cantoria', '(word)'))
+		}
 		// without text a mark per syllable, apart from each other
-		return { text, sung: syllable === sung, space: syllable.wordEnd || step.value === '3' }
+		return { text, spoken, sung: syllable === sung, space: syllable.wordEnd || step.value === '3', start: syllable.start }
 	})
 }
 
-/** The number of the word of each syllable, for "every second word missing" */
-const words = computed(() => {
-	let word = -1
-	return props.syllables.map((syllable, index) => {
-		if (index === 0 || props.syllables[index - 1].wordEnd) {
-			word++
-		}
-		return word
-	})
-})
+/** The number of the word of each syllable, for "every second word missing" (PD6) */
+const words = computed(() => wordNumbers(props.syllables))
+
+/**
+ * A tap or click on a word of the lines plays from there; the keyboard has
+ * the arrow keys in the score.
+ *
+ * @param event - click on the lines
+ */
+function onClick(event: MouseEvent): void {
+	const start = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-start]')?.dataset.start
+	if (start !== undefined) {
+		emit('play', Number(start))
+	}
+}
 
 const now = computed(() => shownLine(lines.value[lineIndex.value]))
 const next = computed(() => shownLine(lines.value[lineIndex.value + 1]))
@@ -94,18 +112,25 @@ const next = computed(() => shownLine(lines.value[lineIndex.value + 1]))
 				<NcRadioGroupButton value="3" :label="t('cantoria', 'No text')" />
 			</NcRadioGroup>
 		</div>
-		<!-- Not a live region: the screen reader reads the lyrics when the person goes there -->
-		<div v-else class="practice-lyrics__text">
+		<!-- Not a live region: the screen reader reads the lyrics when the person goes there.
+		     A tap on a word plays from there (PD13); the keyboard has the arrow keys in the score -->
+		<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+		<div v-else class="practice-lyrics__text" @click="onClick">
 			<p class="practice-lyrics__now">
 				<template v-for="(syllable, index) in now" :key="index">
-					<mark v-if="syllable.sung" class="practice-lyrics__sung">{{ syllable.text }}</mark><span v-else>{{ syllable.text }}</span>{{ syllable.space ? ' ' : '' }}
+					<!-- on one line: a line break would put a space into the word -->
+					<!-- eslint-disable vue/multiline-html-element-content-newline, vue/singleline-html-element-content-newline -->
+					<component :is="syllable.sung ? 'mark' : 'span'"
+						:class="{ 'practice-lyrics__sung': syllable.sung }"
+						:data-start="syllable.start"><template v-if="syllable.spoken === null">{{ syllable.text }}</template><template v-else><span aria-hidden="true">{{ syllable.text }}</span><span v-if="syllable.spoken" class="hidden-visually">{{ syllable.spoken }}</span></template></component>{{ syllable.space ? ' ' : '' }}
 				</template>
 			</p>
 			<p class="practice-lyrics__next">
 				<template v-for="(syllable, index) in next" :key="index">
-					{{ syllable.text }}{{ syllable.space ? ' ' : '' }}
+					<span :data-start="syllable.start"><template v-if="syllable.spoken === null">{{ syllable.text }}</template><template v-else><span aria-hidden="true">{{ syllable.text }}</span><span v-if="syllable.spoken" class="hidden-visually">{{ syllable.spoken }}</span></template></span>{{ syllable.space ? ' ' : '' }}
 				</template>
 			</p>
+			<!-- eslint-enable vue/multiline-html-element-content-newline, vue/singleline-html-element-content-newline -->
 		</div>
 	</div>
 </template>
@@ -138,6 +163,11 @@ const next = computed(() => shownLine(lines.value[lineIndex.value + 1]))
 .practice-lyrics__next {
 	color: var(--color-text-maxcontrast);
 	min-height: 1.4em;
+}
+
+/* a word to tap: play from there */
+.practice-lyrics__text [data-start] {
+	cursor: pointer;
 }
 
 /* The sung syllable: bold and underlined, not only in color (WCAG 1.4.1) */

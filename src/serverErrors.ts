@@ -20,6 +20,9 @@ export function statusMessage(status: number, requestId = ''): string {
 	if (status === 401) {
 		return t('cantoria', 'You are no longer logged in. Please reload the page and log in again.')
 	}
+	if (status === 412) {
+		return t('cantoria', 'The page was open for too long. Please copy what you typed, then reload the page.')
+	}
 	if (status === 403) {
 		return t('cantoria', 'Your account may not do this. The administration assigns the roles; about a shared piece, ask the conductor.')
 	}

@@ -110,6 +110,30 @@ final class RequestBoundaryTest extends TestCase {
 		$this->links($mapper)->resolve(str_repeat('b', 32), 'reader');
 	}
 
+	/**
+	 * A link for the choir members is not counted, and resolve() shows no
+	 * count of it (review of 29 December 2026, round 2, T11); an internal
+	 * link is counted.
+	 */
+	public function testResolvingALinkForTheChoirCountsNothing(): void {
+		$counted = [];
+		foreach ([ExcerptLink::CIRCLE_MEMBERS => 7, ExcerptLink::CIRCLE_INTERNAL => 8] as $circle => $id) {
+			$link = new ExcerptLink();
+			$link->setId($id);
+			$link->setCopyId(35);
+			$link->setCircle($circle);
+			$link->setHits(12);
+			$mapper = $this->createStub(ExcerptLinkMapper::class);
+			$mapper->method('findByToken')->willReturn($link);
+			$mapper->method('countHit')->willReturnCallback(function (int $id) use (&$counted): void {
+				$counted[] = $id;
+			});
+			$data = $this->links($mapper)->resolve(str_repeat('b', 32), 'reader');
+			self::assertSame($circle === ExcerptLink::CIRCLE_MEMBERS ? null : 12, $data['hits'], $circle);
+		}
+		self::assertSame([8], $counted, 'only the internal link is counted');
+	}
+
 	public function testALinkToADeletedCopyIsNoGuess(): void {
 		$link = new ExcerptLink();
 		$link->setCopyId(99);

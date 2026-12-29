@@ -8,7 +8,7 @@
  * concerts with their dates and pieces, new accessions, licenses, open
  * rights questions and the stock. Printable on A4 in black and white (also
  * in large print) and as CSV. The figures about rights and stock are those
- * of today: the archive keeps no earlier states of them.
+ * of today, not of the end of the year.
  */
 import type { AnnualReport, ReportLicense } from '../types.ts'
 
@@ -183,10 +183,13 @@ async function makeBooklet(): Promise<void> {
 				{ label: t('cantoria', 'Concerts sung'), value: r.totals.concerts },
 				{ label: t('cantoria', 'Pieces sung'), value: r.totals.pieces },
 				{ label: t('cantoria', 'Different works'), value: r.totals.works },
-				{ label: t('cantoria', 'New copies'), value: r.additions.total },
+				// The catalog import is no purchase: apart, and only in its year (review of 29 December 2026, round 2, E9)
+				{ label: t('cantoria', 'New accessions'), value: r.additions.accession + r.additions.other },
+				{ label: t('cantoria', 'From the catalog import'), value: r.additions.import },
 				{ label: t('cantoria', 'Active copies'), value: r.stock.active },
 				{ label: t('cantoria', 'Licenses valid on {date}', { date: formatDate(r.licenses.validOn) }), value: r.licenses.valid },
-			].map((figure) => ({ label: figure.label, value: formatNumber(figure.value) })),
+			].filter((figure, index) => index !== 4 || figure.value > 0)
+				.map((figure) => ({ label: figure.label, value: formatNumber(figure.value) })),
 			concertsHeading: t('cantoria', 'Concerts'),
 			concerts: r.concerts.map((concert) => ({
 				date: concertDate(concert.date),
@@ -197,7 +200,7 @@ async function makeBooklet(): Promise<void> {
 			})),
 			noConcerts: t('cantoria', 'No concerts in this year.'),
 			tables: [
-				{ heading: t('cantoria', 'Open rights questions'), note: t('cantoria', 'As of today: the archive keeps no earlier states of these figures.'), rows: openRights.value },
+				{ heading: t('cantoria', 'Open rights questions'), note: t('cantoria', 'Figures of today, not of the end of the year.'), rows: openRights.value },
 				{ heading: t('cantoria', 'Stock'), note: '', rows: stock.value },
 			].map((entry) => ({ ...entry, rows: entry.rows.map((row) => ({ label: row.label, value: formatNumber(row.value) })) })),
 			lists: [

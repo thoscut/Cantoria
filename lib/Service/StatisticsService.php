@@ -155,6 +155,7 @@ class StatisticsService {
 		$derived = $this->repertoire->perWorkFrom($events, $items);
 		$protection = $this->persons->protectionForVersions(array_keys($versions), $currentYear);
 
+		$withCopies = self::versionsWithCopies($versions, self::copiesByVersion($copies));
 		$performances = self::performances($events, $items, $allWorks, $from, $to);
 		$classes = self::repertoireClasses($works, $derived);
 		$longNotSung = self::longNotSung($works, $derived, self::singableCopies($copies, $versions, $allWorks), self::LONG_NOT_SUNG);
@@ -169,11 +170,11 @@ class StatisticsService {
 			'period' => ['from' => $from, 'to' => $to],
 			'today' => $today,
 			'range' => ['first' => self::firstYear($events, $copies, $created, $zone, $currentYear), 'last' => $currentYear],
-			'stock' => ['works' => count($works), 'versions' => count($versions)]
+			'stock' => ['works' => count(self::worksWithCopies($works, $withCopies)), 'versions' => count($versions)]
 				+ self::stock($copies, $versions, $this->files->countPerCopy())
 				+ ['additions' => self::additions($copies, $created, $from, $to, $zone)],
 			'rights' => [
-				'status' => self::rightsStatus($versions),
+				'status' => self::rightsStatus($withCopies),
 				'validVersions' => self::validVersions($works, $versions, $allWorks, $current),
 				'licenses' => self::licenseCounts($licenses, $today),
 			] + $this->releases($versions, $licenses, $today),
@@ -229,7 +230,8 @@ class StatisticsService {
 			'accessionsOmitted' => $accessions['omitted'],
 			'licenses' => self::licenseReport($licenses, $versions, $allWorks, $byVersion, $year, $today, $zone),
 			'openRights' => self::openRights($versions, $protection, $byVersion, $this->taskRows()),
-			'stock' => ['works' => count(self::listedWorks($allWorks)), 'versions' => count($versions), 'copies' => count($copies),
+			'stock' => ['works' => count(self::worksWithCopies(self::listedWorks($allWorks), self::versionsWithCopies($versions, $byVersion))),
+				'versions' => count($versions), 'copies' => count($copies),
 				'active' => $active],
 		];
 	}
@@ -288,6 +290,34 @@ class StatisticsService {
 	 */
 	public static function listedWorks(array $works): array {
 		return array_filter($works, fn (Work $work): bool => $work->getMergedInto() === null);
+	}
+
+	/**
+	 * Versions with at least one copy: a version left empty (by moving its
+	 * copy to another version) is no open rights question (review of 29
+	 * December 2026, round 2, E1).
+	 *
+	 * @param array<int, WorkVersion> $versions keyed by id
+	 * @param array<int, list<CopyRef>> $copiesByVersion
+	 * @return array<int, WorkVersion>
+	 */
+	public static function versionsWithCopies(array $versions, array $copiesByVersion): array {
+		return array_filter($versions, fn (WorkVersion $version): bool => ($copiesByVersion[$version->getId()] ?? []) !== []);
+	}
+
+	/**
+	 * Listed works with at least one copy, as the catalog lists them (round 2, E1).
+	 *
+	 * @param array<int, Work> $works listed works
+	 * @param array<int, WorkVersion> $versions versions with copies
+	 * @return array<int, Work>
+	 */
+	public static function worksWithCopies(array $works, array $versions): array {
+		$withCopies = [];
+		foreach ($versions as $version) {
+			$withCopies[$version->getWorkId()] = true;
+		}
+		return array_intersect_key($works, $withCopies);
 	}
 
 	/**
@@ -641,8 +671,8 @@ class StatisticsService {
 	}
 
 	/**
-	 * Open rights questions as of today: versions without a clear or a
-	 * confirmed status, protection proposals that contradict the status
+	 * Open rights questions as of today: versions with copies without a
+	 * clear or a confirmed status, protection proposals that contradict the status
 	 * (the rules of the resubmission list, versions with copies only) and
 	 * open tasks about rights.
 	 *
@@ -655,7 +685,7 @@ class StatisticsService {
 	public static function openRights(array $versions, array $proposals, array $copiesByVersion, array $tasks): array {
 		$result = ['open' => 0, 'none' => 0, 'publicDomainUnconfirmed' => 0, 'protectedUnconfirmed' => 0, 'protectionEnded' => 0,
 			'conflicts' => 0, 'rightsTasks' => 0];
-		foreach ($versions as $versionId => $version) {
+		foreach (self::versionsWithCopies($versions, $copiesByVersion) as $versionId => $version) {
 			$status = self::rightsKey($version);
 			if ($status === 'open' || $status === 'none') {
 				$result[$status]++;

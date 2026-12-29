@@ -23,6 +23,8 @@ export interface LyricSyllable {
 	start: number
 	/** index into timeline.measures */
 	slot: number
+	/** index of the measure in the score, the same with any range shown */
+	measure: number
 	/** the last syllable of a word (a space follows) */
 	wordEnd: boolean
 }
@@ -95,7 +97,7 @@ export function lyricSyllables(model: Pick<ScoreModel, 'notesByMeasure'>, timeli
 			continue
 		}
 		lastStart = event.start
-		syllables.push({ text: syllable.text, start: event.start, slot, wordEnd: syllable.wordpos === '' || syllable.wordpos === 's' || syllable.wordpos === 't' })
+		syllables.push({ text: syllable.text, start: event.start, slot, measure: timeline.measures[slot]?.index ?? slot, wordEnd: syllable.wordpos === '' || syllable.wordpos === 's' || syllable.wordpos === 't' })
 	}
 	return syllables
 }
@@ -132,6 +134,29 @@ export function currentSyllable(syllables: LyricSyllable[], time: number): numbe
 		found = i
 	}
 	return found
+}
+
+/**
+ * The number of the word of each syllable, for "every second word
+ * missing": counted from the start of its measure in the score, plus the
+ * number of the measure. So the same words are missing in the whole piece
+ * and in a range or loop that starts anywhere (review of 29 December 2026,
+ * round 2, PD6); a syllable within a word keeps the number of its word.
+ *
+ * @param syllables - in playing order
+ */
+export function wordNumbers(syllables: LyricSyllable[]): number[] {
+	let word = 0
+	let inSlot = 0
+	let slot = -1
+	return syllables.map((syllable, index) => {
+		if (index === 0 || syllables[index - 1].wordEnd) {
+			inSlot = syllable.slot === slot ? inSlot + 1 : 0
+			slot = syllable.slot
+			word = syllable.measure + inSlot
+		}
+		return word
+	})
 }
 
 /**

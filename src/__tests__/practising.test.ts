@@ -121,7 +121,9 @@ describe('transposing', () => {
 
 	it('returns the same timeline for 0 and limits the steps', () => {
 		expect(transposeTimeline(timeline, 0)).toBe(timeline)
-		expect(transposeTimeline(timeline, 20).events[0].pitch).toBe(78)
+		expect(transposeTimeline(timeline, 20).events[0].pitch).toBe(84)
+		// an octave down, e.g. a soprano line for a voice in the change (PD11)
+		expect(transposeTimeline(timeline, -12).events[0].pitch).toBe(60)
 	})
 
 	it('moves the key signature', () => {

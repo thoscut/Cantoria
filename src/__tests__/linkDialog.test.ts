@@ -63,8 +63,9 @@ describe('LinkDialog', () => {
 		await wrapper.find('input[type="radio"][value="members"]').setValue(true)
 		await flushPromises()
 		expect((voiceField(wrapper).element as HTMLInputElement).value).toBe('')
-		expect(wrapper.text()).toContain('Leave empty: each choir member hears their own voice.')
-		expect(wrapper.find('.link-dialog__preview-voice').text()).toBe('Each choir member hears their own voice louder, the one they chose last; on the first visit all voices play equally.')
+		// one explanation, the preview; no helper text that says it again (K8)
+		expect(wrapper.text()).not.toContain('Leave empty')
+		expect(wrapper.find('.link-dialog__preview-voice').text()).toBe('Each choir member hears their own voice the way they practised it last (at first louder). Whoever has not chosen a voice yet hears all voices equally.')
 	})
 
 	it('says when all choir members hear one voice', async () => {

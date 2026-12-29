@@ -33,7 +33,7 @@ import type { FocusTarget } from '../focus.ts'
 import type { PieceForDevice } from '../offline/rules.ts'
 import type { MemberLink, MemberPageState, MemberPracticeAudioInput } from '../types.ts'
 
-import { mdiAlertCircleOutline, mdiArrowUp, mdiCellphoneCheck, mdiCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowDown, mdiArrowUp, mdiCellphoneCheck, mdiCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
 import { getCurrentUser } from '@nextcloud/auth'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '../l10n.ts'
@@ -93,8 +93,19 @@ function initialOffline(): { enabled: boolean, version: string } {
 
 const links = initialLinks()
 const offlineConfig = initialOffline()
-/** Tokens of the links that came since the last visit in this browser (U24) */
-const newTokens = ref(newSinceLastVisit(links, getCurrentUser()?.uid ?? ''))
+/** Tokens of the links that came since the last visit in this browser (U24), and of those with a new note (PD8) */
+const since = newSinceLastVisit(links, getCurrentUser()?.uid ?? '')
+const newTokens = ref(since.pieces)
+const newNotes = ref(since.notes)
+
+/**
+ * The first line of the note with a piece, for the list (review of 29 December 2026, round 2, PD8).
+ *
+ * @param link - member link
+ */
+function noteLine(link: MemberLink): string {
+	return (link.note ?? '').trim().split('\n')[0].trim()
+}
 const deviceHeadingId = useId()
 const listHeadingId = useId()
 const excerptHeadingId = useId()
@@ -116,6 +127,7 @@ const pendingLink = ref<MemberLink | null>(null)
 useLeaveGuard(recordingUnsaved)
 const stageButton = ref<FocusTarget>(null)
 const viewer = ref<InstanceType<typeof ExcerptViewer> | null>(null)
+const keepSwitch = ref<InstanceType<typeof KeepOffline> | null>(null)
 const { on: stageOn, toggle: toggleStage } = useStage(() => focusAfterUpdate(stageButton))
 /** In the stage view the notes are in view: the page shows only the bar and the notes (D27, U48) */
 const notesOnStage = computed(() => stageOn.value && scoreStatus.value === 'ready')
@@ -302,6 +314,7 @@ async function deleteDevice(): Promise<void> {
 	await device.deleteDevice()
 	forgetVisits()
 	newTokens.value = new Set()
+	newNotes.value = new Set()
 	reportDevice(t('cantoria', 'Everything Cantoria kept on this device is deleted.'), true)
 }
 
@@ -334,10 +347,8 @@ function place(link: MemberLink): string {
  * @param link - member link
  */
 function abilities(link: MemberLink): string {
-	return [
-		link.canPlay ? '' : t('cantoria', 'Playback: no'),
-		link.scan ? t('cantoria', 'with scan (PDF)') : '',
-	].filter((part) => part !== '').join(' · ')
+	// no "Playback: no": the card above the notes says it (review of 29 December 2026, round 2, D10)
+	return link.scan ? t('cantoria', 'with scan (PDF)') : ''
 }
 
 async function loadSelectedScore(): Promise<void> {
@@ -496,8 +507,11 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 				</h1>
 				<p class="member-app__intro no-print">
 					{{ t('cantoria', 'Pieces and excerpts that the conductor or the music librarians share with the choir members: view, listen and practise your voice. Each link is valid for a limited time.') }}
-					<!-- the promise where the worry arises (review of 29 December 2026, P4) -->
-					{{ t('cantoria', 'The conductor does not see whether, when or how you practise.') }}
+					<!-- the promise where the worry arises (review of 29 December 2026, P4); with a piece open
+					     it stands once, beside the voice where one practises (round 2, P4, K1) -->
+					<template v-if="!selected">
+						{{ t('cantoria', 'The conductor does not see who of you practises or how.') }}
+					</template>
 				</p>
 				<!-- Always there, not only on the empty page (U33): what to do when something does not work -->
 				<p v-if="links.length > 0 && !stageOn" class="member-app__help no-print">
@@ -591,13 +605,22 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 												class="member-app__open"
 												:aria-current="link.token === selectedToken ? 'true' : undefined"
 												@click="select(link)">
-												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span>
+												{{ link.title }}<span v-if="newTokens.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New') }}</span><span v-else-if="newNotes.has(link.token)" class="hidden-visually">, {{ t('cantoria', 'New note') }}</span>
 											</button>
 											<!-- a word, not only a color (WCAG 1.4.1); in the name of the button for screen readers (U49, D35) -->
 											<span v-if="newTokens.has(link.token)" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New') }}</span>
+											<span v-else-if="newNotes.has(link.token)" class="member-app__new" aria-hidden="true">{{ t('cantoria', 'New note') }}</span>
 										</span>
 										<p class="member-app__muted">
 											{{ [link.composer, place(link)].filter(Boolean).join(' · ') }}
+										</p>
+										<!-- the task of the week without opening each piece (PD8): an icon and words -->
+										<p v-if="noteLine(link)" class="member-app__item-note">
+											<NcIconSvgWrapper :path="mdiNoteTextOutline"
+												:size="16"
+												inline
+												:name="t('cantoria', 'Note with this piece')" />
+											<span>{{ noteLine(link) }}</span>
 										</p>
 										<p v-if="link.expires || (offlineOn && (isKept(link) || withoutNetwork))" class="member-app__meta">
 											<span v-if="link.expires" class="member-app__muted">
@@ -674,10 +697,19 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 									· {{ abilities(selected) }}
 								</template>
 							</p>
-							<!-- Music first: the switch and the scan are below the notes, here only one line (D8) -->
+							<!-- Music first: the switch and the scan are below the notes, here only one line (D8);
+							     before it is kept, the line leads to the switch (review of 29 December 2026, round 2, D2) -->
 							<p v-if="offlineOn && isKept(selected)" class="member-app__kept member-app__off-stage no-print">
 								<NcIconSvgWrapper :path="mdiCheck" :size="16" aria-hidden="true" />
 								<span>{{ t('cantoria', 'Available without a network') }}</span>
+							</p>
+							<p v-else-if="offlineOn && selected.offline === true && !withoutNetwork" class="member-app__off-stage no-print">
+								<NcButton variant="tertiary" @click="keepSwitch?.focus()">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiArrowDown" />
+									</template>
+									{{ t('cantoria', 'Make it available without a network') }}
+								</NcButton>
 							</p>
 							<!-- ends within a week: said in time, with who can help (U-2) -->
 							<p v-if="endingText(selected)" class="member-app__ending member-app__off-stage no-print">
@@ -715,6 +747,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 								:verse="selected.verse"
 								:tempo="selected.tempo"
 								:can-play="selected.canPlay"
+								:play-reason="selected.reason"
 								:export-audio="selected.canExportAudio ? exportAudio : null"
 								:practice-key="selected.practiceKey ?? null"
 								:offline="withoutNetwork"
@@ -734,6 +767,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 							</ExcerptViewer>
 							<KeepOffline v-if="offlineOn"
 								:key="selected.token"
+								ref="keepSwitch"
 								class="no-print member-app__off-stage"
 								:kept="isKept(selected)"
 								:scan-kept="scanKept(selected)"
@@ -1007,6 +1041,14 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 }
 
 /* "New": a word in a frame, not only a color */
+.member-app__item-note {
+	display: flex;
+	align-items: flex-start;
+	gap: calc(var(--default-grid-baseline) / 2);
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
 .member-app__new {
 	padding: 0 var(--default-grid-baseline);
 	border: 1px solid var(--color-primary-element);

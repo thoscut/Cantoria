@@ -4,8 +4,8 @@
 -->
 <script setup lang="ts">
 /**
- * All questions and tasks: for my roles or all, optionally with the closed
- * ones; sorted by archive binder and number so that a printed list follows
+ * All questions and tasks: for my roles or all, by status (closed ones are
+ * loaded only when asked for); sorted by archive binder and number so that a printed list follows
  * the shelf.
  */
 import type { Task } from '../types.ts'
@@ -14,7 +14,6 @@ import { mdiAlertCircleOutline, mdiBookOpenPageVariantOutline, mdiClipboardCheck
 import { n, t } from '../l10n.ts'
 import { computed, onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -24,7 +23,7 @@ import TaskList from './TaskList.vue'
 import ReloadError from './ReloadError.vue'
 import ViewHeader from './ViewHeader.vue'
 import { errorMessage, fetchTasks } from '../api.ts'
-import { navigate, taskFilters } from '../navigation.ts'
+import { navigate, taskFilters, taskShownFor } from '../navigation.ts'
 import { hasRole, isLibrarian } from '../store.ts'
 
 const tasks = ref<Task[]>([])
@@ -35,12 +34,15 @@ const error = ref('')
 /** Counter of the loads: only the answer to the latest one counts (a filter switched quickly) */
 let loadRun = 0
 
+/** Closed tasks (applied, discarded) are needed */
+const withClosed = computed(() => taskFilters.status === 'closed' || taskFilters.status === 'all')
+
 async function load(): Promise<void> {
 	const run = ++loadRun
 	loading.value = true
 	error.value = ''
 	try {
-		const result = await fetchTasks(taskFilters.closed)
+		const result = await fetchTasks(withClosed.value)
 		if (run !== loadRun) {
 			return
 		}
@@ -58,7 +60,7 @@ async function load(): Promise<void> {
 }
 
 onMounted(load)
-watch(() => taskFilters.closed, load)
+watch(withClosed, load)
 
 const scope = computed({
 	get: () => taskFilters.scope,
@@ -67,19 +69,27 @@ const scope = computed({
 	},
 })
 
+/** The choices of the status, in this order */
+const STATUS_CHOICES = computed(() => [
+	{ value: 'todo', label: t('cantoria', 'Open and answered') },
+	{ value: 'open', label: t('cantoria', 'Only open') },
+	{ value: 'answered', label: t('cantoria', 'Only answered') },
+	{ value: 'closed', label: t('cantoria', 'Closed') },
+	{ value: 'all', label: t('cantoria', 'All') },
+])
+
+const status = computed({
+	get: () => taskFilters.status || 'todo',
+	set: (value: string) => {
+		taskFilters.status = value === 'open' || value === 'answered' || value === 'closed' || value === 'all' ? value : ''
+	},
+})
+
 /** The filters in words, for the header of the printout */
 const printFilter = computed(() => [
 	taskFilters.scope === 'all' ? t('cantoria', 'All') : t('cantoria', 'For my roles'),
-	status.value === 'open' ? t('cantoria', 'Only open') : status.value === 'answered' ? t('cantoria', 'Only answered') : t('cantoria', 'Open and answered'),
-	taskFilters.closed ? t('cantoria', 'Also closed tasks') : '',
-].filter((part) => part !== '').join(', '))
-
-const status = computed({
-	get: () => taskFilters.status || 'all',
-	set: (value: string) => {
-		taskFilters.status = value === 'open' || value === 'answered' ? value : ''
-	},
-})
+	STATUS_CHOICES.value.find((choice) => choice.value === status.value)?.label ?? '',
+].join(', '))
 
 /**
  * Whether a task needs one of my roles: addressed to it, or answered and
@@ -95,10 +105,7 @@ const shown = computed(() => tasks.value.filter((task) => {
 	if (taskFilters.scope === 'mine' && !isMine(task)) {
 		return false
 	}
-	if (taskFilters.status !== '' && task.status !== taskFilters.status && !(taskFilters.closed && (task.status === 'applied' || task.status === 'discarded'))) {
-		return false
-	}
-	return true
+	return taskShownFor(task.status, taskFilters.status)
 }))
 
 /** Tasks exist, but the filters hide them all. */
@@ -127,13 +134,11 @@ function showAll(): void {
 				<NcRadioGroupButton value="all" :label="t('cantoria', 'All')" />
 			</NcRadioGroup>
 			<NcRadioGroup v-model="status" :label="t('cantoria', 'Status')">
-				<NcRadioGroupButton value="all" :label="t('cantoria', 'Open and answered')" />
-				<NcRadioGroupButton value="open" :label="t('cantoria', 'Only open')" />
-				<NcRadioGroupButton value="answered" :label="t('cantoria', 'Only answered')" />
+				<NcRadioGroupButton v-for="choice in STATUS_CHOICES"
+					:key="choice.value"
+					:value="choice.value"
+					:label="choice.label" />
 			</NcRadioGroup>
-			<NcCheckboxRadioSwitch v-model="taskFilters.closed" type="switch">
-				{{ t('cantoria', 'Also closed tasks') }}
-			</NcCheckboxRadioSwitch>
 		</div>
 
 		<div class="tasks-view__content">

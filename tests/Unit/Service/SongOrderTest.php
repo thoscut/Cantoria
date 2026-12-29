@@ -109,8 +109,15 @@ final class SongOrderTest extends TestCase {
 		$csv = $service->songOrderCsv(1, 'carla', $l);
 		$rows = array_map(fn (string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", trim(substr($csv, 3))));
 		self::assertSame([['Event', 'Adventskonzert'], ['Date', '2026-12-06'], ['Start', '17:00'], ['Location', 'St. Marien'],
-			['Status', 'Draft: not yet confirmed as sung'], [null]],
+			['Status', 'Draft, programme not fixed yet'], [null]],
 			array_slice($rows, 0, 6), 'the data of the event first, and whether it is the plan (E2)');
+		// all four states (review of 29 December 2026, round 2, E2)
+		foreach (['fixed' => 'Programme fixed, not yet confirmed as sung', 'sung' => 'Confirmed as sung', Event::CANCELLED => 'Cancelled'] as $status => $line) {
+			$event->setStatus($status);
+			$status5 = str_getcsv(explode("\r\n", substr($service->songOrderCsv(1, 'carla', $l), 3))[4], ';', '"', '');
+			self::assertSame(['Status', $line], $status5, $status);
+		}
+		$event->setStatus('draft');
 		self::assertSame(['Position', 'Shelf mark', 'Title', 'Composer', 'Text', 'Arranger', 'Publisher', 'Work number (GEMA)', 'Rights status',
 			'Duration', 'Note'], $rows[6], 'headers in the language of the account');
 		self::assertSame(['1', '', 'Es kommt ein Schiff', 'Traditionell', 'Daniel Sudermann', 'A. Satz; B. Satz', '', '1234567-001', 'Protected', '3:05', ''],

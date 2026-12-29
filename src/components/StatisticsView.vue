@@ -382,6 +382,10 @@ function ageLabel(key: typeof TASK_AGE_KEYS[number]): string {
 					</template>
 					{{ t('cantoria', 'Print') }}
 				</NcButton>
+				<!-- Next to the button: it only changes the printout (review of 29 December 2026, D14) -->
+				<NcCheckboxRadioSwitch v-model="largePrint" type="switch">
+					{{ t('cantoria', 'Large print for the printout') }}
+				</NcCheckboxRadioSwitch>
 			</template>
 		</ViewHeader>
 
@@ -425,9 +429,6 @@ function ageLabel(key: typeof TASK_AGE_KEYS[number]): string {
 							:input-label="t('cantoria', 'To year')"
 							:options="yearOptions"
 							:clearable="false" />
-						<NcCheckboxRadioSwitch v-model="largePrint" type="switch">
-							{{ t('cantoria', 'Large print') }}
-						</NcCheckboxRadioSwitch>
 					</div>
 
 					<p class="statistics-view__period">

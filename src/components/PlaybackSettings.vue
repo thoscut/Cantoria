@@ -35,6 +35,7 @@ import PracticeRecorder from './PracticeRecorder.vue'
 import PracticeTools from './PracticeTools.vue'
 import { readStored, writeStored } from '../storage.ts'
 import { sungVoice } from '../score/sungVoice.ts'
+import { MODE_WORDS } from '../practiceLabels.ts'
 
 export interface VoiceOption {
 	id: string
@@ -78,11 +79,14 @@ const props = withDefaults(defineProps<{
 	startPlayback: (from: number) => Promise<void>
 	pausePlayback: () => void
 	/**
-	 * The page of a singer: one word for the own voice, "My voice"; the
-	 * archive keeps "Focus voice" (review of 29 December 2026, D4)
+	 * The page of a singer: the heading says "My voice", the archive "Voice";
+	 * the ways of playing have the same words in both (review of 29 December
+	 * 2026, D4; round 2, PD4, K7, D9)
 	 */
 	singer?: boolean
-}>(), { singer: false })
+	/** a line below the voice, e.g. what the conductor does not see (round 2, P4) */
+	voiceNote?: string
+}>(), { singer: false, voiceNote: '' })
 
 const emit = defineEmits<{
 	applyRange: []
@@ -121,6 +125,7 @@ const rangeErrorId = useId()
 const rangeHintId = useId()
 
 const hasFocus = computed(() => focus.value.id !== '')
+const voiceHeading = computed(() => props.singer ? t('cantoria', 'My voice') : t('cantoria', 'Voice'))
 
 /** The further tools: folded until opened, remembered in this browser */
 const MORE_KEY = 'practice.more'
@@ -134,26 +139,22 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 	<div class="playback-settings">
 		<section class="playback-settings__section" :aria-labelledby="voiceHeadingId">
 			<h3 :id="voiceHeadingId" class="playback-settings__heading">
-				{{ t('cantoria', 'My voice') }}
+				{{ voiceHeading }}
 			</h3>
 			<div class="playback-settings__row">
+				<!-- the heading names the list; not a second visible "My voice" (D9) -->
 				<NcSelect v-model="focus"
 					class="playback-settings__voice"
-					:input-label="singer ? t('cantoria', 'My voice') : t('cantoria', 'Focus voice')"
+					v-bind="{ ariaLabelCombobox: voiceHeading }"
 					:options="voiceOptions"
 					:clearable="false"
 					:searchable="false" />
+				<!-- one word per way of playing, the same at the chip of the voice (PD4, K7) -->
 				<NcRadioGroup v-if="canPlay" v-model="mode" :label="t('cantoria', 'Voices during playback')">
-					<NcRadioGroupButton value="all" :label="t('cantoria', 'All equal')" />
-					<NcRadioGroupButton value="focus"
-						:label="singer ? t('cantoria', 'Mine louder') : t('cantoria', 'Focus voice louder')"
-						:disabled="!hasFocus" />
-					<NcRadioGroupButton value="solo"
-						:label="singer ? t('cantoria', 'Only mine') : t('cantoria', 'Focus voice only')"
-						:disabled="!hasFocus" />
-					<NcRadioGroupButton value="without"
-						:label="singer ? t('cantoria', 'Without mine') : t('cantoria', 'Without focus voice')"
-						:disabled="!hasFocus" />
+					<NcRadioGroupButton value="all" :label="MODE_WORDS.all()" />
+					<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" :disabled="!hasFocus" />
+					<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" :disabled="!hasFocus" />
+					<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" :disabled="!hasFocus" />
 				</NcRadioGroup>
 				<!-- how the voice sounds belongs to the voice, not to the tempo (review of 29 December 2026, PD11) -->
 				<!-- the sung voice: vowels of the lyrics through formants; the organ tone otherwise -->
@@ -162,9 +163,10 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 				</NcCheckboxRadioSwitch>
 			</div>
 			<p v-if="canPlay && !hasFocus" class="playback-settings__hint">
-				{{ singer
-					? t('cantoria', 'Choose your voice: then you hear it louder or alone, or you sing it yourself.')
-					: t('cantoria', 'Choose a focus voice to hear it louder, alone or without it.') }}
+				{{ t('cantoria', 'Choose a voice: then you hear it louder or alone, or the others without it.') }}
+			</p>
+			<p v-if="voiceNote" class="playback-settings__hint">
+				{{ voiceNote }}
 			</p>
 		</section>
 
@@ -287,6 +289,7 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 						v-model:transpose="transpose"
 						v-model:metronome="metronome"
 						:voices="mixerVoices"
+						:heard="hasFocus && (mode === 'focus' || mode === 'solo') ? focus.id : null"
 						:playing="playing"
 						@tones="emit('tones')" />
 				</section>

@@ -6,11 +6,12 @@
 /**
  * New accessions and shelf labels. The librarian records a new piece in one
  * step (work, version and copy) under the proposed shelf mark – numbers are
- * never reused – and prints its shelf label. Everybody can print labels for
+ * never reused – and prints its shelf label. A further copy of a version that
+ * is already in the catalog goes to that version (no new, empty work). Everybody can print labels for
  * existing copies.
  */
 import type { DraftValue } from './FieldInput.vue'
-import type { AccessionInput, AccessionProposal, AccessionResult, FieldInfo, Level, ShelfLabel } from '../types.ts'
+import type { AccessionInput, AccessionProposal, AccessionResult, Entry, FieldInfo, Level, ShelfLabel } from '../types.ts'
 
 import { mdiCheckCircleOutline, mdiChevronDown, mdiChevronUp, mdiClose, mdiFileLinkOutline, mdiLabelOutline, mdiPlus } from '@mdi/js'
 import { FilePickerClosed, FilePickerType, getFilePickerBuilder, showSuccess } from '@nextcloud/dialogs'
@@ -204,6 +205,13 @@ const busy = ref(false)
 const error = ref('')
 const result = ref<AccessionResult | null>(null)
 const showMore = ref(false)
+/** The copy is a further copy of this entry's version (review of 29 December 2026, E1/K2) */
+const furtherOf = ref<Entry | null>(null)
+
+/** Fields of the version: they belong to the existing version for a further copy. */
+const VERSION_KEYS = new Set(['arranger_text', 'publisher', 'rights_status', 'version_kind'])
+const mainFields = computed(() => MAIN_FIELDS.filter((field) => furtherOf.value === null || field.level !== 'work'))
+const moreFields = computed(() => MORE_FIELDS.filter((field) => furtherOf.value === null || !VERSION_KEYS.has(field.key)))
 
 /** Copies that may be this piece already (a hint against recording it twice) */
 const similar = computed(() => similarEntries(entries.value,
@@ -237,7 +245,7 @@ function validate(): boolean {
 	for (const key of Object.keys(errors)) {
 		delete errors[key]
 	}
-	for (const field of MAIN_FIELDS) {
+	for (const field of mainFields.value) {
 		const value = draft[field.key]
 		if (typeof value !== 'string' || value.trim() === '') {
 			errors[field.key] = t('cantoria', 'Please fill in this field.')
@@ -294,8 +302,11 @@ function input(): AccessionInput {
 		copies_count: count('copies_count'),
 		notes: text('notes'),
 	}
+	if (furtherOf.value?.version_id) {
+		body.version_id = furtherOf.value.version_id
+	}
 	for (const [key, value] of Object.entries(optional)) {
-		if (value !== null && value !== undefined) {
+		if (value !== null && value !== undefined && !(body.version_id && VERSION_KEYS.has(key))) {
 			(body as unknown as Record<string, unknown>)[key] = value
 		}
 	}
@@ -310,6 +321,17 @@ const resultNote = useTemplateRef('resultNote')
 /** Focus the first field with an error. */
 function focusFirstError(): void {
 	focusAfterUpdate(() => form.value?.querySelector('[aria-invalid="true"], .input-field--error input'))
+}
+
+/**
+ * Record the copy as a further copy of an entry's version, or as a new piece
+ * again. The focus stays in the note that shows the choice.
+ *
+ * @param entry - entry whose version gets the copy, or null for a new piece
+ */
+function chooseFurther(entry: Entry | null): void {
+	furtherOf.value = entry
+	focusAfterUpdate(() => form.value?.querySelector('.accession-view__similar button'))
 }
 
 /** Remove the chosen file; the button to choose one gets the focus. */
@@ -368,6 +390,7 @@ async function submit(): Promise<void> {
 /** Empty form for the next piece; binder stays, number is proposed again. */
 function another(): void {
 	result.value = null
+	furtherOf.value = null
 	Object.assign(draft, emptyDraft())
 	file.value = null
 	error.value = ''
@@ -466,8 +489,10 @@ onMounted(async () => {
 
 				<div v-if="result" class="accession-view__result">
 					<NcNoteCard ref="resultNote" type="success">
-						<p>{{ t('cantoria', '{shelfmark} has been recorded: work, version and copy.', { shelfmark: result.shelfmark }) }}</p>
-						<p>{{ t('cantoria', 'Its label is on the sheet below. Next: confirm the rights and add the persons involved in the rights tab.') }}</p>
+						<p>{{ t('cantoria', '{shelfmark} has been recorded.', { shelfmark: result.shelfmark }) }}</p>
+						<p v-if="furtherOf === null">
+							{{ t('cantoria', 'Its label is on the sheet below. Next: confirm the rights and add the persons involved in the rights tab.') }}
+						</p>
 					</NcNoteCard>
 					<div class="accession-view__actions">
 						<NcButton variant="primary" @click="openEntry(result.copyId, 'rights')">
@@ -513,7 +538,7 @@ onMounted(async () => {
 					</div>
 
 					<div class="accession-view__fields">
-						<FieldInput v-for="field in MAIN_FIELDS"
+						<FieldInput v-for="field in mainFields"
 							:key="field.key"
 							v-model="draft[field.key]"
 							:class="{ 'accession-view__wide': field.key === 'title' || field.key === 'origin' }"
@@ -524,14 +549,25 @@ onMounted(async () => {
 							:hint="hintOf(field)" />
 					</div>
 
-					<NcNoteCard v-if="similar.length > 0" type="info" class="accession-view__similar">
-						<p>{{ t('cantoria', 'Possibly in the catalog already. If it is a further copy of one of these, record it anyway and then move it to that version under Merge → Move copy:') }}</p>
+					<NcNoteCard v-if="furtherOf" type="info" class="accession-view__similar">
+						<p>
+							{{ t('cantoria', 'Further copy of this version') }}: {{ furtherOf.shelfmark }} · {{ furtherOf.title }}
+						</p>
+						<NcButton @click="chooseFurther(null)">
+							{{ t('cantoria', 'Cancel') }}
+						</NcButton>
+					</NcNoteCard>
+					<NcNoteCard v-else-if="similar.length > 0" type="info" class="accession-view__similar">
+						<p>{{ t('cantoria', 'Possibly in the catalog already:') }}</p>
 						<ul>
 							<li v-for="entry in similar" :key="entry.id">
 								<NcButton variant="tertiary-no-background" @click="openEntry(entry.id)">
 									{{ entry.shelfmark }} · {{ entry.title }}<template v-if="entry.composer">
 										· {{ entry.composer }}
 									</template>
+								</NcButton>
+								<NcButton v-if="entry.version_id" variant="secondary" @click="chooseFurther(entry)">
+									{{ t('cantoria', 'Further copy of this version') }}
 								</NcButton>
 							</li>
 						</ul>
@@ -550,7 +586,7 @@ onMounted(async () => {
 						{{ t('cantoria', 'More details (arranger, publisher, rights, counts)') }}
 					</NcButton>
 					<div v-show="showMore" id="accession-more-fields" class="accession-view__fields">
-						<FieldInput v-for="field in MORE_FIELDS"
+						<FieldInput v-for="field in moreFields"
 							:key="field.key"
 							v-model="draft[field.key]"
 							:class="{ 'accession-view__wide': field.key === 'notes' }"
@@ -811,5 +847,12 @@ onMounted(async () => {
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+.accession-view__similar li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 2);
 }
 </style>

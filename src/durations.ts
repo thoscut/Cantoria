@@ -4,9 +4,12 @@
  */
 
 /**
- * Durations of programme items: stored in seconds, shown and entered as
- * "m:ss" (or "h:mm:ss" for long works). Pure functions.
+ * Durations of programme items: stored in seconds, entered and shown in
+ * table columns as "m:ss" (or "h:mm:ss" for long works); in running text
+ * and printouts in words, so that they are not read as a time of day
+ * (docs/design.md, "Words"). Pure functions.
  */
+import { getCanonicalLocale } from '@nextcloud/l10n'
 
 /**
  * "3:05" for 185 seconds; "1:02:03" from one hour on; '' for no value.
@@ -26,6 +29,39 @@ export function formatDuration(seconds: number | null | undefined): string {
 		return `${hours}:${String(minutes).padStart(2, '0')}:${ss}`
 	}
 	return `${minutes}:${ss}`
+}
+
+/**
+ * A duration in words with the units of the language: "17 min 40 sec" for
+ * 1060 seconds, "1 hr 15 min" from one hour on (seconds left out), "0 min"
+ * for none (German "17 Min. 40 Sek.", "1 Std. 15 Min.").
+ *
+ * @param seconds - duration in seconds
+ * @param locale - BCP 47 locale; by default that of the account
+ */
+export function formatDurationWords(seconds: number | null | undefined, locale = userLocale()): string {
+	const total = seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds < 0 ? 0 : Math.round(seconds)
+	const unit = (value: number, name: 'hour' | 'minute' | 'second') => new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value)
+	const hours = Math.floor(total / 3600)
+	if (hours > 0) {
+		const minutes = Math.round((total % 3600) / 60)
+		return minutes > 0 ? `${unit(hours, 'hour')} ${unit(minutes, 'minute')}` : unit(hours, 'hour')
+	}
+	const minutes = Math.floor(total / 60)
+	const rest = total % 60
+	if (rest === 0) {
+		return unit(minutes, 'minute')
+	}
+	return minutes > 0 ? `${unit(minutes, 'minute')} ${unit(rest, 'second')}` : unit(rest, 'second')
+}
+
+/** Locale of the account, German if it is not known. */
+function userLocale(): string {
+	try {
+		return getCanonicalLocale()
+	} catch {
+		return 'de-DE'
+	}
 }
 
 /**

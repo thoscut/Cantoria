@@ -25,12 +25,14 @@ const emit = defineEmits<{
 	discard: []
 	/** stay with the recording */
 	stay: []
+	/** with "again": save the recording first, then record anew (review of 29 December 2026, round 2, D11) */
+	save: []
 }>()
 </script>
 
 <template>
 	<!-- Both answers in full: where they do not fit side by side, they stand one below the other (D29) -->
-	<NcDialog :name="t('cantoria', 'Discard the recording?')"
+	<NcDialog :name="again ? t('cantoria', 'New recording?') : t('cantoria', 'Discard the recording?')"
 		:open="true"
 		size="small"
 		dialog-classes="discard-recording"
@@ -44,9 +46,21 @@ const emit = defineEmits<{
 		<p v-else>
 			{{ t('cantoria', 'Your recording is not saved. If you close the score now, it is gone.') }}
 		</p>
-		<template #actions>
+		<!-- before a new recording the most frequent wish is to keep both: save first (D11) -->
+		<template v-if="again" #actions>
+			<NcButton variant="tertiary" @click="emit('stay')">
+				{{ t('cantoria', 'Cancel') }}
+			</NcButton>
 			<NcButton variant="tertiary" @click="emit('discard')">
-				{{ again ? t('cantoria', 'Discard and record again') : next !== undefined ? t('cantoria', 'Discard and open') : t('cantoria', 'Discard and close') }}
+				{{ t('cantoria', 'Record again without saving') }}
+			</NcButton>
+			<NcButton variant="primary" @click="emit('save')">
+				{{ t('cantoria', 'Save first') }}
+			</NcButton>
+		</template>
+		<template v-else #actions>
+			<NcButton variant="tertiary" @click="emit('discard')">
+				{{ next !== undefined ? t('cantoria', 'Discard and open') : t('cantoria', 'Discard and close') }}
 			</NcButton>
 			<NcButton variant="primary" @click="emit('stay')">
 				{{ t('cantoria', 'Keep the recording') }}

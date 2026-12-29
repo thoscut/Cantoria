@@ -137,7 +137,9 @@ describe('ExcerptViewer', () => {
 		expect(alt.attributes('aria-pressed')).toBe('false')
 		await alt.trigger('click')
 		expect(alt.attributes('aria-pressed')).toBe('true')
-		expect(alt.text()).toContain('louder')
+		// the word of the settings, seen but not in the name of the button: the live region says it (round 2, PD4, T7, D13)
+		expect(alt.text()).toContain('Alt · Louder')
+		expect(alt.find('.excerpt-viewer__chip-mode').attributes('aria-hidden')).toBe('true')
 		expect(wrapper.text()).toContain('Your voice Alt plays louder.')
 		expect(wrapper.text()).toContain('My voice: Alt')
 		// the chip again: no voice, all equal
@@ -147,15 +149,34 @@ describe('ExcerptViewer', () => {
 	})
 
 	it('remembers the way of playing per piece (PD4)', async () => {
-		const first = await viewer()
+		const first = await viewer({ rememberVoice: true })
 		await chip(first, 'Alt').trigger('click')
 		const without = first.findAll('input[type="radio"]').find((input) => input.attributes('value') === 'without')!
 		await without.setValue(true)
 		await nextTick()
 		expect(JSON.parse(localStorage.getItem('cantoria.practice.p1') ?? '{}').mode).toBe('without')
 		first.unmount()
-		const again = await viewer({ voice: 'Alt' })
-		expect(chip(again, 'Alt').text()).toContain('without you')
+		const again = await viewer({ rememberVoice: true })
+		expect(chip(again, 'Alt').text()).toContain('Without')
+		again.unmount()
+		// a link that names its voice plays it louder, whatever was remembered (round 2, T10)
+		const excerpt = await viewer({ voice: 'Alt', rememberVoice: true })
+		expect(chip(excerpt, 'Alt').text()).toContain('Louder')
+		expect(JSON.parse(localStorage.getItem('cantoria.practice.p1') ?? '{}').mode, 'and it does not change what is remembered').toBe('without')
+	})
+
+	it('brings the own voice back louder after it was given up once (round 2, PD1)', async () => {
+		const first = await viewer({ rememberVoice: true })
+		const alt = chip(first, 'Alt')
+		await alt.trigger('click')
+		// the chip again: all voices equally, to listen to the whole piece
+		await alt.trigger('click')
+		await nextTick()
+		expect(JSON.parse(localStorage.getItem('cantoria.practice.p1') ?? '{}').mode).not.toBe('all')
+		first.unmount()
+		const again = await viewer({ rememberVoice: true })
+		expect(chip(again, 'Alt').attributes('aria-pressed')).toBe('true')
+		expect(chip(again, 'Alt').text()).toContain('Louder')
 	})
 
 	it('hides the text under the notes while learning the lyrics, not on stage (PD12, T9)', async () => {
@@ -201,13 +222,30 @@ describe('ExcerptViewer', () => {
 		expect(changed.text()).toContain('Transposed: 2 semitones lower')
 		expect(changed.text()).toContain('Mixer changed')
 		await changed.find('button[aria-label="Reset transposing"]').trigger('click')
+		await flushPromises()
 		expect(wrapper.find('.excerpt-viewer__changed').text()).not.toContain('Transposed')
+		// the focus does not fall to the page: to the other "Reset", then to the settings (round 2, T6)
+		expect(document.activeElement?.getAttribute('aria-label')).toBe('Reset the mixer')
 		await wrapper.find('button[aria-label="Reset the mixer"]').trigger('click')
+		await flushPromises()
 		expect(wrapper.find('.excerpt-viewer__changed').exists()).toBe(false)
+		expect(document.activeElement?.classList.contains('excerpt-viewer__settings-button')).toBe(true)
 	})
 
-	it('gives a calm sentence instead of a reason of the rights (P6)', async () => {
-		const wrapper = await viewer({ canPlay: false })
-		expect(wrapper.text()).toContain('There is no playback of this piece here.')
+	it('gives the calm sentence of the server to choir members, a neutral one elsewhere (P6, round 2, T3)', async () => {
+		const member = await viewer({ canPlay: false, playReason: 'There is no playback of this piece here. Ask the conductor.' })
+		expect(member.text()).toContain('Ask the conductor.')
+		member.unmount()
+		const elsewhere = await viewer({ canPlay: false })
+		expect(elsewhere.text()).toContain('There is no playback of this piece here.')
+		expect(elsewhere.text()).not.toContain('conductor')
+	})
+
+	it('says to choir members what the conductor does not see, beside the voice (round 2, P4, K1)', async () => {
+		const member = await viewer({ rememberVoice: true })
+		expect(member.find('.excerpt-viewer__controls').text()).toContain('The conductor does not see who of you practises or how.')
+		member.unmount()
+		const elsewhere = await viewer()
+		expect(elsewhere.text()).not.toContain('The conductor does not see')
 	})
 })

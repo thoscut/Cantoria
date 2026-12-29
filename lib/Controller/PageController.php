@@ -69,12 +69,18 @@ class PageController extends Controller {
 		if ($this->userId === null || !$this->roles->hasAccess($this->userId)) {
 			// a choir member whose page is switched off asks the conductor, not the administration
 			$memberPageOff = $this->userId !== null && $this->roles->isMember($this->userId);
+			// Often the first page a new singer sees: the singers first, in
+			// their words, then the roles of the archive (review of 29
+			// December 2026, round 2, P11).
+			$language = $this->l->getLanguageCode();
 			$response = new TemplateResponse(Application::APP_ID, 'forbidden', [
-				'heading' => $this->l->t('No access yet'),
+				'heading' => $this->l->t('Not activated yet'),
 				'message' => $memberPageOff
 					? $this->l->t('The page for choir members is switched off at the moment. Please ask the conductor.')
-					: $this->l->t('You have no access to the music archive: your account has no role in it. Please ask the administration to add your account to the group of your role.'),
-				'guideUrl' => self::noAccessGuideUrl($this->l->getLanguageCode()),
+					: $this->l->t('If you sing in the choir, your account is not activated for your pieces yet: tell the conductor. If you have a task in the music archive, ask the administration to add your account to the group of your role.'),
+				'membersGuideUrl' => self::membersGuideUrl($language),
+				'membersGuideLabel' => $this->l->t('Guide for choir members (opens in a new tab)'),
+				'guideUrl' => self::noAccessGuideUrl($language),
 				'guideLabel' => $this->l->t('No access to the music archive (guide, opens in a new tab)'),
 			], TemplateResponse::RENDER_AS_ERROR);
 			$response->setStatus(Http::STATUS_FORBIDDEN);
@@ -93,6 +99,14 @@ class PageController extends Controller {
 		return str_starts_with(strtolower($language), 'de')
 			? self::DOCS . 'de/benutzerhandbuch.md#kein-zugang-zum-notenarchiv'
 			: self::DOCS . 'user-guide.md#no-access-to-the-music-archive';
+	}
+
+	/**
+	 * The guide for choir members, German for German (as membersGuideUrl()
+	 * in src/docs.ts).
+	 */
+	public static function membersGuideUrl(string $language): string {
+		return self::DOCS . (str_starts_with(strtolower($language), 'de') ? 'de/fuer-chormitglieder.md' : 'for-choir-members.md');
 	}
 
 	/**

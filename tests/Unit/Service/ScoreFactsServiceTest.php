@@ -215,6 +215,10 @@ final class ScoreFactsServiceTest extends TestCase {
 		$this->stored[41]->setAnalyzedAt(1_800_000_600);
 		self::assertSame([31], array_keys($service->forCopies([31, 32])), 'read again');
 		self::assertSame([], $service->forCopies([]));
+
+		$this->mtime41 = 1_700_000_000;
+		$this->stored[41]->setAnalyzedAt(0);
+		self::assertSame([], $service->forCopies([31, 32]), 'round 2, T4: the sync saw a change, though the time of the change is older');
 	}
 
 	public function testTheDefaultProfileIsAMixedChoirUntilOneIsSaved(): void {

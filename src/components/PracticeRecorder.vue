@@ -46,16 +46,17 @@ const state = ref<State>('idle')
  * folded) or waits unsaved (the view asks before it is lost).
  */
 const shownState = defineModel<'idle' | 'recording' | 'ready'>('state', { default: 'idle' })
-watch(state, (value) => {
-	shownState.value = value === 'starting' ? 'idle' : value
+/** "Save recording" was used for the shown recording */
+const saved = ref(false)
+// a saved recording is not lost when the piece changes (review of 29 December 2026, round 2, P5, T8)
+watch([state, saved], ([value, isSaved]) => {
+	shownState.value = value === 'recording' || (value === 'ready' && !isSaved) ? value : 'idle'
 })
 const problem = ref<RecordingProblem | null>(null)
 const recording = shallowRef<{ url: string, type: string, from: number } | null>(null)
 const audio = ref<HTMLAudioElement | null>(null)
 /** The recording plays together with the accompaniment */
 const together = ref(false)
-/** "Save recording" was used for the shown recording */
-const saved = ref(false)
 /** "Record again" waits for an answer: the recording is not saved (P10) */
 const confirmAgain = ref(false)
 const recorder = new SelfRecorder()
@@ -89,6 +90,22 @@ function askRecord(): void {
 function recordAgain(): void {
 	confirmAgain.value = false
 	record()
+}
+
+/** "Save first": the same download as "Save recording", then the new recording (D11) */
+function saveAndRecord(): void {
+	if (recording.value) {
+		const { url } = recording.value
+		const link = document.createElement('a')
+		link.href = url
+		link.download = fileName()
+		link.click()
+		saved.value = true
+		// the download reads the recording after the click: freed later, not at once
+		recording.value = null
+		setTimeout(() => URL.revokeObjectURL(url), 60000)
+	}
+	recordAgain()
 }
 
 async function record(): Promise<void> {
@@ -234,18 +251,16 @@ onBeforeUnmount(() => {
 				</NcButton>
 			</div>
 		</template>
+		<!-- two sentences at most; the headphones are said once, at the pitch above (review of 29 December 2026, round 2, P6, D12) -->
 		<p class="practice-recorder__hint">
-			{{ t('cantoria', 'The playback starts with the recording. The recording stays in this browser until you leave the piece; save it to keep it.') }}
-			<!-- review of 29 December 2026, PD10: closed headphones make one sing louder and pressed -->
-			{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
-		</p>
-		<!-- review of 4 December 2026, P12, and 29 December 2026, P10: a word against the shock of the own voice, and one thing to listen for -->
-		<p class="practice-recorder__hint">
-			{{ t('cantoria', 'Your own voice sounds strange in a recording to almost everyone. Listen for one thing, such as the entries or the words.') }}
+			{{ t('cantoria', 'The recording stays in this browser until you leave the piece; save it to keep it.') }}
+			<!-- review of 4 December 2026, P12, and 29 December 2026, P10: a word against the shock of the own voice, and one thing to listen for -->
+			{{ t('cantoria', 'Your own voice sounds strange in a recording to almost everyone; listen for one thing, such as the entries or the words.') }}
 		</p>
 		<DiscardRecording v-if="confirmAgain"
 			again
 			@discard="recordAgain"
+			@save="saveAndRecord"
 			@stay="confirmAgain = false" />
 	</div>
 </template>

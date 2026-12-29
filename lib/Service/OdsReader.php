@@ -48,7 +48,8 @@ class OdsReader {
 	}
 
 	/**
-	 * Sheets in document order, like XlsxReader::read().
+	 * Sheets in document order, like XlsxReader::read(); empty rows are kept
+	 * (an empty run at the end is left out), so a row's index + 1 is its number.
 	 *
 	 * @return list<array{name: string, rows: list<list<string>>}>
 	 * @throws InvalidInputException when the file is no spreadsheet, damaged or too large

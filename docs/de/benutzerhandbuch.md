@@ -519,14 +519,13 @@ geladen.
    Takt** und **Bis Takt** ein und wähle **Takte zeigen**. Es gelten die
    gedruckten Taktnummern; der Auftakt ist Takt 0. **Alle Takte** zeigt
    wieder das ganze Stück.
-2. Wähle unter **Meine Stimme** eine **Hervorgehobene Stimme**, auch eine, die sich ein
+2. Wähle unter **Stimme** eine Stimme, auch eine, die sich ein
    Notensystem mit einer anderen Stimme teilt (zum Beispiel Tenor II im
    System „Tenor I/II“). Die hervorgehobene Stimme erscheint farbig mit
    kräftigeren Notenköpfen und Hälsen, die übrigen Stimmen in hellerem Grau;
    der Liedtext ihres Systems bleibt dunkel.
-3. Wähle unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**,
-   **Nur diese Stimme** oder **Ohne diese Stimme** (alle anderen Stimmen,
-   zum Singen der eigenen Stimme wie in der Probe). Unter **Takte und
+3. Wähle **Lauter**, **Allein**, **Ohne** (alle anderen Stimmen, zum
+   Singen der eigenen Stimme wie in der Probe) oder **Alle gleich**. Unter **Takte und
    Tempo** stehen außerdem das Tempo, der **Einzähler**, die Schalter
    **Wiederholungen spielen**, **Gesungene Stimme (Vokale des Liedtexts)**
    und **Mitscrollen** und die Lautstärke; **Mehr zum Üben** öffnet die
@@ -572,7 +571,7 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
 
 - **Anfangstöne** spielt den ersten Ton jeder Stimme ab der Stelle, an der
   die Wiedergabe beginnt, nacheinander von unten und dann zusammen. Bei
-  **Nur diese Stimme** hörst du nur den Ton der hervorgehobenen Stimme; eine
+  **Allein** hörst du nur den Ton der hervorgehobenen Stimme; eine
   im Mischpult stumme Stimme fällt weg. Screenreader hören die Namen, zum
   Beispiel „Anfangstöne: Bass F3, Tenor A3, Alt C4, Sopran F4“.
 - **Metronom** klickt während der Musik jede Zählzeit, die erste jedes Takts
@@ -582,7 +581,7 @@ deinem Browser: Über dein Üben wird nichts auf dem Server gespeichert.
   sie notiert sind. Übe-Dateien übernehmen das. Eine hohe Stelle übst du
   so erst zwei Halbtöne tiefer und dann im Original; das schont die Stimme.
 - **Mischpult** öffnet einen Regler je Stimme. Er wirkt zusätzlich zu
-  **Stimmen beim Abspielen**: Bei 0 % ist eine Stimme stumm, bei 50 % halb so
+  **Lauter**, **Allein** und **Ohne**: Bei 0 % ist eine Stimme stumm, bei 50 % halb so
   laut. **Alle Stimmen auf 100 %** setzt es zurück. Eine Übe-Datei eines
   geteilten Stücks klingt wie das Mischpult. Die Regler tragen die Farbe und
   den Buchstaben der Stimmgruppe.
@@ -686,7 +685,7 @@ Stimme aus einem mit ihnen geteilten Stück oder Ausschnitt erstellen (siehe
 
 ### Eine Rückfrage stellen oder eine Aufgabe geben
 
-![Der Reiter „Fragen“ von Exemplar 2-1 mit einer offenen Rückfrage an die Chorleitung zu den Takten 5 bis 8 im Tenor II und darunter ein interner Link auf dieselbe Stelle.](../screenshots/de/task-question.png)
+![Der Reiter „Aufgaben“ von Exemplar 2-1 mit einer offenen Rückfrage an die Chorleitung zu den Takten 5 bis 8 im Tenor II und darunter ein interner Link auf dieselbe Stelle.](../screenshots/de/task-question.png)
 
 Eine Rückfrage oder Aufgabe gehört immer zu einem Exemplar und kann eine
 Stelle in den Noten nennen: Seite, Takte, Stimme und Strophe.
@@ -754,8 +753,8 @@ als MusicXML im Browser ankommen.
 Archivverwaltung, Betrieb und Chorleitung teilen aus der Notenansicht (oder
 mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
 
-1. Öffne die Noten und wähle die **Hervorgehobene Stimme**; stelle bei Bedarf
-   das Tempo ein.
+1. Öffne die Noten. Für den ganzen Chor lass die **Stimme** leer: Jedes
+   Chormitglied hört dann seine eigene.
 2. Wähle **Teilen …**.
 3. Wähle unter **Wer kann den Link öffnen?** **Chormitglieder**
    (oder **Archivrollen (intern)**, **Öffentlich (ohne Anmeldung)**).
@@ -764,8 +763,8 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
    wähle **Ausschnitt (Takte)** und gib **Von Takt** und **Bis Takt** an.
    Zeigt die Notenansicht einen Bereich von Takten, beginnt der Dialog mit
    dem Ausschnitt.
-5. Prüfe Stimme, Strophe und Tempo sowie das Datum **Gültig bis** (höchstens
-   sechs Monate). **Notiz (optional)**: Die Chormitglieder sehen diese Notiz,
+5. Prüfe Strophe und Tempo (der Dialog übernimmt es aus der Notenansicht)
+   sowie das Datum **Gültig bis** (höchstens sechs Monate). **Notiz (optional)**: Die Chormitglieder sehen diese Notiz,
    zum Beispiel „Bitte bis Donnerstag üben“.
 6. Hat das Exemplar einen Scan, gibt **Scan (PDF) mitgeben** ihn ebenfalls
    mit (bei mehreren Scans wählst du einen unter **Welcher Scan?**). Wer den
@@ -779,6 +778,11 @@ mit **Neuer Link** im Reiter für Aufgaben und Links eines Exemplars):
 8. Wähle **Link erstellen** und dann **Link kopieren**, wenn du ihn
    verschicken willst. Chormitglieder finden es ohnehin unter „Mit mir
    geteilt“, bis der Link abläuft.
+
+**Übe-Auftrag:** Teile einen Ausschnitt, lass die Stimme leer und wähle das
+Tempo bewusst. Schreib in die Notiz genau eine Aufgabe, etwa „Takt 17–32
+mit Text, bis Donnerstag“, lass den Link bis nach dem Konzert gelten und
+kündige ihn in der Probe an.
 
 Ein Link für Chormitglieder ist nur für eine Fassung möglich, die **für das
 Chorportal freigegeben** ist: bestätigt gemeinfrei oder mit einer gültigen
@@ -1230,9 +1234,11 @@ der Musikfolgebogen der GEMA aufgebaut: zuerst die Veranstaltung (Titel,
 Datum, Beginn, Ort), dann je Stück Position, Signatur, Titel, Komposition,
 Text, Bearbeitung, Verlag, die **Werknummer (GEMA)** der Fassung, der
 Rechtestatus und die Dauer. Komposition, Text und Bearbeitung kommen aus dem
-Personenregister, sonst aus den Textfeldern; der Rechtestatus zählt, weil
-eine gemeinfreie Melodie in einem geschützten Satz nur für die Bearbeitung
-zählt. Die Spalten stehen in der Sprache deines Kontos. **Drucken** bietet das
+Personenregister, sonst aus den Textfeldern („Text: …“ im Feld
+„Bearbeiter / Text“ kommt in die Spalte Text). Die fünfte Zeile sagt, ob das
+Programm ein Entwurf, festgelegt, gesungen oder abgesagt ist. Signatur und
+Rechtestatus sind für euch; löscht die Spalten vor dem Versand, wenn der
+Empfänger sie nicht braucht. Die Spalten stehen in der Sprache deines Kontos. **Drucken** bietet das
 Programm, die Liste für die Konzertmappen mit Spalten zum Abhaken und die
 Notenliste, auch in Großdruck. Mit dem Modul „Stände einer Fassung“ behält
 jedes Stück den [Stand](#stände-einer-fassung), der gesungen wurde, und das
@@ -2295,9 +2301,9 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
    durch die Noten scrollst. **Stimme, Takte und Üben** zeigt oder verbirgt
    die Einstellungen; auf dem Handy sind sie zuerst verborgen. Sie stehen in
    drei Gruppen, in der Reihenfolge, in der man sie meist braucht:
-   - **Meine Stimme**: Wähle deine Stimme und dann **Alle gleich**, **Meine
-     lauter**, **Nur meine** oder **Ohne meine** (die anderen Stimmen, zum
-     Singen deiner Stimme wie in der Probe).
+   - **Meine Stimme**: Wähle deine Stimme und dann **Lauter**, **Allein**,
+     **Ohne** (die anderen Stimmen, zum Singen deiner Stimme wie in der
+     Probe) oder **Alle gleich**.
    - **Takte und Tempo**: Gib **Von Takt** und **Bis Takt** an und wähle
      **Takte zeigen**; **Schleife** spielt die gezeigten Takte immer wieder,
      **Alle Takte** zeigt wieder alles. Direkt darunter die **Gemerkten
@@ -2316,16 +2322,17 @@ markiert; **Alles auf diesem Gerät löschen** vergisst auch das.
 4. **Textverweis** und **Beschreibung des Stücks** (oder **des
    Ausschnitts**) beschreiben es in Worten.
 5. Wo Übe-Dateien angeboten werden (**Übe-Dateien: ja**): Stelle unter
-   **Stimme, Takte und Üben** die Stimme und **Meine lauter**, **Nur meine**
-   oder **Ohne meine** ein, dann unter **Übe-Datei** das Format **WAV
+   **Stimme, Takte und Üben** die Stimme und **Lauter**, **Allein**
+   oder **Ohne** ein, dann unter **Übe-Datei** das Format **WAV
    (Audio)** oder **MIDI** und **Übe-Datei erstellen**. Die Datei umfasst
    die gezeigten Takte; sie entsteht in deinem Browser. Jede Übe-Datei wird
-   im Protokoll des Notenarchivs festgehalten, für Chormitglieder nur mit
-   Exemplar und Format, ohne Konto, Namen, Stimme, Takte oder Tempo.
+   im Protokoll des Notenarchivs festgehalten, nur mit Tag, Exemplar und
+   Format, ohne Konto, Namen, Stimme, Takte oder Tempo.
 
 Dein Browser merkt sich das Tempo, **Transponieren**, **Metronom**, das
-**Mischpult** und die Stellen jedes Stücks, auch für einen neuen Link zum
-selben Stück.
+**Mischpult**, wie die Stimmen klingen, und die Stellen jedes Stücks, auch
+für einen neuen Link zum selben Stück. Ist ein Stück transponiert oder das
+Mischpult verändert, sagt es die Leiste; **Zurücksetzen** stellt es zurück.
 
 ### Üben ohne Netz
 
@@ -2400,7 +2407,7 @@ ist. Probleme der Einrichtung stehen im
 ### Kein Zugang zum Notenarchiv
 
 *„Du hast keinen Zugang zum Notenarchiv.“* Dein Konto hat keine Rolle im
-Notenarchiv; die App oder die Seite „Noch kein Zugang“ sagt dir das. Rollen
+Notenarchiv; die App oder die Seite „Noch nicht freigeschaltet“ sagt dir das. Rollen
 hängen an Nextcloud-Gruppen, nicht an Personen. Bitte die Administration,
 dein Konto in die Gruppe deiner Rolle aufzunehmen (siehe das
 [Administrationshandbuch](administrationshandbuch.md#2-rollen-und-gruppen)).

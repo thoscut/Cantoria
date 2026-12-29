@@ -283,13 +283,13 @@ function hints(folder: Folder): string[] {
 										<div class="folder-book__actions">
 											<template v-if="canEdit && folder.status === 'active'">
 												<NcButton v-if="folder.loan"
-													variant="primary"
+													variant="secondary"
 													:aria-label="t('cantoria', 'Take back folder {label}', { label: folder.label })"
 													@click="loanDialog = { folder, mode: 'return' }">
 													{{ t('cantoria', 'Take back') }}
 												</NcButton>
 												<NcButton v-else
-													variant="primary"
+													variant="secondary"
 													:aria-label="t('cantoria', 'Issue folder {label}', { label: folder.label })"
 													@click="loanDialog = { folder, mode: 'issue' }">
 													{{ t('cantoria', 'Issue') }}

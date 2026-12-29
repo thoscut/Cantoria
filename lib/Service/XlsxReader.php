@@ -74,7 +74,10 @@ class XlsxReader {
 	 * Sheets in workbook order. Names are kept as a value, not as an array
 	 * key, so that a sheet named "2024" stays a string.
 	 *
-	 * @return list<array{name: string, rows: list<list<string>>}>
+	 * `numbers` holds the number of each row in the sheet: a workbook leaves
+	 * out empty rows (review of 29 December 2026, round 2, E5).
+	 *
+	 * @return list<array{name: string, rows: list<list<string>>, numbers: list<int>}>
 	 * @throws InvalidInputException when the file is no workbook, damaged or too large
 	 */
 	public function read(string $content): array {
@@ -107,7 +110,9 @@ class XlsxReader {
 				$target = str_starts_with($target, 'xl/') ? $target : 'xl/' . $target;
 				$data = $zip->part($target);
 				if ($data !== null) {
-					$sheets[] = ['name' => $sheet->getAttribute('name'), 'rows' => $this->rows(self::xpath($data), $shared, $dates, $date1904)];
+					$numbers = [];
+					$rows = $this->rows(self::xpath($data), $shared, $dates, $date1904, $numbers);
+					$sheets[] = ['name' => $sheet->getAttribute('name'), 'rows' => $rows, 'numbers' => $numbers];
 				}
 			}
 			return $sheets;
@@ -225,11 +230,17 @@ class XlsxReader {
 	/**
 	 * @param list<string> $shared
 	 * @param array<int, bool> $dates cell styles that show a date (dateStyles)
+	 * @param list<int> $numbers is set to the number of each row in the sheet
 	 * @return list<list<string>>
 	 */
-	private function rows(\DOMXPath $sheet, array $shared, array $dates = [], bool $date1904 = false): array {
+	private function rows(\DOMXPath $sheet, array $shared, array $dates = [], bool $date1904 = false, array &$numbers = []): array {
 		$rows = [];
+		$numbers = [];
 		foreach (self::elements($sheet, '/m:worksheet/m:sheetData/m:row') as $row) {
+			// the attribute r, if it goes on; otherwise the next number
+			$last = $numbers === [] ? 0 : $numbers[count($numbers) - 1];
+			$number = (int)$row->getAttribute('r');
+			$numbers[] = $number > $last ? $number : $last + 1;
 			$cells = [];
 			foreach (self::elements($sheet, 'm:c', $row) as $cell) {
 				$index = self::columnIndex($cell->getAttribute('r')) ?? count($cells);

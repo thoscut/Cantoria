@@ -91,7 +91,7 @@ use OCP\Files\File;
  */
 class SharedLinkService {
 	/** Why a piece does not play on "Shared with me" (instead of the reason of the rights policy) */
-	public const NO_PLAYBACK_FOR_MEMBERS = 'There is no playback of this piece here. You can view the notes and practise with them; the conductor has practice material for you.';
+	public const NO_PLAYBACK_FOR_MEMBERS = 'There is no playback of this piece here. You can view the notes and practise with them. If you need practice material, ask the conductor.';
 
 	/** Roles of the person register named on the shared pages besides the composer */
 	private const CREDITED_ROLES = ['lyricist', 'arranger', 'translator'];

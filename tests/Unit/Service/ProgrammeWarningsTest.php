@@ -48,6 +48,20 @@ final class ProgrammeWarningsTest extends TestCase {
 	 * @return array<int, list<string>> copy id => warnings
 	 */
 	private function warnings(array $copyValues, string $status = 'draft'): array {
+		$result = [];
+		foreach ($this->items($copyValues, $status) as $item) {
+			$result[(int)$item['copy_id']] = EventService::warningTexts($item['warnings'], fn (string $text, array $parameters): string => vsprintf($text, $parameters));
+		}
+		return $result;
+	}
+
+	/**
+	 * The items of detail(), see warnings().
+	 *
+	 * @param array<int, array<string, mixed>> $copyValues copy id => values
+	 * @return list<array<string, mixed>>
+	 */
+	private function items(array $copyValues, string $status = 'draft'): array {
 		$event = Event::fromParams(['id' => 4, 'kind' => Event::CONCERT, 'title' => 'Frühlingskonzert', 'eventDate' => '2027-03-14', 'status' => $status]);
 		$events = $this->createStub(EventMapper::class);
 		$events->method('find')->willReturn($event);
@@ -81,13 +95,7 @@ final class ProgrammeWarningsTest extends TestCase {
 			$this->createStub(LicenseMapper::class), $rights, $this->createStub(StateService::class), $this->createStub(AuditLog::class),
 			$this->createStub(Roles::class), $this->createStub(ITimeFactory::class), $this->createStub(IDateTimeZone::class),
 			$this->createStub(ContributionMapper::class), $this->createStub(PersonMapper::class));
-		$result = [];
-		foreach ($service->detail(4, 'carla')['items'] as $item) {
-			/** @var list<string> $list */
-			$list = $item['warnings'];
-			$result[(int)$item['copy_id']] = $list;
-		}
-		return $result;
+		return $service->detail(4, 'carla')['items'];
 	}
 
 	public function testAWorkWithASingleVersionNeedsNoValidVersion(): void {
@@ -97,11 +105,20 @@ final class ProgrammeWarningsTest extends TestCase {
 	public function testTheProgrammeWarnsAboutTheCopyButBlocksNothing(): void {
 		self::assertSame([
 			33 => ['This copy is retired.'],
-			34 => ['This copy is lent.', 'Hired material: it is due back before the date of this programme.'],
-		], $this->warnings([33 => ['status' => 'retired'], 34 => ['status' => 'lent', 'returnDate' => '2027-03-01']]));
+			34 => ['Hired material: due back on 2027-03-01, before the date of this programme.'],
+		], $this->warnings([33 => ['status' => 'retired'], 34 => ['hiredFrom' => 'Verlag', 'returnDate' => '2027-03-01']]));
+		self::assertSame([33 => ['Hired material has been returned: hire it again for this programme.'], 34 => ['This copy is lent.']],
+			$this->warnings([33 => ['status' => 'retired', 'hiredFrom' => 'Verlag', 'returnDate' => '2026-06-01'], 34 => ['status' => 'lent']]),
+			'returned hired material is hired again, not looked for (review of 29 December 2026, round 2, E3)');
 		self::assertSame([33 => ['This copy is missing.'], 34 => []],
 			$this->warnings([33 => ['status' => 'missing'], 34 => ['hiredFrom' => 'Verlag', 'returnDate' => '2027-03-14']]), 'back on the day itself is in time');
 		self::assertSame([33 => [], 34 => []], $this->warnings([33 => ['status' => 'retired'], 34 => ['returnDate' => '2027-03-01']], 'sung'),
 			'a programme that was sung is history');
+	}
+
+	public function testTheBinderListGetsTheNumberOfCopiesAndTheReturnDate(): void {
+		$item = $this->items([34 => ['originalsCount' => 30, 'copiesCount' => 5, 'returnDate' => '2027-04-01']])[0];
+		self::assertSame([30, 5, '2027-04-01'], [$item['originals_count'], $item['copies_count'], $item['return_date']],
+			'review of 29 December 2026, round 2, E12');
 	}
 }

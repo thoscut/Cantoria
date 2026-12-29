@@ -49,7 +49,7 @@
 			</li>
 		</ol>
 		<p class="arc__summary">
-			<span>{{ t('cantoria', 'Total duration: {duration}', { duration: formatDuration(totalSeconds) || '0:00' }) }}</span>
+			<span>{{ t('cantoria', 'Total duration: {duration}', { duration: formatDurationWords(totalSeconds) }) }}</span>
 			<span v-if="endTime">{{ t('cantoria', 'ends about {time}', { time: endTime }) }}</span>
 			<span v-if="guessed > 0">{{ n('cantoria', 'estimated for %n piece without a duration', 'estimated for %n pieces without a duration', guessed) }}</span>
 			<span v-if="farSteps > 0">{{ n('cantoria', '%n new tone to give between pieces', '%n new tones to give between pieces', farSteps) }}</span>
@@ -93,7 +93,7 @@ import { getLanguage } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { arcTitles } from '../arcTitles.ts'
-import { formatDuration } from '../durations.ts'
+import { formatDurationWords } from '../durations.ts'
 import { n, t } from '../l10n.ts'
 import { keyName, transition } from '../scoreFacts.ts'
 import { modeWords, transitionLabel } from '../scoreFactsLabels.ts'
@@ -219,7 +219,7 @@ function blockLabel(block: Block, index: number): string {
 	if (block.start) {
 		parts.push(t('cantoria', 'about {time}', { time: block.start }))
 	}
-	parts.push(formatDuration(Math.round(block.seconds)))
+	parts.push(formatDurationWords(block.seconds))
 	if (block.key) {
 		parts.push(block.key)
 	}

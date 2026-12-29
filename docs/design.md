@@ -112,8 +112,12 @@ These rules hold for every new text (review of 29 December 2026, D16):
 - **No "Sie" after a colon** in German: "Kopie: Sie wird …" reads as the
   formal address in the du version. Use a dash or name the subject
   (`translations.test.mjs` checks it).
-- **Durations in words** in running text ("17 min 40 s"); `m:ss` only in
-  table columns with the unit in the heading.
+- **Lower case after the colon** of a message that starts with the piece or
+  the concert, as in English: "9-47 Ave verum: die Lizenz endet am …",
+  "… am 3. Mai: bitte lege das Programm fest".
+- **Durations in words** in running text and printouts ("17 min 40 s",
+  `formatDurationWords()` in `src/durations.ts`); `m:ss` only in inputs and
+  in table columns with the unit in the heading.
 - **Required fields:** where nearly all fields are required, one sentence
   above the form says which are not; the inputs carry `required`.
 - **Folding out** follows the pattern above.
@@ -132,4 +136,5 @@ These rules hold for every new text (review of 29 December 2026, D16):
   in a screenshot of the dark theme.
 - Durations in running text never as `m:ss` (see "Words").
 - "…" only when a question follows (see "Words").
-- At most one primary button per view.
+- At most one primary button per view; never one in the rows of a list
+  (`src/__tests__/primaryButtons.test.ts`).

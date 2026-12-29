@@ -146,6 +146,8 @@ with „Bestand“ and „Betrieb“.
 | Rolle „Betrieb“ | Operations (music librarian) | Exploitation | Operaciones | Operatività | Bedrijfsvoering | Obsługa |
 | Vorstand, Revision | board, auditors | comité, vérification des comptes | junta directiva, revisión de cuentas | consiglio direttivo, revisione dei conti | bestuur, kascommissie | zarząd, komisja rewizyjna |
 | hervorgehobene Stimme | focus voice | voix mise en évidence | voz destacada | voce in evidenza | uitgelichte stem | wyróżniony głos |
+| Abspielart der Stimme: Alle gleich · Lauter · Allein · Ohne (Überschrift „Meine Stimme“ für Sänger, „Stimme“ im Archiv; am Stimm-Knopf dasselbe Wort) | All equal · Louder · Alone · Without | Toutes égales · Plus fort · Seule · Sans | Todas iguales · Más fuerte · Sola · Sin | Tutte uguali · Più forte · Da sola · Senza | Alle gelijk · Luider · Alleen · Zonder | Wszystkie równo · Głośniej · Sam · Bez |
+| Auftakt (nicht „Takt 0“) | pickup | anacrouse | anacrusa | anacrusi | opmaat | przedtakt |
 | Einzähler | count-in | décompte | cuenta previa | conteggio iniziale | aftellen | odliczanie |
 | Takt | measure | mesure | compás | battuta | maat | takt |
 | Protokoll | audit log | journal d'audit | registro de actividad | registro delle attività | auditlog | dziennik zmian |

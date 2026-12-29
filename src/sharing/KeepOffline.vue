@@ -90,6 +90,17 @@ const scanLabel = computed(() => {
 	return size === '' ? t('cantoria', 'With the scan (PDF)') : t('cantoria', 'With the scan (PDF, {size})', { size })
 })
 
+const root = ref<HTMLElement | null>(null)
+
+/** Bring the main switch into view and give it the focus, e.g. from a line at the top of the page (review of 29 December 2026, round 2, D2) */
+function focus(): void {
+	const input = root.value?.querySelector<HTMLInputElement>('input')
+	input?.scrollIntoView({ block: 'center' })
+	input?.focus({ preventScroll: true })
+}
+
+defineExpose({ focus })
+
 /**
  * The main switch.
  *
@@ -113,7 +124,7 @@ function setScan(on: boolean): void {
 </script>
 
 <template>
-	<div class="keep-offline">
+	<div ref="root" class="keep-offline">
 		<p v-if="!allowed" class="keep-offline__muted">
 			{{ denial || t('cantoria', 'Not available without a network: the rights do not allow downloading it.') }}
 		</p>

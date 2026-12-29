@@ -203,7 +203,7 @@ async function resolve(item: EventItem): Promise<void> {
 								{{ t('cantoria', 'Not in the archive') }}
 							</NcCheckboxRadioSwitch>
 							<div>
-								<NcButton variant="primary"
+								<NcButton variant="secondary"
 									:disabled="!choices[item.id] || busyId !== null"
 									@click="resolve(item)">
 									<template v-if="busyId === item.id" #icon>

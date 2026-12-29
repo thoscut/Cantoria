@@ -219,7 +219,9 @@ const nameOf = (pitch: number) => midiPitchName(Math.round(pitch), props.fifths,
 // Words that describe, not judge: where the voice lies next to the tone,
 // without a number of cents (review of 4 December 2026, P1). A place, not
 // a comparative: "higher" reads as the call to sing higher (review of
-// 29 December 2026, P1).
+// 29 December 2026, P1). No arrow beside them: an arrow reads as a place
+// and as an instruction at once; the line in the display shows the place
+// (review of 29 December 2026, round 2, P1, D1, T14).
 const TUNINGS: Record<Tuning, () => string> = {
 	'in-tune': () => t('cantoria', 'on the note'),
 	'bit-high': () => t('cantoria', 'just above'),
@@ -227,9 +229,6 @@ const TUNINGS: Record<Tuning, () => string> = {
 	high: () => t('cantoria', 'above'),
 	low: () => t('cantoria', 'below'),
 }
-
-/** An arrow that points from the voice to the tone, so that one need not read */
-const ARROWS: Record<Tuning, string> = { 'in-tune': '', 'bit-high': '▼', 'bit-low': '▲', high: '▼', low: '▲' }
 
 /** In words: the tone to sing, the sung one and where it lies */
 const words = computed(() => {
@@ -239,14 +238,14 @@ const words = computed(() => {
 		: t('cantoria', '{voice}: {tone}', { voice, tone: nameOf(target.value) })
 	const steady = steadyPitch(readings.value.pitches)
 	if (steady === null) {
-		return { text: `${goal} · ${t('cantoria', 'You: (nothing heard)')}`, arrow: '' }
+		return `${goal} · ${t('cantoria', 'You: (nothing heard)')}`
 	}
 	const you = t('cantoria', 'You: {tone}', { tone: nameOf(steady) })
 	// No words in the onset of a tone or of the voice: it is still finding it
 	if (target.value === null || tuning.value === null) {
-		return { text: `${goal} · ${you}`, arrow: '' }
+		return `${goal} · ${you}`
 	}
-	return { text: `${goal} · ${you}, ${TUNINGS[tuning.value]()}`, arrow: ARROWS[tuning.value] }
+	return `${goal} · ${you}, ${TUNINGS[tuning.value]()}`
 })
 </script>
 
@@ -257,13 +256,18 @@ const words = computed(() => {
 				? t('cantoria', 'Show my pitch ({voice})', { voice: voiceLabel })
 				: t('cantoria', 'Show my pitch') }}
 		</NcCheckboxRadioSwitch>
+		<!-- two sentences at most: before switching on what it uses, once on what helps;
+		     the headphones once for the pitch and the recording below (review of 29 December 2026, round 2, P6, D12) -->
 		<p class="practice-pitch__hint">
-			{{ voiceLabel
-				? `${t('cantoria', 'Uses the microphone while it is on. The pitch is found in this browser; nothing is recorded or kept.')} ${t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.')}`
-				: t('cantoria', 'Choose a focus voice to compare your pitch with it.') }}
-		</p>
-		<p v-if="voiceLabel" class="practice-pitch__hint">
-			{{ t('cantoria', 'The line shows where your voice goes. It sways with vibrato and at the start of a tone; that is normal. Sing alone in the room.') }}
+			<template v-if="voiceLabel && shown">
+				{{ t('cantoria', 'The line sways with vibrato and at the start of a tone; that is normal. Other voices in the room disturb the display.') }}
+			</template>
+			<template v-else>
+				{{ voiceLabel
+					? t('cantoria', 'Uses the microphone while it is on; nothing is recorded or kept.')
+					: t('cantoria', 'Choose a voice to compare your pitch with it.') }}
+				{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
+			</template>
 		</p>
 		<p v-if="problem" class="practice-pitch__hint">
 			{{ problem }}
@@ -298,8 +302,7 @@ const words = computed(() => {
 		</svg>
 		<!-- Not a live region: it changes many times a second -->
 		<p class="practice-pitch__words">
-			{{ words.text }}
-			<span v-if="words.arrow" class="practice-pitch__arrow" aria-hidden="true">{{ words.arrow }}</span>
+			{{ words }}
 		</p>
 	</div>
 </template>

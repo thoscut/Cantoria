@@ -349,7 +349,9 @@ const setupUrl = adminSettingsUrl(WIZARD_HASH)
 					</template>
 					<template #description>
 						<template v-if="isLibrarian">
-							{{ t('cantoria', 'Import your existing list (Excel, OpenDocument or CSV) or a backup in the archive management, or record the first piece by hand.') }}
+							<!-- "by hand" only through the button, which needs the module accession
+								 (review of 29 December 2026, K3) -->
+							{{ t('cantoria', 'Import your existing list (Excel, OpenDocument or CSV) or a backup in the archive management.') }}
 						</template>
 						<template v-else-if="isAdmin">
 							{{ t('cantoria', 'First choose the archive folder and assign the roles in the settings. Then a music librarian imports the catalog. A complete backup can be restored in the settings.') }}

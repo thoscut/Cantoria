@@ -12,11 +12,21 @@ import { n, t } from '../l10n.ts'
 import { computed } from 'vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ReportList from './ReportList.vue'
-import { choiceLabel } from '../store.ts'
+import { choiceLabel, isModuleActive } from '../store.ts'
 
 const props = defineProps<{
 	report: ImportReport
 }>()
+
+/**
+ * The server names the skipped rows first and counts them (`skipped`), and
+ * the groups of works "Merge" proposes (`mergeGroups`; review of 29 December
+ * 2026, round 2, E6, E7). Older servers send neither.
+ */
+const extra = computed(() => props.report as ImportReport & { skipped?: number, mergeGroups?: number })
+const skipped = computed(() => props.report.warnings.slice(0, extra.value.skipped ?? 0))
+const otherWarnings = computed(() => props.report.warnings.slice(extra.value.skipped ?? 0))
+const mergeGroups = computed(() => (isModuleActive('merge') ? extra.value.mergeGroups ?? 0 : 0))
 
 const counts = computed(() => [
 	{ label: t('cantoria', 'Rows in the file'), value: props.report.rows },
@@ -121,10 +131,20 @@ const distributions = computed<Distribution[]>(() => [
 			</table>
 		</div>
 
-		<NcNoteCard v-if="report.warnings.length > 0" type="warning">
-			<ReportList :summary="n('cantoria', '%n warning', '%n warnings', report.warnings.length)"
-				:items="report.warnings" />
+		<NcNoteCard v-if="skipped.length > 0" type="error">
+			<ReportList :summary="n('cantoria', '%n row was skipped', '%n rows were skipped', skipped.length)"
+				:items="skipped"
+				:open-up-to="Infinity" />
 		</NcNoteCard>
+
+		<NcNoteCard v-if="otherWarnings.length > 0" type="warning">
+			<ReportList :summary="n('cantoria', '%n warning', '%n warnings', otherWarnings.length)"
+				:items="otherWarnings" />
+		</NcNoteCard>
+
+		<p v-if="mergeGroups > 0">
+			{{ n('cantoria', '%n group of works has the same title and composer: check it under "Merge".', '%n groups of works have the same title and composer: check them under "Merge".', mergeGroups) }}
+		</p>
 
 		<div v-if="report.notInCsv.length > 0">
 			<ReportList :summary="n('cantoria', '%n copy is no longer in the import file', '%n copies are no longer in the import file', report.notInCsv.length)"

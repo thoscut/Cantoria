@@ -113,6 +113,34 @@ describe('"Shared with me"', () => {
 		wrapper.unmount()
 	})
 
+	it('shows the first line of the note in the list, and a new note as "New note" (review of 29 December 2026, round 2, PD8)', async () => {
+		const first = await mountPage([link('a', 'Der Mond ist aufgegangen'), link('b', 'Großer Gott')])
+		expect(first.findAll('.member-app__item-note')[0].text()).toBe('Bitte die zweite Strophe.')
+		first.unmount()
+		document.body.innerHTML = ''
+		vi.resetModules()
+		const changed = { ...link('b', 'Großer Gott'), note: 'Bis Donnerstag: T. 17-32\nAlt: Einsatz T. 21' }
+		const wrapper = await mountPage([link('a', 'Der Mond ist aufgegangen'), changed])
+		const buttons = wrapper.findAll('.member-app__open')
+		expect(buttons[1].text()).toBe('Großer Gott, New note')
+		expect(buttons[0].text()).toBe('Der Mond ist aufgegangen')
+		expect(wrapper.findAll('.member-app__item-note')[1].text()).toBe('Bis Donnerstag: T. 17-32')
+		// no "added since your last visit": no piece was added
+		expect(wrapper.text()).not.toContain('added since your last visit')
+		wrapper.unmount()
+	})
+
+	it('says once what the conductor does not see, and no "Playback: no" beside the card (round 2, P4, D10)', async () => {
+		const wrapper = await mountPage([{ ...link('a', 'Der Mond ist aufgegangen'), canPlay: false }, link('b', 'Großer Gott')])
+		expect(wrapper.find('.member-app__intro').text()).toContain('The conductor does not see who of you practises or how.')
+		await wrapper.findAll('.member-app__open')[0].trigger('click')
+		await flushPromises()
+		// with a piece open the sentence stands at the voice in the view of the piece, not twice
+		expect(wrapper.find('.member-app__intro').text()).not.toContain('The conductor does not see')
+		expect(wrapper.text()).not.toContain('Playback: no')
+		wrapper.unmount()
+	})
+
 	it('says in the list and at the piece that a link ends within a week, and who can extend it (U-2)', async () => {
 		// only the clock of the page: 22 December 2026, at noon
 		vi.useFakeTimers({ toFake: ['Date'] })

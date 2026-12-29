@@ -133,7 +133,9 @@ class DailyChecks extends TimedJob {
 				'6' => NotificationService::CONCERT_DEADLINE,
 				'confirm' => NotificationService::CONCERT_CONFIRM,
 			], ['eventId' => $event->getId(), 'title' => (string)$event->getTitle(), 'date' => $date, 'weeks' => is_numeric($state) ? (int)$state : null],
-				$state === 'confirm' ? [Roles::CONDUCTOR] : [Roles::CONDUCTOR, Roles::LIBRARIAN]);
+				// The rights only the catalog librarian can clarify (review of 29
+				// December 2026, round 2, P9); both may confirm what was sung (T13).
+				$state === '8' ? [Roles::LIBRARIAN] : [Roles::CONDUCTOR, Roles::LIBRARIAN]);
 		}
 
 		$portalOn = $this->modules->notificationEnabled(NotificationService::PORTAL_REMOVE);

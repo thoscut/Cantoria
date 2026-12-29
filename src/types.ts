@@ -1246,6 +1246,8 @@ export interface AccessionInput {
 	originals_count?: number | null
 	copies_count?: number | null
 	notes?: string | null
+	/** a further copy of this existing version: no new work or version */
+	version_id?: number | null
 }
 
 export interface ShelfLabel {

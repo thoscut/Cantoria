@@ -374,6 +374,11 @@ accession**.
    unclear line that names a composer, the import puts the candidate whose
    composer or arranger matches first and adds a note; the decision stays
    with you under "Unclear programme lines".
+6. **Merge duplicates:** every row without **Werkgruppe** becomes a work of
+   its own. When the same song is there in two settings or two binders, the
+   catalog then holds it twice, and the valid version cannot be chosen.
+   Open **Merge** (module "Merging works", off in the preset **Simple**) and
+   merge what is one work (user guide, "Merging works and moving copies").
 
 > [!IMPORTANT]
 > An import never takes the decisions that belong to people: it does not
@@ -385,6 +390,21 @@ A repeated import (while the file is still the leading source) matches
 copies by shelf mark, updates changed values and keeps decisions taken in
 the app. Copies missing from the file stay in the catalog; nothing is
 deleted.
+
+### When an import was wrong
+
+Before the import the app stored a snapshot as CSV (see step 3). This is
+the way back:
+
+- **Wrong values:** choose the snapshot file under **Import catalog**. The
+  dry run shows which values it sets back; only when that is right, choose
+  **Import now**. Confirmed rights and other decisions in the app are not
+  changed by an import anyway.
+- **Wrong new copies:** an import deletes nothing, this one neither. Set
+  them to **retired** with the reason "wrong import".
+- **Everything back:** only with a complete backup from before the import,
+  and only into an empty catalog ([Restore](#restore)). The administration
+  does that.
 
 To try the app first, [tools/demo](../tools/demo/README.md) builds the
 invented archive of a fictitious choir with step-by-step instructions.
@@ -452,15 +472,24 @@ the same in every language of the interface.
 | Veröffentlichung | Publication note; one starting with `frei`, `gesperrt` or `zu klären` sets the publication status, `nein … Erhaltungskopie` marks an internal preservation copy | |
 | Veröffentlichung-Begründung | Reasoning of the publication note; for an internal preservation copy, `ZU PRÜFEN` (to be checked) in it sets "Original for the preservation copy" to the working assumption of the board | |
 | Repertoire, Aufführungen belegt, Zuletzt aufgeführt, Notenliste | Figures of the original catalog, kept as text; the app derives repertoire and "last sung" from the concerts it documents | |
-| Werkgruppe | Rows with the same value are versions of **one work**: the value is the shelf mark of its main copy (or a work number). Title and composer of the work come from the row of that shelf mark. A row whose copy already belongs to another work is reported; merge the works in the app, the import never moves versions. An empty cell leaves a work number a merge gave the work | `1-23` |
+| Werkgruppe | Rows with the same value are versions of **one work**: the value is the shelf mark of its main copy (or a work number). Title and composer of the work come from the row of that shelf mark. A row whose copy already belongs to another work is reported; merge the works in the app, the import never moves versions. An empty cell leaves a work number a merge gave the work. Without the column, each row becomes a work of its own | `1-23` |
 | Status | Status of the copy: `aktiv`, `ausgemustert`, `vermisst` or `verliehen`; empty means `aktiv`. The report counts the copies per status, so that gaps recorded as `vermisst` are not taken for works | `aktiv` |
 | Fassung | Kind of version: `Original`, `Bearbeitung`, `Einrichtung`, `Neusatz`, `Abschrift`, `Transposition` or `Auszug` | `Bearbeitung` |
 | Bezug | Relation to other shelf marks, in words | `Exemplar von 1-23` |
 | Gilt für den Chor | Which version is valid for the choir: date and who set it, written by the export. The import leaves the column out and says so; the conductor sets the valid version in the app. Only a restore into an empty catalog reads it back | `2026-11-03 Lena Beispiel` |
 
-The complete export (**Download (complete)**) adds every other field as a
-column `level.field`, e.g. `version.key_signature`; it is meant for a
-restore and is read the same way.
+The import reads further fields under their name `level.field`, as the
+complete export (**Download (complete)**) adds them. A column "Anzahl" is
+skipped as unknown; rename it like this:
+
+| Column | Meaning | Example |
+|---|---|---|
+| `copy.originals_count` | number of originals | `24` |
+| `copy.copies_count` | number of copies | `6` |
+| `version.scoring` | scoring | `SATB` |
+| `version.language` | language | `German` |
+| `version.duration` | duration in seconds or as minutes:seconds | `210` or `3:30` |
+| `version.society_work_no` | work number (GEMA) | |
 
 MusicXML that a notation scanner produced, for example a score MuseScore
 recognised from a PDF or a photo, usually has wrong notes. Record its origin
@@ -1382,6 +1411,21 @@ checked. Without accounts for the members, use the
 [hand-over to your choir system](alongside-a-choir-system.md): the members
 then practise there, and only the music librarians and the conductor need an
 account.
+
+#### Children's and youth choirs
+
+With minors, the parents have a say. Before creating the accounts, settle
+with the board (and, where there is one, the data protection officer of
+your association) who consents and how you inform the parents; this section
+is no legal advice. What usually matters to parents: the app does not count
+who practises; microphone, pitch and recordings stay in the browser;
+practice files are in the audit log without a name; **Delete everything on
+this device** removes everything from the device. For the e-mail
+invitation you can give the parents' address.
+
+One account per child or one per family: both work. With a family account,
+siblings in the same browser share the remembered voice and the practice
+settings. Which of the two the guide recommends is not decided yet.
 
 ## 15. Folder book: retention period
 

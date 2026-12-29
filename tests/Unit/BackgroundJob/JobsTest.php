@@ -54,6 +54,9 @@ final class JobsTest extends TestCase {
 	/** @var array<string, string> lazy app config of the daily checks */
 	private array $state = [];
 
+	/** The day of the concert in daily() (today is 2026-10-22). */
+	private string $concertDate = '2026-11-20';
+
 	private static function runJob(object $job): void {
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
@@ -73,7 +76,7 @@ final class JobsTest extends TestCase {
 		$concert->setId(1);
 		$concert->setKind(Event::CONCERT);
 		$concert->setTitle('Advent concert');
-		$concert->setEventDate('2026-11-20');
+		$concert->setEventDate($this->concertDate);
 		$concert->setStatus('draft');
 		$concert->setImported(false);
 		$events = $this->createStub(EventMapper::class);
@@ -166,6 +169,26 @@ final class JobsTest extends TestCase {
 		$notifications->expects(self::once())->method('notifyRoles')->with(['conductor', 'librarian'], NotificationService::CONCERT_DEADLINE);
 		self::runJob($this->daily(['portal'], $notifications));
 		self::assertSame('6', $this->state['notified_event_1']);
+	}
+
+	/**
+	 * The rights only the catalog librarian can clarify (review of 29
+	 * December 2026, round 2, P9); what was sung both may confirm (T13).
+	 */
+	public function testEachConcertDeadlineGoesToThoseWhoCanDoIt(): void {
+		foreach (['2026-12-14' => ['librarian'], '2026-10-01' => ['conductor', 'librarian'], '2026-12-31' => ['conductor', 'librarian']] as $date => $expected) {
+			$this->state = [];
+			$this->concertDate = $date;
+			$roles = [];
+			$notifications = $this->notifications();
+			$notifications->method('notifyRoles')->willReturnCallback(function (array $to, string $subject) use (&$roles): void {
+				if ($subject !== NotificationService::PORTAL_REMOVE) {
+					$roles[] = $to;
+				}
+			});
+			self::runJob($this->daily([], $notifications));
+			self::assertSame([$expected], $roles, $date);
+		}
 	}
 
 	public function testASwitchedOffOccasionAlone(): void {

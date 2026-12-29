@@ -4,12 +4,15 @@
 -->
 # Device check
 
+**English** | [Deutsch](de/geraete-pruefung.md)
+
 A checklist to print, for testing Cantoria on real devices. One sheet per
 device, about one hour each, at most 25 ticks. Anyone helpful can do it,
 for example a choir member with an iPhone; you do not need to know the code.
 
 New points for devices go into this list, not into the roadmap. Keep each
-part at 25 points or fewer: if one is added, merge or drop another.
+part at 25 points or fewer: if one is added, merge or drop another. Change
+the German version too.
 
 ## Before you start
 
@@ -50,8 +53,8 @@ Safari, iPad with Safari, Android with Chrome, Android with Firefox.
   list.
 - [ ] 3. **Play**: you hear sound after the first tap, also with the
   silent switch off.
-- [ ] 4. **Voice, measures and practising**: choose your voice, then **Only
-  mine** and **Without mine**; you hear the difference.
+- [ ] 4. **Voice, measures and practising**: choose your voice, then **Alone**
+  and **Without**; you hear the difference.
 - [ ] 5. Enter measures, **Show measures**, **Loop**: the passage plays again
   and again; the **Count-in** clicks one bar first.
 - [ ] 6. A tap on a note starts the playback there.

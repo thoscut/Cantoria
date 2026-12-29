@@ -341,7 +341,7 @@ class ScoreFactsService {
 	/**
 	 * Whether the facts of a file must be read (again): none yet, an older
 	 * format, a checksum of the file that differs from the one read, or,
-	 * without a checksum, a file changed after it was read.
+	 * without a checksum, a file the sync saw change or changed after it was read.
 	 */
 	private function isStale(ArchiveFile $file, ?ScoreFact $fact): bool {
 		if ($fact === null || $fact->getFormat() !== ScoreFacts::FORMAT) {
@@ -349,11 +349,12 @@ class ScoreFactsService {
 		}
 		$sha = $file->getSha256();
 		if ($sha === null || $sha === '') {
-			// Without the module "checksums" the file sync only clears the
-			// checksum of a changed file: the time of the change tells
-			// (review of 29 December 2026, T1).
+			// Without the module "checksums" the file sync clears the
+			// checksum of a changed file and marks its facts unread (round 2,
+			// T4); a change the sync has not seen yet shows in the time of
+			// the change (review of 29 December 2026, T1).
 			$mtime = $file->getMtime();
-			return $mtime !== null && $mtime > $fact->getAnalyzedAt();
+			return $fact->getAnalyzedAt() === 0 || ($mtime !== null && $mtime > $fact->getAnalyzedAt());
 		}
 		// A compressed file is read as it is: the checksum of the file is the checksum read.
 		return !hash_equals($sha, $fact->getSha256());

@@ -11,6 +11,7 @@ namespace OCA\Cantoria\Service\ApiV1;
 
 use OCA\Cantoria\Db\Event;
 use OCA\Cantoria\Exception\InvalidInputException;
+use OCA\Cantoria\Service\EventService;
 use OCA\Cantoria\Service\FieldValue;
 
 /**
@@ -77,7 +78,7 @@ final class ConcertView {
 
 	/**
 	 * @param array{event: Event, items: list<array<string, string|int|bool|null|list<string>>>, totalDuration: int, missingDurations: int} $detail
-	 * @param callable(string): string $translate translates the warnings (English source strings)
+	 * @param callable(string, list<string>): string $translate translates the warnings (English source strings with parameters)
 	 * @return CantoriaConcert
 	 */
 	public static function concert(array $detail, callable $translate): array {
@@ -103,7 +104,7 @@ final class ConcertView {
 
 	/**
 	 * @param array<string, string|int|bool|null|list<string>> $item
-	 * @param callable(string): string $translate
+	 * @param callable(string, list<string>): string $translate
 	 * @return CantoriaProgrammeItem
 	 */
 	private static function item(array $item, callable $translate): array {
@@ -122,7 +123,7 @@ final class ConcertView {
 			'struck' => Values::bool($item['struck'] ?? null),
 			'assignment' => Values::string($item['assignment'] ?? null),
 			'note' => Values::stringOrNull($item['note'] ?? null),
-			'warnings' => array_map($translate, Values::strings($item['warnings'] ?? null)),
+			'warnings' => EventService::warningTexts($item['warnings'] ?? null, $translate),
 		];
 	}
 }

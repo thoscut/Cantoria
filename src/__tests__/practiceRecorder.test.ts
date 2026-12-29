@@ -55,6 +55,8 @@ describe('PracticeRecorder', () => {
 		URL.revokeObjectURL = () => {}
 	})
 
+	const dialogButton = (text: string) => [...document.body.querySelectorAll('button')].find((candidate) => candidate.textContent?.trim() === text)!
+
 	it('asks before a new recording replaces one that is not saved', async () => {
 		const { button } = await recorded()
 		expect(started).toBe(1)
@@ -62,17 +64,36 @@ describe('PracticeRecorder', () => {
 		await flushPromises()
 		expect(started).toBe(1)
 		expect(document.body.textContent).toContain('Your recording is not saved. A new recording replaces it.')
-		const discard = [...document.body.querySelectorAll('button')].find((candidate) => candidate.textContent?.trim() === 'Discard and record again')!
-		discard.click()
+		dialogButton('Record again without saving').click()
 		await flushPromises()
 		expect(started).toBe(2)
 	})
 
-	it('records again at once after the recording was saved', async () => {
+	it('offers to save first, then records anew (review of 29 December 2026, round 2, D11)', async () => {
 		const { wrapper, button } = await recorded()
+		const downloads: string[] = []
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function(this: HTMLAnchorElement) {
+			downloads.push(this.download)
+		})
+		await button('Record again').trigger('click')
+		await flushPromises()
+		dialogButton('Save first').click()
+		await flushPromises()
+		click.mockRestore()
+		expect(downloads).toEqual(['Abendlied_recording.webm'])
+		expect(started).toBe(2)
+		expect(wrapper.emitted('update:state')?.at(-1)).toEqual(['recording'])
+	})
+
+	it('records again at once after the recording was saved, and tells the view it is saved (P5, T8)', async () => {
+		const { wrapper, button } = await recorded()
+		expect(wrapper.emitted('update:state')?.at(-1)).toEqual(['ready'])
 		// jsdom cannot download: the link only marks the recording as saved here
 		document.addEventListener('click', (event) => event.preventDefault(), { once: true })
 		await wrapper.find('a[download]').trigger('click')
+		await flushPromises()
+		// saved: nothing is lost when the piece changes
+		expect(wrapper.emitted('update:state')?.at(-1)).toEqual(['idle'])
 		await button('Record again').trigger('click')
 		await flushPromises()
 		expect(started).toBe(2)
@@ -81,6 +102,6 @@ describe('PracticeRecorder', () => {
 
 	it('gives one thing to listen for', async () => {
 		const { wrapper } = await recorded()
-		expect(wrapper.text()).toContain('Listen for one thing, such as the entries or the words.')
+		expect(wrapper.text()).toContain('listen for one thing, such as the entries or the words.')
 	})
 })

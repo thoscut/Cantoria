@@ -30,6 +30,18 @@ class ScoreFactMapper extends QBMapper {
 	}
 
 	/**
+	 * Marks the facts of a file as unread: the file sync saw the file change,
+	 * whatever its time of change says (review of 29 December 2026, round 2, T4).
+	 */
+	public function markChanged(int $archiveFileId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('analyzed_at', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('archive_file_id', $qb->createNamedParameter($archiveFileId, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
+	/**
 	 * @return array<int, ScoreFact> keyed by archive file id
 	 */
 	public function findAllByFile(): array {

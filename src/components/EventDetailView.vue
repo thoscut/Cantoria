@@ -74,13 +74,13 @@ import {
 	updateEventItem,
 } from '../api.ts'
 import { isCalendarConcert, timeText } from '../calendar.ts'
-import { formatDuration, parseDuration } from '../durations.ts'
+import { formatDuration, formatDurationWords, parseDuration } from '../durations.ts'
 import { focusAfterDialog, focusAfterUpdate } from '../focus.ts'
 import { formatDate, toIsoDate } from '../format.ts'
 import { eventStatusLabel, ROLES } from '../labels.ts'
 import { navigate } from '../navigation.ts'
 import { fetchPitchSheet } from '../scoreFacts.ts'
-import { canPlanEvents, entries, hasAnyRole, isModuleActive, loadEntries, loadPortalRows, openEntry, versionsOnPortal } from '../store.ts'
+import { canPlanEvents, entries, entriesStatus, hasAnyRole, isModuleActive, loadEntries, loadPortalRows, openEntry, versionsOnPortal } from '../store.ts'
 
 const props = defineProps<{
 	eventId: number
@@ -259,6 +259,9 @@ interface CopyOption {
 }
 
 const addOption = ref<CopyOption | null>(null)
+
+/** The catalog is loaded and empty: there is nothing to add yet */
+const noCatalog = computed(() => entriesStatus.value === 'ready' && entries.value.length === 0)
 
 const copyOptions = computed<CopyOption[]>(() => entries.value
 	.filter((entry: Entry) => entry.status === 'active')
@@ -455,7 +458,7 @@ function focusTitle(): void {
 
 // ---- totals ----
 
-const totalText = computed(() => formatDuration(data.value?.totalDuration ?? 0) || '0:00')
+const totalText = computed(() => formatDurationWords(data.value?.totalDuration ?? 0))
 
 // ---- printing ----
 
@@ -584,10 +587,10 @@ function revisionText(item: EventItem): string {
 							<template #icon>
 								<NcIconSvgWrapper :path="mdiPencilOutline" />
 							</template>
-							{{ t('cantoria', 'Edit') }}
+							{{ t('cantoria', 'Edit …') }}
 						</NcButton>
 						<NcButton v-if="editable && event.status === 'draft'" :disabled="busy" @click="fixing = true">
-							{{ t('cantoria', 'Fix programme') }}
+							{{ t('cantoria', 'Fix programme …') }}
 						</NcButton>
 						<NcButton v-if="canConfirmSung"
 							variant="primary"
@@ -596,7 +599,7 @@ function revisionText(item: EventItem): string {
 							<template #icon>
 								<NcIconSvgWrapper :path="mdiCheckAll" />
 							</template>
-							{{ t('cantoria', 'Confirm as sung') }}
+							{{ t('cantoria', 'Confirm as sung …') }}
 						</NcButton>
 						<NcButton v-if="canShareProgramme" :disabled="busy" @click="sharing = true">
 							<template #icon>
@@ -638,7 +641,7 @@ function revisionText(item: EventItem): string {
 							<template #icon>
 								<NcIconSvgWrapper :path="mdiCalendarRemoveOutline" />
 							</template>
-							{{ t('cantoria', 'Call off the concert') }}
+							{{ t('cantoria', 'Call off the concert …') }}
 						</NcButton>
 						<NcButton v-if="isCancelled && canPlanEvents" :disabled="busy" @click="reopen">
 							{{ t('cantoria', 'Reopen concert') }}
@@ -662,7 +665,11 @@ function revisionText(item: EventItem): string {
 						{{ n('cantoria', '%n piece', '%n pieces', items.length) }}
 					</h3>
 
-					<form v-if="editable" class="event-detail__add" @submit.prevent="addItem">
+					<!-- Without a catalog the search would find nothing (review of 29 December 2026, D16) -->
+					<p v-if="editable && noCatalog" class="event-detail__hint">
+						{{ t('cantoria', 'You can already plan concerts; you link the pieces once they are in the catalog.') }}
+					</p>
+					<form v-else-if="editable" class="event-detail__add" @submit.prevent="addItem">
 						<NcSelect v-model="addOption"
 							class="event-detail__add-select"
 							:input-label="t('cantoria', 'Add a piece (search by shelf mark or title)')"
@@ -673,7 +680,7 @@ function revisionText(item: EventItem): string {
 						</NcButton>
 					</form>
 
-					<p v-if="items.length === 0" class="event-detail__hint">
+					<p v-if="items.length === 0 && !(editable && noCatalog)" class="event-detail__hint">
 						{{ t('cantoria', 'No pieces yet.') }}
 					</p>
 					<ol v-else class="event-detail__list">
@@ -702,7 +709,7 @@ function revisionText(item: EventItem): string {
 									{{ itemPeople(item) }}
 								</p>
 								<p class="event-item__facts">
-									<span>{{ t('cantoria', 'Duration: {duration}', { duration: formatDuration(item.duration) || '–' }) }}</span>
+									<span>{{ t('cantoria', 'Duration: {duration}', { duration: item.duration ? formatDurationWords(item.duration) : '–' }) }}</span>
 									<span v-if="typeof item.revision === 'number'">{{ revisionText(item) }}</span>
 									<span v-if="item.note">{{ item.note }}</span>
 								</p>
@@ -752,12 +759,7 @@ function revisionText(item: EventItem): string {
 						</li>
 					</ol>
 
-					<p class="event-detail__total">
-						{{ t('cantoria', 'Total duration: {duration}', { duration: totalText }) }}
-						<template v-if="data.missingDurations > 0">
-							– {{ n('cantoria', '%n piece has no duration yet', '%n pieces have no duration yet', data.missingDurations) }}
-						</template>
-					</p>
+					<!-- The total duration is in the programme band above, once (review of 29 December 2026, D4) -->
 				</section>
 
 				<section v-if="hasPitches" class="event-detail__pitches" aria-labelledby="event-detail-pitches">
@@ -779,7 +781,7 @@ function revisionText(item: EventItem): string {
 							<template #icon>
 								<NcIconSvgWrapper :path="mdiCalendarPlusOutline" />
 							</template>
-							{{ t('cantoria', 'Add to my calendar') }}
+							{{ t('cantoria', 'Add to my calendar …') }}
 						</NcButton>
 						<NcButton :href="calendarFileUrl(event.id, withDeadlines && !event.imported)" download>
 							<template #icon>
@@ -801,7 +803,7 @@ function revisionText(item: EventItem): string {
 						{{ t('cantoria', 'Print') }}
 					</h3>
 					<NcCheckboxRadioSwitch v-model="largePrint" type="switch">
-						{{ t('cantoria', 'Large print') }}
+						{{ t('cantoria', 'Large print for the printout') }}
 					</NcCheckboxRadioSwitch>
 					<div class="event-detail__actions">
 						<NcButton @click="print('programme')">
@@ -1229,11 +1231,6 @@ function revisionText(item: EventItem): string {
 		margin-inline-start: 2em;
 		justify-content: flex-start;
 	}
-}
-
-.event-detail__total {
-	margin: 0;
-	font-weight: bold;
 }
 
 .event-detail__struck {

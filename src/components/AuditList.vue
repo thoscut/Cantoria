@@ -16,6 +16,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { displayAuditValue, formatDateTime } from '../format.ts'
+import { MODE_WORDS } from '../practiceLabels.ts'
 import { reviewStatusLabel } from '../review.ts'
 import { fieldInfo, fieldLabel } from '../store.ts'
 import { LEVELS } from '../types.ts'
@@ -135,7 +136,7 @@ function actionLabel(action: string): string {
 
 /**
  * What a practice audio export contained, from its JSON record:
- * "2-2 · Measures 1 to 4 · Tenor 1 · Focus voice louder · WAV · 90 % · with repeats".
+ * "2-2 · Measures 1 to 4 · Tenor 1 · Louder · WAV · 90 % · with repeats".
  *
  * @param value - new_value of the log entry
  */
@@ -149,12 +150,8 @@ function practiceAudioText(value: string): string {
 	if (details === null || typeof details !== 'object') {
 		return value
 	}
-	const modes: Record<string, string> = {
-		all: t('cantoria', 'All equal'),
-		focus: t('cantoria', 'Focus voice louder'),
-		solo: t('cantoria', 'Focus voice only'),
-		without: t('cantoria', 'Without focus voice'),
-	}
+	// the words of the settings of the playback (review of 29 December 2026, round 2, K7)
+	const modes: Record<string, string> = Object.fromEntries(Object.entries(MODE_WORDS).map(([mode, word]) => [mode, word()]))
 	// Entries of choir members hold only the copy and the format (no voice,
 	// measures or tempo): a missing detail is left out, not shown as a default.
 	const [from, to] = String(details.measures ?? '').split('-')

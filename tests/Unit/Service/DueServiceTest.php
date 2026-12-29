@@ -19,6 +19,7 @@ use OCA\Cantoria\Db\ExcerptLink;
 use OCA\Cantoria\Db\ExcerptLinkMapper;
 use OCA\Cantoria\Db\LicenseMapper;
 use OCA\Cantoria\Db\ProposalMapper;
+use OCA\Cantoria\Db\Work;
 use OCA\Cantoria\Db\WorkMapper;
 use OCA\Cantoria\Db\WorkVersion;
 use OCA\Cantoria\Db\WorkVersionMapper;
@@ -35,6 +36,7 @@ use OCA\Cantoria\Service\Roles;
 use OCA\Cantoria\Service\ScanService;
 use OCA\Cantoria\Service\ScoreService;
 use OCA\Cantoria\Service\TaskService;
+use OCA\Cantoria\Service\ValidVersionRule;
 use OCA\Cantoria\Tests\Unit\Support\FakeCrypto;
 use OCA\Cantoria\Tests\Unit\Support\ModuleSwitches;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -52,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(DueService::class)]
 #[UsesClass(LinkService::class)]
+#[UsesClass(ValidVersionRule::class)]
 #[UsesClass(RightsPolicy::class)]
 #[UsesClass(LinkTokens::class)]
 #[UsesClass(ExcerptLink::class)]
@@ -65,8 +68,11 @@ final class DueServiceTest extends TestCase {
 	 * @param list<string> $off modules switched off
 	 * @param list<Copy> $copies
 	 * @param list<ExcerptLink> $links
+	 * @param array<int, WorkVersion> $versions
+	 * @param array<int, Work> $works
 	 */
-	private function service(array $roles, array $off = [], ?TaskService $tasks = null, array $copies = [], array $links = []): DueService {
+	private function service(array $roles, array $off = [], ?TaskService $tasks = null, array $copies = [], array $links = [],
+		array $versions = [], array $works = []): DueService {
 		$roleService = $this->createStub(Roles::class);
 		$roleService->method('rolesOf')->willReturn($roles);
 		$roleService->method('hasAnyRole')->willReturnCallback(fn (string $uid, array $allowed): bool => array_intersect($roles, $allowed) !== []);
@@ -91,9 +97,13 @@ final class DueServiceTest extends TestCase {
 		$copyMapper = $this->createStub(CopyMapper::class);
 		$copyMapper->method('countReturnDue')->willReturnCallback(fn (string $until): int => count(array_filter($copies,
 			fn (Copy $copy): bool => $copy->getReturnDate() !== null && $copy->getReturnDate() <= $until && $copy->getStatus() !== 'retired')));
+		$versionMapper = $this->createStub(WorkVersionMapper::class);
+		$versionMapper->method('findAllById')->willReturn($versions);
+		$workMapper = $this->createStub(WorkMapper::class);
+		$workMapper->method('findAllById')->willReturn($works);
 		return new DueService($roleService, $tasks, $proposals,
-			$this->createStub(ReleaseListService::class), $this->createStub(LicenseMapper::class), $this->createStub(WorkVersionMapper::class),
-			$this->createStub(WorkMapper::class), $rights, $this->createStub(RepertoireService::class), $this->createStub(EventItemMapper::class),
+			$this->createStub(ReleaseListService::class), $this->createStub(LicenseMapper::class), $versionMapper,
+			$workMapper, $rights, $this->createStub(RepertoireService::class), $this->createStub(EventItemMapper::class),
 			$events, $this->modulesWithout($off), $copyMapper, $this->linkService($links, $roleService, $rights));
 	}
 
@@ -177,6 +187,31 @@ final class DueServiceTest extends TestCase {
 		$due = $this->service([Roles::CONDUCTOR], ['tasks'], $tasks)->forUser('carla');
 		self::assertSame([], $due['tasks']);
 		self::assertNotContains('tasks_open', array_column($due['cards'], 'key'));
+	}
+
+	/**
+	 * The start page counts as the concert page warns: a work with one
+	 * version needs no valid version (review of 29 December 2026, round 2, P8).
+	 */
+	public function testOnlyWorksWithSeveralVersionsNeedAValidVersion(): void {
+		$works = [];
+		foreach ([1, 2, 3] as $id) {
+			$works[$id] = new Work();
+			$works[$id]->setId($id);
+			$works[$id]->setRepertoireImport('aktuell');
+		}
+		$versions = [];
+		// work 1: one version; work 2: two, none valid; work 3: two, one valid
+		foreach ([11 => [1, false], 21 => [2, false], 22 => [2, false], 31 => [3, true], 32 => [3, false]] as $id => [$work, $valid]) {
+			$versions[$id] = new WorkVersion();
+			$versions[$id]->setId($id);
+			$versions[$id]->setWorkId($work);
+			$versions[$id]->setValidSince($valid ? '2026-01-01' : null);
+		}
+		$cards = $this->service([Roles::CONDUCTOR], versions: $versions, works: $works)->forUser('carla')['cards'];
+		$valid = array_values(array_filter($cards, fn (array $card): bool => $card['key'] === 'valid_missing'));
+		self::assertSame(1, $valid[0]['count'] ?? null, 'only work 2');
+		self::assertFalse(ValidVersionRule::needsChoice(null));
 	}
 
 	public function testOtherRolesSeeNoConcerts(): void {

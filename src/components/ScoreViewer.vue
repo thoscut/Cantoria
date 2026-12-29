@@ -72,6 +72,7 @@ import RightsBadge from './RightsBadge.vue'
 import TaskDialog from './TaskDialog.vue'
 import { adminSettingsUrl, errorMessage, errorReason, fetchFileContent, fetchReview, isPermanentHttpError, REASON_NOT_SHARED, scanUrl } from '../api.ts'
 import { translateLabel } from '../format.ts'
+import { measureText } from '../practiceLabels.ts'
 import { renderPages, selectMeasures, loadScore } from '../score/model.ts'
 import { markFocus } from '../score/emphasis.ts'
 import { followMeasure, turnSystem } from '../score/follow.ts'
@@ -1119,7 +1120,7 @@ function announceMeasure(number: string): void {
 		return
 	}
 	lastMeasureAnnouncement = now
-	announce(t('cantoria', 'Measure {number}', { number }))
+	announce(measureText(number))
 }
 
 // ---- text alternative -------------------------------------------------------
@@ -1384,7 +1385,8 @@ onBeforeUnmount(() => {
 						part="text"
 						:syllables="syllables"
 						:position="position"
-						:voice-label="labelOf(lyricsVoice)" />
+						:voice-label="labelOf(lyricsVoice)"
+						@play="playFrom" />
 					<PracticePitch v-if="canPlay"
 						v-model:shown="pitchShown"
 						v-model:problem="pitchProblem"

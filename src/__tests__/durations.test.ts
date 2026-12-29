@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { formatDuration, parseDuration } from '../durations.ts'
+import { formatDuration, formatDurationWords, parseDuration } from '../durations.ts'
 
 describe('formatDuration', () => {
 	it('formats minutes and seconds', () => {
@@ -61,5 +61,21 @@ describe('parseDuration', () => {
 		for (const seconds of [0, 1, 59, 60, 185, 3599, 3600, 7322]) {
 			expect(parseDuration(formatDuration(seconds))).toBe(seconds)
 		}
+	})
+})
+
+describe('formatDurationWords (running text and printouts, review of 29 December 2026, D3)', () => {
+	it('names the units, so that a duration is not read as a time of day', () => {
+		expect(formatDurationWords(1060, 'en-US')).toBe('17 min 40 sec')
+		expect(formatDurationWords(1060, 'de-DE')).toBe('17 Min. 40 Sek.')
+		expect(formatDurationWords(4520, 'en-US')).toBe('1 hr 15 min')
+	})
+
+	it('leaves out empty parts', () => {
+		expect(formatDurationWords(180, 'en-US')).toBe('3 min')
+		expect(formatDurationWords(40, 'en-US')).toBe('40 sec')
+		expect(formatDurationWords(7200, 'en-US')).toBe('2 hr')
+		expect(formatDurationWords(0, 'en-US')).toBe('0 min')
+		expect(formatDurationWords(null, 'en-US')).toBe('0 min')
 	})
 })

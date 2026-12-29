@@ -14,6 +14,7 @@ use OCA\Cantoria\Db\ArchiveFile;
 use OCA\Cantoria\Db\ArchiveFileMapper;
 use OCA\Cantoria\Db\Copy;
 use OCA\Cantoria\Db\CopyMapper;
+use OCA\Cantoria\Db\ScoreFactMapper;
 use OCA\Cantoria\Db\TranscriptionReportMapper;
 use OCA\Cantoria\Db\WorkVersion;
 use OCA\Cantoria\Db\WorkVersionMapper;
@@ -97,6 +98,7 @@ class FileSyncService {
 		private StateService $states,
 		private RunLock $runLock,
 		private IAppConfig $appConfig,
+		private ScoreFactMapper $scoreFacts,
 	) {
 	}
 
@@ -261,9 +263,12 @@ class FileSyncService {
 				$file = $existing ?? new ArchiveFile();
 				$size = (int)$node->getSize();
 				if (!$isNew && ($file->getSize() !== $size || $file->getMtime() !== $node->getMTime())) {
-					// The file was changed: its stored checksum belongs to the old content.
+					// The file was changed: its stored checksum belongs to the old content,
+					// and so do the facts read from it, whatever its time of change
+					// says (review of 29 December 2026, round 2, T4).
 					$file->setSha256(null);
 					$file->setSha256At(null);
+					$this->scoreFacts->markChanged($file->getId());
 				}
 				$file->setFileId($node->getId());
 				$file->setCopyId($copy?->getId());

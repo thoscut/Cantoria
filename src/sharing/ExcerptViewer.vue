@@ -45,7 +45,7 @@ import NcRadioGroupButton from '@nextcloud/vue/components/NcRadioGroupButton'
 import PlaybackSettings from '../components/PlaybackSettings.vue'
 import PracticeLyrics from '../components/PracticeLyrics.vue'
 import PracticePitch from '../components/PracticePitch.vue'
-import { PART_WORDS, transposeText } from '../practiceLabels.ts'
+import { measureText, MODE_WORDS, PART_WORDS, transposeText } from '../practiceLabels.ts'
 import { countInFor } from '../score/countIn.ts'
 import { markFocus } from '../score/emphasis.ts'
 import { followMeasure, turnSystem } from '../score/follow.ts'
@@ -181,8 +181,9 @@ async function load(): Promise<void> {
 		rangeTo.value = numberSpan.value.last
 		focusKey.value = (voiceOfLink(loaded.voices, props.voice, labelOf)
 			?? (props.rememberVoice && !props.voice ? ownVoice(loaded.voices, readStored(OWN_VOICE_KEY), labelOf) : null))?.key ?? ''
-		// the way of playing of the last time with this piece (review of 29 December 2026, PD4)
-		mode.value = focusKey.value === '' ? 'all' : (remembered?.mode ?? 'focus')
+		// the way of playing of the last time with this piece (review of 29 December 2026, PD4),
+		// not for a link that names its voice: that excerpt is for this voice (round 2, T10)
+		mode.value = focusKey.value === '' ? 'all' : ((props.voice ? null : storedMode) ?? 'focus')
 		status.value = 'ready'
 		await nextTick()
 		layout()
@@ -382,19 +383,11 @@ function toggleVoice(key: string): void {
 	}
 }
 
-/** The way of playing of the chosen voice as one word, at its chip (review of 29 December 2026, PD3) */
-const modeWord = computed(() => {
-	switch (mode.value) {
-	case 'focus':
-		return t('cantoria', 'louder')
-	case 'solo':
-		return t('cantoria', 'alone')
-	case 'without':
-		return t('cantoria', 'without you')
-	default:
-		return ''
-	}
-})
+/**
+ * The way of playing of the chosen voice at its chip, the word of the
+ * settings (review of 29 December 2026, PD3; round 2, PD4, P7)
+ */
+const modeWord = computed(() => MODE_WORDS[mode.value]())
 
 /** What is heard with the chosen voice, for the screen reader */
 const voiceText = computed(() => {
@@ -542,7 +535,17 @@ watch(focusKey, (key) => {
 		mode.value = 'all'
 	}
 })
+/**
+ * The way of playing remembered for the piece: only one chosen with a voice
+ * on a link without one. "All equal" for no voice is not remembered, so
+ * that the own voice comes back louder (review of 29 December 2026,
+ * round 2, PD1, T10).
+ */
+let storedMode = remembered?.mode
 watch([tempoPercent, transpose, metronome, mix, mode], () => {
+	if (focusKey.value !== '' && !props.voice) {
+		storedMode = mode.value
+	}
 	if (props.practiceKey) {
 		storePracticeSettings(props.practiceKey, {
 			tempo: tempoPercent.value,
@@ -550,7 +553,7 @@ watch([tempoPercent, transpose, metronome, mix, mode], () => {
 			transpose: transpose.value,
 			metronome: metronome.value,
 			mix: mix.value,
-			mode: mode.value,
+			mode: storedMode,
 		})
 	}
 }, { deep: true })
@@ -562,14 +565,26 @@ watch([tempoPercent, transpose, metronome, mix, mode], () => {
 const transposedText = computed(() => transpose.value === 0 ? '' : t('cantoria', 'Transposed: {change}', { change: transposeText(transpose.value) }))
 const mixerChanged = computed(() => mixChanged(mix.value))
 
+/**
+ * The button "Reset" goes away with the focus: the focus goes to the other
+ * "Reset", else to the settings in the bar (review of 29 December 2026,
+ * round 2, T6; WCAG 2.4.3).
+ */
+async function focusAfterReset(): Promise<void> {
+	await nextTick()
+	barElement.value?.querySelector<HTMLElement>('.excerpt-viewer__change button, .excerpt-viewer__settings-button')?.focus()
+}
+
 function resetTranspose(): void {
 	transpose.value = 0
 	announce(t('cantoria', 'The playback sounds as written again.'))
+	focusAfterReset()
 }
 
 function resetMixer(): void {
 	mix.value = {}
 	announce(t('cantoria', 'All voices are at 100 % again.'))
+	focusAfterReset()
 }
 watch(loop, (on) => {
 	// The loop takes the measures of the fields "From measure" and "To measure"
@@ -594,16 +609,6 @@ const currentMeasureNumber = computed(() => {
 	const index = currentMeasure.value >= 0 ? currentMeasure.value : (timeline.value.measures[0]?.index ?? 0)
 	return model.value?.measures[index]?.number ?? ''
 })
-
-/**
- * A measure in words: the pickup is "Pickup", not "Measure 0", as singers
- * know it from their sheet (review of 29 December 2026, D9).
- *
- * @param number - printed measure number
- */
-function measureText(number: string): string {
-	return number === '0' ? t('cantoria', 'Pickup') : t('cantoria', 'Measure {number}', { number })
-}
 
 function resetHighlights(): void {
 	for (const element of pagesElement.value?.querySelectorAll('.score-playing') ?? []) {
@@ -1133,7 +1138,8 @@ onBeforeUnmount(() => {
 						:aria-pressed="chip.key === focusKey ? 'true' : 'false'"
 						@click="toggleVoice(chip.key)">
 						<span class="excerpt-viewer__chip-letter" aria-hidden="true">{{ chip.group ?? '·' }}</span>
-						{{ chip.label }}<span v-if="chip.key === focusKey && canPlay && modeWord" class="excerpt-viewer__chip-mode">· {{ modeWord }}</span>
+						<!-- the name of the button stays; the live region says the way of playing (round 2, T7, D13) -->
+						{{ chip.label }} <span v-if="chip.key === focusKey && canPlay" class="excerpt-viewer__chip-mode" aria-hidden="true">· {{ modeWord }}</span>
 					</button>
 				</div>
 				<!-- Remembered changes of the sound, with the way back (PD5) -->
@@ -1177,6 +1183,7 @@ onBeforeUnmount(() => {
 					</NcButton>
 				</div>
 				<NcButton variant="tertiary"
+					class="excerpt-viewer__settings-button"
 					:aria-expanded="settingsShown ? 'true' : 'false'"
 					:aria-controls="settingsId"
 					@click="settingsShown = !settingsShown">
@@ -1199,7 +1206,8 @@ onBeforeUnmount(() => {
 					part="text"
 					:syllables="syllables"
 					:position="position"
-					:voice-label="labelOf(lyricsVoice)" />
+					:voice-label="labelOf(lyricsVoice)"
+					@play="playFrom" />
 				<PracticePitch v-if="canPlay"
 					v-model:shown="pitchShown"
 					v-model:problem="pitchProblem"
@@ -1213,8 +1221,9 @@ onBeforeUnmount(() => {
 					@announce="announce" />
 			</div>
 			<NcNoteCard v-if="!canPlay" type="info" class="excerpt-viewer__note">
-				<!-- For choir members a calm sentence with the next step, not the reason of the rights (review of 29 December 2026, P6) -->
-				{{ playReason || t('cantoria', 'There is no playback of this piece here. You can view the notes and practise with them; the conductor has practice material for you.') }}
+				<!-- choir members get a calm sentence with the next step from the server (review of 29 December 2026, P6);
+				     the public page, the portable catalog and the concert folder a neutral one (round 2, T3) -->
+				{{ playReason || t('cantoria', 'There is no playback of this piece here.') }}
 			</NcNoteCard>
 
 			<div v-show="settingsShown" :id="settingsId" class="excerpt-viewer__controls">
@@ -1235,6 +1244,7 @@ onBeforeUnmount(() => {
 					v-model:pitch-problem="pitchProblem"
 					v-model:recorder="recorderState"
 					singer
+					:voice-note="rememberVoice ? t('cantoria', 'The conductor does not see who of you practises or how.') : ''"
 					:voice-options="voiceOptions"
 					:can-play="canPlay"
 					:range-active="range !== null"

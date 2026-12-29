@@ -29,7 +29,7 @@ function props(canPlay = true) {
 		mixerVoices: [{ key: 'a', label: 'Alto' }],
 		playing: false,
 		lyricsVoiceLabel: 'Alto',
-		syllables: [{ text: 'Der', start: 0, slot: 0, wordEnd: true }],
+		syllables: [{ text: 'Der', start: 0, slot: 0, measure: 0, wordEnd: true }],
 		position: 0,
 		pitchVoiceLabel: 'Alto',
 		pitchNotes: [],
@@ -62,24 +62,38 @@ function props(canPlay = true) {
 describe('PlaybackSettings', () => {
 	beforeEach(() => localStorage.clear())
 
-	it('says "My voice" on the page of a singer, and keeps the words of the archive there (review of 29 December 2026, D4, PD11)', () => {
-		const singer = mount(PlaybackSettings, { props: { ...props(), singer: true } })
-		const labels = singer.findAll('.playback-settings__section')[0].text()
-		expect(labels).toContain('Mine louder')
-		expect(labels).toContain('Only mine')
-		expect(labels).toContain('Without mine')
-		expect(labels).toContain('Choose your voice: then you hear it louder or alone, or you sing it yourself.')
-		// how the voice sounds is chosen with the voice
-		expect(labels).toContain('Sung voice (vowels of the lyrics)')
+	it('has one word per way of playing for singers and the archive; only the heading differs (review of 29 December 2026, round 2, PD4, K7, D9)', () => {
+		const singer = mount(PlaybackSettings, { props: { ...props(), singer: true, voiceNote: 'The conductor does not see who of you practises or how.' } })
+		const section = singer.findAll('.playback-settings__section')[0]
 		const archive = mount(PlaybackSettings, { props: props() })
-		expect(archive.text()).toContain('Focus voice louder')
-		expect(archive.text()).toContain('Choose a focus voice to hear it louder, alone or without it.')
+		const archiveSection = archive.findAll('.playback-settings__section')[0]
+		expect(section.find('h3').text()).toBe('My voice')
+		expect(archiveSection.find('h3').text()).toBe('Voice')
+		for (const words of [section.text(), archiveSection.text()]) {
+			for (const word of ['All equal', 'Louder', 'Alone', 'Without']) {
+				expect(words).toContain(word)
+			}
+			expect(words).toContain('Choose a voice: then you hear it louder or alone, or the others without it.')
+			// how the voice sounds is chosen with the voice
+			expect(words).toContain('Sung voice (vowels of the lyrics)')
+		}
+		// not a second visible "My voice" above the list
+		expect(section.text().match(/My voice/g)).toHaveLength(1)
+		expect(section.text()).toContain('The conductor does not see who of you practises or how.')
+		expect(archiveSection.text()).not.toContain('The conductor does not see')
+	})
+
+	it('keeps the own voice at 100 % in the mixer while it plays louder or alone (round 2, T5)', () => {
+		const wrapper = mount(PlaybackSettings, { props: { ...props(), focus: { id: 'a', label: 'Alto' }, mode: 'focus', mix: { a: 0 } } })
+		const slider = wrapper.find('.practice-tools__mixer input[type="range"]')
+		expect(slider.attributes('disabled')).toBeDefined()
+		expect((slider.element as HTMLInputElement).value).toBe('100')
 	})
 
 	it('has three sections under headings of the same kind', () => {
 		const wrapper = mount(PlaybackSettings, { props: props() })
 		const headings = wrapper.findAll('h3')
-		expect(headings.map((heading) => heading.text())).toEqual(['My voice', 'Measures and tempo', 'More for practising'])
+		expect(headings.map((heading) => heading.text())).toEqual(['Voice', 'Measures and tempo', 'More for practising'])
 		// the third is a heading, not a button: the button to open it stands beside it
 		expect(headings[2].find('button').exists()).toBe(false)
 		for (const heading of headings) {
@@ -113,7 +127,7 @@ describe('PlaybackSettings', () => {
 
 	it('without playback offers only voice and measures', () => {
 		const wrapper = mount(PlaybackSettings, { props: props(false) })
-		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['My voice', 'Measures'])
+		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Voice', 'Measures'])
 		expect(wrapper.find('input[type="range"]').exists()).toBe(false)
 	})
 

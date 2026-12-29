@@ -131,6 +131,10 @@ final class SharingTest extends TestCase {
 			?string $field = null, mixed $old = null, mixed $new = null): void {
 			$this->audit[] = [$action, $field, $new];
 		});
+		$audit->method('recordForMember')->willReturnCallback(function (string $operation, string $type, ?int $id, string $action,
+			?string $field = null, mixed $old = null, mixed $new = null): void {
+			$this->audit[] = [$action, $field, $new];
+		});
 		return $audit;
 	}
 
@@ -810,17 +814,17 @@ final class SharingTest extends TestCase {
 		self::assertSame([['role' => 'lyricist', 'name' => 'H. Claudius'], ['role' => 'arranger', 'name' => 'K. Satz']], $list[199]['credits']);
 	}
 
-	/**
-	 * Printing the notes and keeping them on the device are copies (B21,
-	 * S N5): without the rights for a copy the page offers no print view,
-	 * and the worker keeps nothing of the answers.
-	 */
 	public function testChoirMembersReadNoRightsTermsWhenAPieceDoesNotPlay(): void {
 		$row = $this->shared([$this->link('members')], ['memberPlayDenial' => 'Rights not clarified: no playback until the rights status is known.'])
 			->forMember('singer')[0];
 		self::assertSame([false, SharedLinkService::NO_PLAYBACK_FOR_MEMBERS], [$row['canPlay'], $row['reason']], 'review of 29 December 2026, P6');
 	}
 
+	/**
+	 * Printing the notes and keeping them on the device are copies (B21,
+	 * S N5): without the rights for a copy the page offers no print view,
+	 * and the worker keeps nothing of the answers.
+	 */
 	public function testWithoutTheRightsForACopyNothingIsPrintedOrKept(): void {
 		$withScan = $this->link('members', ['scan_file_id' => 5]);
 		$denied = ['printDenial' => 'Printing is a copy: it needs a license.', 'deviceDenial' => 'Not available without a network.', 'deviceEnd' => '2027-01-31'];
@@ -979,6 +983,40 @@ final class SharingTest extends TestCase {
 		$this->expectException(InvalidInputException::class);
 		$this->expectExceptionMessage('Unknown field: %s');
 		$service->authorizeForMember(self::TOKEN, ['format' => 'wav', 'copy_id' => '36'], 'singer');
+	}
+
+	/**
+	 * The way of the choir members is always that of a choir member: an
+	 * account that also has a role in the archive (here "Read") is recorded
+	 * without account and name, with the day only (review of 29 December
+	 * 2026, round 2, T1).
+	 */
+	public function testPracticeAudioOfAMemberWithAnArchiveRoleIsRecordedWithoutName(): void {
+		$entries = [];
+		$mapper = $this->createStub(AuditEntryMapper::class);
+		$mapper->method('insert')->willReturnCallback(function (AuditEntry $entry) use (&$entries): AuditEntry {
+			$entries[] = $entry;
+			return $entry;
+		});
+		$roles = $this->createStub(Roles::class);
+		$roles->method('rolesOf')->willReturn([Roles::READER]);
+		$roles->method('isMember')->willReturn(true);
+		$users = $this->createStub(IUserManager::class);
+		$users->method('getDisplayName')->willReturn('Lena M.');
+		$time = $this->createStub(ITimeFactory::class);
+		// 2026-10-22 21:14:07 UTC
+		$time->method('getTime')->willReturn(1792703647);
+		$log = new AuditLog($mapper, $users, $roles, $time);
+		$service = new PracticeAudioService($this->createStub(WorkVersionMapper::class), $this->createStub(CopyMapper::class), $this->policy(),
+			$log, $roles, $this->shared([$this->link('members')]), $this->rights());
+		$service->authorizeForMember(self::TOKEN, ['format' => 'wav', 'measure_from' => '1', 'measure_to' => '3'], 'singer');
+		self::assertCount(1, $entries);
+		self::assertSame([null, null, 'member'], [$entries[0]->getUserId(), $entries[0]->getUserName(), $entries[0]->getRoles()], 'no account, no name');
+		self::assertSame('2026-10-22 00:00:00', gmdate('Y-m-d H:i:s', (int)$entries[0]->getTime()), 'the day only');
+
+		$log->record('op', 'singer', 'version', 3, 'update');
+		self::assertSame(['singer', 'Lena M.', 'reader'], [$entries[1]->getUserId(), $entries[1]->getUserName(), $entries[1]->getRoles()],
+			'work in the archive keeps the name');
 	}
 
 	public function testPracticeAudioOfTheWholePieceIsCheckedAndRecordedTheSame(): void {

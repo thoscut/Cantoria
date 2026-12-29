@@ -403,6 +403,12 @@ Arbeitsmappe zusammen auch nicht mehr. Ein Chor ohne Verzeichnisdatei
    nennt, stellt der Import den Kandidaten voran, dessen Komponist oder
    Bearbeiter passt, und vermerkt das; die Entscheidung bleibt bei dir unter
    „Unklare Programmpunkte“.
+6. **Dubletten zusammenführen:** Jede Zeile ohne **Werkgruppe** wird ein
+   eigenes Werk. Steht dasselbe Lied in zwei Sätzen oder zwei Mappen, führt
+   das Werkverzeichnis es danach doppelt, und die geltende Fassung lässt sich
+   nicht wählen. Öffne **Zusammenführen** (Modul „Werke zusammenführen“, in
+   der Voreinstellung „Einfach“ aus) und führe zusammen, was ein Werk ist
+   (Benutzerhandbuch, „Werke zusammenführen und Exemplare verschieben“).
 
 > [!IMPORTANT]
 > Ein Import trifft nie die Entscheidungen, die Menschen zustehen: Er
@@ -414,6 +420,22 @@ Ein wiederholter Import (solange die Datei die führende Quelle ist) ordnet
 Exemplare nach Signatur zu, aktualisiert geänderte Werte und behält
 Entscheidungen, die in der App getroffen wurden. Exemplare, die in der Datei
 fehlen, bleiben im Werkverzeichnis; nichts wird gelöscht.
+
+### Wenn ein Import falsch war
+
+Vor dem Import hat die App einen Schnappschuss als CSV abgelegt (siehe
+Schritt 3). So kommst du zurück:
+
+- **Falsche Werte:** Wähle die Schnappschuss-Datei unter **Werkverzeichnis
+  importieren**. Der Probelauf zeigt, welche Werte sie zurücksetzt; erst
+  wenn das stimmt, **Jetzt importieren**. Bestätigte Rechte und andere
+  Entscheidungen in der App ändert ein Import ohnehin nicht.
+- **Falsche neue Exemplare:** Ein Import löscht nichts, auch dieser nicht.
+  Setze sie auf **ausgemustert** mit dem Grund „Fehlimport“.
+- **Alles zurück:** Nur mit einer vollständigen Sicherung von vor dem
+  Import, und nur in ein leeres Werkverzeichnis
+  ([Wiederherstellung](#wiederherstellung)). Das übernimmt die
+  Administration.
 
 Um die App erst auszuprobieren, baut [tools/demo](../../tools/demo/README.md)
 (englisch) das erfundene Archiv eines ausgedachten Chors auf, mit einer
@@ -484,15 +506,24 @@ Format stammt, und in jeder Sprache der Oberfläche gleich.
 | Veröffentlichung | Vermerk zur Veröffentlichung; einer, der mit `frei`, `gesperrt` oder `zu klären` beginnt, setzt den Veröffentlichungsstatus, `nein … Erhaltungskopie` kennzeichnet eine interne Erhaltungskopie | |
 | Veröffentlichung-Begründung | Begründung des Vermerks; bei einer internen Erhaltungskopie setzt `ZU PRÜFEN` darin „Original zur Erhaltungskopie“ auf die Arbeitsannahme des Vorstands | |
 | Repertoire, Aufführungen belegt, Zuletzt aufgeführt, Notenliste | Zahlen des ursprünglichen Werkverzeichnisses, als Text; Repertoire und „zuletzt gesungen“ leitet die App aus den Konzerten ab, die sie festhält | |
-| Werkgruppe | Zeilen mit demselben Wert sind Fassungen **eines Werks**: Der Wert ist die Signatur seines Hauptexemplars (oder eine Werknummer). Titel und Komposition des Werks kommen aus der Zeile dieser Signatur. Eine Zeile, deren Exemplar schon zu einem anderen Werk gehört, meldet der Bericht; führe die Werke in der App zusammen, der Import verschiebt nie Fassungen. Eine leere Zelle lässt eine Werknummer stehen, die ein Zusammenführen vergeben hat | `1-23` |
+| Werkgruppe | Zeilen mit demselben Wert sind Fassungen **eines Werks**: Der Wert ist die Signatur seines Hauptexemplars (oder eine Werknummer). Titel und Komposition des Werks kommen aus der Zeile dieser Signatur. Eine Zeile, deren Exemplar schon zu einem anderen Werk gehört, meldet der Bericht; führe die Werke in der App zusammen, der Import verschiebt nie Fassungen. Eine leere Zelle lässt eine Werknummer stehen, die ein Zusammenführen vergeben hat. Fehlt die Spalte, wird jede Zeile ein eigenes Werk | `1-23` |
 | Status | Status des Exemplars: `aktiv`, `ausgemustert`, `vermisst` oder `verliehen`; leer heißt `aktiv`. Der Bericht zählt die Exemplare je Status, damit Lücken, die als `vermisst` erfasst sind, nicht für Werke gehalten werden | `aktiv` |
 | Fassung | Art der Fassung: `Original`, `Bearbeitung`, `Einrichtung`, `Neusatz`, `Abschrift`, `Transposition` oder `Auszug` | `Bearbeitung` |
 | Bezug | Bezug zu anderen Signaturen, in Worten | `Exemplar von 1-23` |
 | Gilt für den Chor | Welche Fassung für den Chor gilt: Datum und wer es festgelegt hat, geschrieben vom Export. Der Import lässt die Spalte aus und sagt es; die geltende Fassung legt die Chorleitung in der App fest. Nur eine Wiederherstellung in ein leeres Werkverzeichnis liest sie zurück | `2026-11-03 Lena Beispiel` |
 
-Der vollständige Export (**Herunterladen (vollständig)**) hängt jedes weitere Feld
-als Spalte `Ebene.Feld` an, z. B. `version.key_signature`; er ist für eine
-Wiederherstellung gedacht und wird genauso gelesen.
+Weitere Felder liest der Import unter ihrem Namen `Ebene.Feld`, so wie der
+vollständige Export (**Herunterladen (vollständig)**) sie anhängt. Eine
+Spalte „Anzahl“ übergeht er als unbekannt; benenne sie so um:
+
+| Spalte | Bedeutung | Beispiel |
+|---|---|---|
+| `copy.originals_count` | Anzahl Originale | `24` |
+| `copy.copies_count` | Anzahl Kopien | `6` |
+| `version.scoring` | Besetzung | `SATB` |
+| `version.language` | Sprache | `Deutsch` |
+| `version.duration` | Dauer in Sekunden oder als Minuten:Sekunden | `210` oder `3:30` |
+| `version.society_work_no` | Werknummer (GEMA) | |
 
 MusicXML aus einer Notenerkennung, etwa eine Partitur, die MuseScore aus
 einem PDF oder Foto erkannt hat, enthält meist falsche Noten. Halte ihre
@@ -1491,6 +1522,22 @@ geprüft. Ohne Konten für die Mitglieder nutzt ihr die
 [Übergabe an euer Chorsystem](neben-einem-chorsystem.md): Dann üben die
 Mitglieder dort, und nur Archivverwaltung und Chorleitung brauchen ein
 Konto.
+
+#### Kinder- und Jugendchor
+
+Bei Minderjährigen reden die Eltern mit. Kläre vor dem Anlegen der Konten
+mit dem Vorstand (und, wo es ihn gibt, dem Datenschutz eures Verbands), wer
+einwilligt und wie ihr die Eltern informiert; dieser Abschnitt ist keine
+Rechtsberatung. Für Eltern zählt meist: Die App zählt nicht, wer übt;
+Mikrofon, Tonhöhe und Aufnahmen bleiben im Browser; Übe-Dateien stehen ohne
+Namen im Protokoll; **Alles auf diesem Gerät löschen** entfernt alles vom
+Gerät. Für die Einladung per E-Mail kannst du die Adresse der Eltern
+angeben.
+
+Ein Konto je Kind oder eines je Familie: Beides geht. Bei einem
+Familienkonto teilen sich Geschwister im selben Browser die gemerkte Stimme
+und die Übe-Einstellungen. Welche Variante die Anleitung empfiehlt, ist noch
+nicht entschieden.
 
 ## 15. Mappenbuch: Löschfrist
 

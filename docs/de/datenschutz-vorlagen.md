@@ -82,7 +82,7 @@ Allgemeine Angaben für alle Einträge:
 | Daten | Aufrufe der Links werden nicht gezählt; für jede Übe-Datei: Rolle „Chormitglied“, Fassung, Exemplar, Format, Tag (ohne Uhrzeit), **ohne Konto und Namen, ohne Stimme, Takte und Tempo**; im Log des Webservers wie bei jedem Aufruf der Nextcloud IP-Adresse, Zeitpunkt und aufgerufene Adresse (mit der Adresse des Links) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); für das Protokoll der Übe-Dateien lit. f (Nachweis gegenüber Rechteinhabern) |
 | Empfänger | die Rollen des Notenarchivs mit Zugriff auf das Protokoll; Betreiber des Servers [Anbieter] für das Log des Webservers |
-| Löschfrist | Die Einträge der Übe-Dateien bleiben als Nachweis; sie enthalten weder Konto noch Namen und nur den Tag. Mit anderem Wissen kann man sie unter Umständen einer Person zuordnen (pseudonym). Log des Webservers: [z. B. 7 Tage]. |
+| Löschfrist | Die Einträge der Übe-Dateien bleiben als Nachweis; sie enthalten weder Konto noch Namen und nur den Tag. In kleinen Stimmgruppen kann man sie mit anderem Wissen unter Umständen einer Person zuordnen (pseudonym). Log des Webservers: [z. B. 7 Tage]. |
 
 **1.5 Speicher auf dem Gerät (Übe-Einstellungen, Neu-Markierung, Hash des Kontos; mit den Modulen „Üben ohne Netz“ und „Konzertmappe“ auch Stücke)**
 
@@ -136,7 +136,8 @@ Baustein für die Datenschutzhinweise des Vereins, zum Beispiel als Abschnitt
 > Chormitglied sie an einem Tag aus einem Exemplar gemacht hat (Stück,
 > Exemplar, Format), nicht wer, nicht die Uhrzeit und nicht Stimme, Takte
 > oder Tempo. Das brauchen wir als Nachweis gegenüber den Rechteinhabern
-> (Art. 6 Abs. 1 lit. f DSGVO).
+> (Art. 6 Abs. 1 lit. f DSGVO). In einer kleinen Stimmgruppe kann man
+> daraus unter Umständen auf dich schließen.
 >
 > Übe-Einstellungen wie Tempo und Mischpult und Stücke, die du „Ohne Netz
 > verfügbar“ machst, speichert die App nur im Browser deines Geräts; sie

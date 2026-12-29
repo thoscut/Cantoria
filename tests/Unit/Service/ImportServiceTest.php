@@ -21,6 +21,7 @@ use OCA\Cantoria\Service\BoundedZip;
 use OCA\Cantoria\Service\CatalogCsv;
 use OCA\Cantoria\Service\ExportService;
 use OCA\Cantoria\Service\ImportService;
+use OCA\Cantoria\Service\MergeService;
 use OCA\Cantoria\Service\OdsReader;
 use OCA\Cantoria\Service\OdsWriter;
 use OCA\Cantoria\Service\XlsxReader;
@@ -70,6 +71,8 @@ final class ImportServiceTest extends TestCase {
 	/** @var list<array{objectType: string, objectId: ?int, action: string, field: ?string, old: mixed, new: mixed, reason: ?string}> */
 	private array $audit = [];
 	private ?\Throwable $failOnInsert = null;
+	/** @var list<array{title: ?string, works: list<array<string, mixed>>}> what MergeService::candidates() proposes */
+	private array $mergeGroups = [];
 	private int $nextId = 1000;
 
 	#[\Override]
@@ -114,8 +117,11 @@ final class ImportServiceTest extends TestCase {
 		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
+		$merges = $this->createStub(MergeService::class);
+		$merges->method('candidates')->willReturnCallback(fn (): array => $this->mergeGroups);
+
 		$this->service = new ImportService($db, $works, $versions, $copies, $export, $audit, $time,
-			new XlsxReader($this->tempManager()), new OdsReader($this->tempManager()));
+			new XlsxReader($this->tempManager()), new OdsReader($this->tempManager()), $merges);
 	}
 
 	private function insert(Work|WorkVersion|Copy $entity): Work|WorkVersion|Copy {
@@ -223,7 +229,7 @@ final class ImportServiceTest extends TestCase {
 
 		self::assertSame([1, 1], [$report['created'], $report['rows']]);
 		self::assertSame('Ave verum corpus', $this->insertedOf(Work::class)[0]->getTitle(), 'the real 1-1, not the example');
-		self::assertSame(['Row 1 is the example row of the template and was not imported.'], self::warnings($report),
+		self::assertSame(['Row 2 is the example row of the template and was not imported.'], self::warnings($report),
 			'no missing columns, no invalid value, no duplicate 1-1');
 	}
 
@@ -307,7 +313,7 @@ final class ImportServiceTest extends TestCase {
 
 		$warnings = self::warnings($report);
 		foreach (['Mappe', 'Titel', 'Rechtestatus', 'version.duration', 'copy.last_counted'] as $column) {
-			$prefix = 'Row 1, column "' . $column . '": the value';
+			$prefix = 'Row 2 (5-1), column "' . $column . '": the value';
 			self::assertNotEmpty(array_filter($warnings, fn (string $w): bool => str_starts_with($w, $prefix)), $column);
 		}
 		self::assertCount(5, array_filter($warnings, fn (string $w): bool => str_contains($w, 'is not valid there and was not imported')));
@@ -330,6 +336,30 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame('2026-02-28', $copy2->getValue('last_counted'));
 	}
 
+	public function testADurationIsReadInSecondsOrAsMinutesAndSeconds(): void {
+		$report = $this->service->import(self::csv(['Signatur', 'version.duration'], ['5-1', '3:05'], ['5-2', '185'], ['5-3', '12:30'], ['5-4', '3:75']),
+			'catalog.csv', self::UID, false);
+		self::assertSame([185, 185, 750, null], array_map(fn (WorkVersion $v): mixed => $v->getValue('duration'), $this->insertedOf(WorkVersion::class)),
+			'review of 29 December 2026, round 2, E8');
+		self::assertContains('Row 5 (5-4), column "version.duration": the value "3:75" is not valid there and was not imported.', self::warnings($report));
+	}
+
+	/**
+	 * Skipped rows come first and are counted, then values not taken over,
+	 * then the rest; the report names the groups of works "Merge" proposes
+	 * (review of 29 December 2026, round 2, E6, E7).
+	 */
+	public function testSkippedRowsComeFirstAndPossibleDuplicatesAreCounted(): void {
+		$this->mergeGroups = [['title' => 'Ave', 'works' => []], ['title' => 'Locus', 'works' => []]];
+		$report = $this->service->import(self::csv(['Signatur', 'Titel', 'Rechtestatus', 'Lieblingsfarbe'], ['5-1', 'A', 'unklar', ''], ['X-1', 'B', '', '']),
+			'catalog.csv', self::UID, true);
+		$warnings = self::warnings($report);
+		self::assertSame(1, $report['skipped']);
+		self::assertStringStartsWith('Row 3: shelf mark "X-1" is invalid', $warnings[0]);
+		self::assertStringStartsWith('Row 2 (5-1), column "Rechtestatus"', $warnings[1]);
+		self::assertSame(2, $report['mergeGroups']);
+	}
+
 	public function testAnInvalidValueKeepsTheStoredValue(): void {
 		[, $version] = $this->givenEntry('5-1', [], ['rights_status' => 'public_domain']);
 		$report = $this->service->import(self::csv(['Signatur', 'Rechtestatus'], ['5-1', 'unklar']), 'catalog.csv', self::UID, false);
@@ -337,7 +367,7 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame('public_domain', $version->getRightsStatus());
 		self::assertSame([], $this->updated);
 		self::assertSame(1, $report['unchanged']);
-		self::assertContains('Row 1, column "Rechtestatus": the value "unklar" is not valid there and was not imported.', self::warnings($report));
+		self::assertContains('Row 2 (5-1), column "Rechtestatus": the value "unklar" is not valid there and was not imported.', self::warnings($report));
 	}
 
 	// ---- decisions ----
@@ -431,8 +461,8 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame(['5-1', '6-8'], array_map(fn (Copy $c): string => $c->getShelfmark(), $copies));
 		self::assertSame([[5, 1], [6, 8]], array_map(fn (Copy $c): array => [$c->getBinder(), $c->getNumber()], $copies));
 		$warnings = self::warnings($report);
-		self::assertContains('Row 1: shelf mark "05-01" was normalized to 5-1.', $warnings);
-		self::assertContains('Row 2: shelf mark "6-008" was normalized to 6-8.', $warnings);
+		self::assertContains('2 shelf marks were normalized, for example "05-01" to 5-1.', $warnings);
+		self::assertCount(1, array_filter($warnings, fn (string $w): bool => str_contains($w, 'normalized')), 'one line, not one per row (round 2, E6)');
 	}
 
 	public function testInvalidAndDuplicateShelfMarksAreSkipped(): void {
@@ -443,11 +473,11 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame(6, $report['rows']);
 		self::assertSame(1, $report['created']);
 		$warnings = self::warnings($report);
-		self::assertContains('Row 1: shelf mark "X-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
-		self::assertContains('Row 3: shelf mark 7-1 occurs twice and was skipped.', $warnings);
-		self::assertContains('Row 4: shelf mark "8" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
-		self::assertContains('Row 5: shelf mark "" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
-		self::assertContains('Row 6: shelf mark "99999999999-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings,
+		self::assertContains('Row 2: shelf mark "X-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
+		self::assertContains('Row 4: shelf mark 7-1 occurs twice and was skipped.', $warnings);
+		self::assertContains('Row 5: shelf mark "8" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
+		self::assertContains('Row 6: shelf mark "" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
+		self::assertContains('Row 7: shelf mark "99999999999-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings,
 			'a binder beyond the 32-bit column is a warning, not a failed import');
 	}
 
@@ -459,7 +489,7 @@ final class ImportServiceTest extends TestCase {
 		$report = $this->service->import(self::csv(['Mappe', 'Nr', 'Signatur', 'Titel'], ['12', '3', '', 'A'], ['', '', '2026-01-03', 'B']),
 			'catalog.csv', self::UID, false);
 		self::assertSame(['12-3'], array_map(fn (Copy $c): string => $c->getShelfmark(), $this->insertedOf(Copy::class)));
-		self::assertContains('Row 2: shelf mark "2026-01-03" is a date, not binder and number, and was skipped. Please format the column "Signatur" as text and type the shelf mark again.',
+		self::assertContains('Row 3: shelf mark "2026-01-03" is a date, not binder and number, and was skipped. Please format the column "Signatur" as text and type the shelf mark again.',
 			self::warnings($report));
 	}
 
@@ -524,7 +554,8 @@ final class ImportServiceTest extends TestCase {
 		self::assertSame(1, $report['rows'], 'rows without content are not counted');
 		$warnings = self::warnings($report);
 		self::assertContains('Unknown columns are ignored: Lieblingsfarbe', $warnings);
-		self::assertCount(1, array_filter($warnings, fn (string $w): bool => str_starts_with($w, 'Catalog columns are missing: Mappe, Nr, Komponist')));
+		self::assertContains((count(CatalogCsv::LEGACY_COLUMNS) - 2) . ' columns of the template are not in the file; only "Signatur" is needed.', $warnings,
+			'one sentence, not the names (review of 29 December 2026, round 2, E6)');
 	}
 
 	public function testTheLegacyCatalogFormatImportsWithoutWarnings(): void {
@@ -633,7 +664,7 @@ final class ImportServiceTest extends TestCase {
 		$report = $this->service->import(self::csv(['Signatur', 'Rechtestatus'], ['5-1', 'lizenziert']), 'catalog.csv', self::UID, true);
 		[$version] = $this->insertedOf(WorkVersion::class);
 		self::assertSame(['protected', 'protected'], [$version->getRightsStatus(), $version->getValue('rights_status_import')]);
-		self::assertContains('Row 1: the rights status "lizenziert" is no status; the version was imported as "protected". Please record the license in the app.',
+		self::assertContains('Row 2 (5-1): the rights status "lizenziert" is no status; the version was imported as "protected". Please record the license in the app.',
 			self::warnings($report));
 	}
 
@@ -693,8 +724,9 @@ final class ImportServiceTest extends TestCase {
 			$workbook .= '<sheet name="' . $name . '" sheetId="' . $n . '" r:id="rId' . $n . '"/>';
 			$rels .= '<Relationship Id="rId' . $n . '" Type="' . $rel . '/worksheet" Target="worksheets/sheet' . $n . '.xml"/>';
 			$xml = '';
-			foreach ($rows as $row) {
-				$xml .= '<row>' . implode('', array_map(fn (string $cell): string => $cell === '' ? '<c/>'
+			foreach ($rows as $number => $row) {
+				// rows given with their numbers: a workbook leaves out empty rows
+				$xml .= '<row' . (array_is_list($rows) ? '' : ' r="' . $number . '"') . '>' . implode('', array_map(fn (string $cell): string => $cell === '' ? '<c/>'
 					: (is_numeric($cell) ? '<c><v>' . $cell . '</v></c>' : '<c t="inlineStr"><is><t>' . htmlspecialchars($cell) . '</t></is></c>'), $row)) . '</row>';
 			}
 			$entries['xl/worksheets/sheet' . $n . '.xml'] = '<worksheet xmlns="' . $main . '"><sheetData>' . $xml . '</sheetData></worksheet>';
@@ -702,6 +734,23 @@ final class ImportServiceTest extends TestCase {
 		$entries['xl/workbook.xml'] = '<workbook xmlns="' . $main . '" xmlns:r="' . $rel . '"><sheets>' . $workbook . '</sheets></workbook>';
 		$entries['xl/_rels/workbook.xml.rels'] = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' . $rels . '</Relationships>';
 		return $this->zip($entries);
+	}
+
+	/**
+	 * The report names the row as the spreadsheet program shows it: rows
+	 * above the header and empty rows count (review of 29 December 2026,
+	 * round 2, E5).
+	 */
+	public function testTheReportNamesTheRowsOfTheTable(): void {
+		$workbook = $this->xlsx(['Werkverzeichnis' => [1 => ['Notenarchiv des Chors'], 3 => ['Signatur', 'Titel', 'Rechtestatus'],
+			4 => ['5-1', 'Ave', 'gemeinfrei'], 7 => ['X-1', 'Locus'], 9 => ['5-2', 'Abendlied', 'unklar']]]);
+		$warnings = self::warnings($this->service->import($workbook, 'Werkverzeichnis.xlsx', self::UID, true));
+		self::assertContains('Row 7: shelf mark "X-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.', $warnings);
+		self::assertContains('Row 9 (5-2), column "Rechtestatus": the value "unklar" is not valid there and was not imported.', $warnings);
+
+		$csv = "Signatur;Titel\r\n5-1;A\r\n\r\n;\r\nX-1;B\r\n";
+		self::assertContains('Row 5: shelf mark "X-1" is invalid and was skipped. A shelf mark is binder and number, for example 12-3.',
+			self::warnings($this->service->import($csv, 'catalog.csv', self::UID, true)), 'empty lines of a CSV file count too');
 	}
 
 	public function testAWorkbookIsImportedWithTheSameColumns(): void {
@@ -730,7 +779,7 @@ final class ImportServiceTest extends TestCase {
 		$report = $this->service->import($ods, 'cantoria_import_template.ods', self::UID, true);
 
 		self::assertSame(1, $report['created']);
-		self::assertSame(['Row 1 is the example row of the template and was not imported.'], self::warnings($report), 'the same columns as the CSV template, one sheet');
+		self::assertSame(['Row 2 is the example row of the template and was not imported.'], self::warnings($report), 'the same columns as the CSV template, one sheet');
 		self::assertSame('Abendlied', $this->insertedOf(Work::class)[0]->getTitle());
 		self::assertSame('2-1', $this->insertedOf(Copy::class)[0]->getShelfmark());
 	}

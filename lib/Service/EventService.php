@@ -50,7 +50,8 @@ use OCP\IL10N;
  * each version that was sung (its current revision, else the newest), and
  * the programme and the song order name the revision of each item.
  *
- * @psalm-type Line = array{item: EventItem, copy: ?Copy, version: ?WorkVersion, work: ?Work, warnings: list<string>}
+ * @psalm-type Warning = string|array{0: string, 1: list<string>}
+ * @psalm-type Line = array{item: EventItem, copy: ?Copy, version: ?WorkVersion, work: ?Work, warnings: list<Warning>}
  */
 class EventService {
 	private const PLANNERS = [Roles::CONDUCTOR, Roles::LIBRARIAN];
@@ -415,6 +416,10 @@ class EventService {
 				'composer' => $work?->getComposer() ?? $item->getComposerText(),
 				'arranger_text' => $version?->getArrangerText(),
 				'publisher' => $version?->getPublisher(),
+				// for the binder list: how many to lay out, and until when (review of 29 December 2026, round 2, E12)
+				'originals_count' => $copy?->getOriginalsCount(),
+				'copies_count' => $copy?->getCopiesCount(),
+				'return_date' => $copy?->getReturnDate(),
 				'warnings' => $warnings,
 				'revision' => $revisions[$item->getId()]['number'] ?? null,
 				'revision_valid_since' => $revisions[$item->getId()]['valid_since'] ?? null,
@@ -423,6 +428,7 @@ class EventService {
 			if (!$mayViewPreservation && $version !== null && RightsPolicy::isPreservationCopy($version, $copy)) {
 				$entry = [
 					'copy_id' => null, 'version_id' => null, 'shelfmark' => null, 'arranger_text' => null, 'publisher' => null,
+					'originals_count' => null, 'copies_count' => null, 'return_date' => null,
 					'warnings' => [ProgrammeShareService::NOT_AVAILABLE], 'revision' => null, 'revision_valid_since' => null, 'revision_sung' => false,
 				] + $entry;
 			}
@@ -445,14 +451,7 @@ class EventService {
 		$day = $this->rights->today($uid);
 		$versions = $this->versions->findAllById();
 		$works = $this->works->findAllById();
-		$validPerWork = [];
-		$versionsPerWork = [];
-		foreach ($versions as $version) {
-			$versionsPerWork[$version->getWorkId()] = ($versionsPerWork[$version->getWorkId()] ?? 0) + 1;
-			if ($version->getValidSince() !== null) {
-				$validPerWork[$version->getWorkId()] = $version->getId();
-			}
-		}
+		$perWork = ValidVersionRule::perWork($versions);
 		$copies = [];
 		$copiesPerVersion = [];
 		foreach ($this->copies->findAll() as $copy) {
@@ -482,9 +481,10 @@ class EventService {
 					$warnings[] = 'Rights not clarified.';
 				}
 				array_push($warnings, ...LicenseCoverage::copies($version, $copiesPerVersion[$version->getId()] ?? [], $versionLicenses, $day));
-				$valid = $validPerWork[$version->getWorkId()] ?? null;
+				$ofWork = $perWork[$version->getWorkId()] ?? null;
+				$valid = $ofWork['valid'] ?? null;
 				// A work with one version needs no choice (review of 29 December 2026, P8)
-				if ($valid === null && ($versionsPerWork[$version->getWorkId()] ?? 0) > 1) {
+				if (ValidVersionRule::needsChoice($ofWork)) {
 					$warnings[] = 'No valid version chosen for this work.';
 				} elseif ($valid !== null && $valid !== $version->getId()) {
 					$warnings[] = 'Another version of this work is marked as valid.';
@@ -499,19 +499,46 @@ class EventService {
 	}
 
 	/**
+	 * The warnings of a programme item as text: an English source string, or
+	 * one with its parameters (the date hired material is due back).
+	 *
+	 * @param mixed $warnings the warnings of an item of detail()
+	 * @param callable(string, list<string>): string $translate
+	 * @return list<string>
+	 */
+	public static function warningTexts(mixed $warnings, callable $translate): array {
+		$texts = [];
+		foreach (is_array($warnings) ? $warnings : [] as $warning) {
+			if (is_string($warning)) {
+				$texts[] = $translate($warning, []);
+			} elseif (is_array($warning) && is_string($warning[0] ?? null) && is_array($warning[1] ?? null)) {
+				$texts[] = $translate($warning[0], array_values(array_map('strval', $warning[1])));
+			}
+		}
+		return $texts;
+	}
+
+	/**
 	 * What the copy of a planned piece says about the date (review of
 	 * 29 December 2026, E4): it is no longer in the shelf, or hired material
-	 * is due back before the event. Warnings only; nothing is blocked.
+	 * is due back before the event, with the date. Returned hired material
+	 * (retired) is hired again, not looked for (round 2, E3). Warnings only;
+	 * nothing is blocked.
 	 *
-	 * @return list<string>
+	 * @return list<Warning>
 	 */
 	private static function copyWarnings(Copy $copy, ?string $eventDate): array {
 		$warnings = [];
+		$hired = ($copy->getHiredFrom() ?? '') !== '';
 		// one literal per line, so that tools/l10n finds the texts
 		switch ($copy->getStatus()) {
 			case 'retired':
-				$warnings[] = 'This copy is retired.';
-				break;
+				if ($hired) {
+					$warnings[] = 'Hired material has been returned: hire it again for this programme.';
+				} else {
+					$warnings[] = 'This copy is retired.';
+				}
+				return $warnings;
 			case 'missing':
 				$warnings[] = 'This copy is missing.';
 				break;
@@ -521,7 +548,7 @@ class EventService {
 		}
 		$returnDate = $copy->getReturnDate();
 		if ($returnDate !== null && $returnDate !== '' && $eventDate !== null && $eventDate !== '' && $returnDate < $eventDate) {
-			$warnings[] = 'Hired material: it is due back before the date of this programme.';
+			$warnings[] = ['Hired material: due back on %s, before the date of this programme.', [$returnDate]];
 		}
 		return $warnings;
 	}
@@ -558,8 +585,13 @@ class EventService {
 			[$l->t('Date'), (string)$event->getEventDate()],
 			[$l->t('Start'), (string)$event->getStartTime()],
 			[$l->t('Location'), (string)$event->getLocation()],
-			// Whether the list is the plan or what was sung (review of 29 December 2026, E2)
-			[$l->t('Status'), $event->getStatus() === 'sung' ? $l->t('Confirmed as sung') : $l->t('Draft: not yet confirmed as sung')],
+			// Whether the list is the plan or what was sung (review of 29 December 2026, E2; round 2, E2)
+			[$l->t('Status'), match ($event->getStatus()) {
+				'sung' => $l->t('Confirmed as sung'),
+				'fixed' => $l->t('Programme fixed, not yet confirmed as sung'),
+				Event::CANCELLED => $l->t('Cancelled'),
+				default => $l->t('Draft, programme not fixed yet'),
+			}],
 			[],
 		];
 		$header = [$l->t('Position'), $l->t('Shelf mark'), $l->t('Title'), $l->t('Composer'), $l->t('Lyricist'), $l->t('Arranger'),

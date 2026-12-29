@@ -50,7 +50,7 @@ import {
 	renderedSeconds,
 	SAMPLE_RATE,
 } from '../score/practice.ts'
-import { PART_WORDS, transposeText } from '../practiceLabels.ts'
+import { MODE_WORDS, PART_WORDS, transposeText } from '../practiceLabels.ts'
 import { transposeTimeline } from '../score/practising.ts'
 import { RenderCancelled, renderTimeline } from '../score/render.ts'
 import { timbre } from '../score/sungVoice.ts'
@@ -451,16 +451,17 @@ onBeforeUnmount(() => {
 						:clearable="false"
 						:searchable="false"
 						:disabled="busy" />
-					<NcRadioGroup v-if="voice" v-model="singleMode" :label="t('cantoria', 'Other voices')">
-						<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
-						<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
-						<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
+					<!-- the words of the settings of the playback (review of 29 December 2026, round 2, PD4, K7) -->
+					<NcRadioGroup v-if="voice" v-model="singleMode" :label="t('cantoria', 'Voices during playback')">
+						<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" />
+						<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" />
+						<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" />
 					</NcRadioGroup>
 				</template>
 				<NcRadioGroup v-else v-model="allMode" :label="t('cantoria', 'In the file of each voice')">
-					<NcRadioGroupButton value="focus" :label="t('cantoria', 'Focus voice louder')" />
-					<NcRadioGroupButton value="solo" :label="t('cantoria', 'Focus voice only')" />
-					<NcRadioGroupButton value="without" :label="t('cantoria', 'Without focus voice')" />
+					<NcRadioGroupButton value="focus" :label="MODE_WORDS.focus()" />
+					<NcRadioGroupButton value="solo" :label="MODE_WORDS.solo()" />
+					<NcRadioGroupButton value="without" :label="MODE_WORDS.without()" />
 				</NcRadioGroup>
 
 				<NcRadioGroup v-model="format" :label="t('cantoria', 'Format')">

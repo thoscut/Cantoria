@@ -348,6 +348,7 @@ or add a language.
 - [Tests](tests/README.md): unit and integration tests
 - [Device check](docs/device-check.md): a checklist to print for testing on
   phones, tablets and with a screen reader
+  ([Geräte-Prüfung](docs/de/geraete-pruefung.md), German)
 - [Releasing](docs/release.md): signing and publishing in the App Store
 - [Roadmap](ROADMAP.md) (German): principles and milestones
 - [Changelog](CHANGELOG.md)

@@ -18,8 +18,11 @@ import { memberKey } from './voices.ts'
 /** Level of every voice in percent (key: Voice.key); missing voices are at 100 %. */
 export type Mix = Record<string, number>
 
-/** Most semitones up or down */
-export const TRANSPOSE_MAX = 6
+/**
+ * Most semitones up or down: an octave, for a voice sung an octave lower or
+ * higher, e.g. in the change of voice (review of 29 December 2026, round 2, PD11)
+ */
+export const TRANSPOSE_MAX = 12
 
 /**
  * Loudness of every voice member key with the mixer on top of a playback

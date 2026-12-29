@@ -121,7 +121,8 @@ watch(circle, (value) => {
 const voiceHeard = computed(() => {
 	const voice = draft.voice.trim()
 	return voice === ''
-		? t('cantoria', 'Each choir member hears their own voice louder, the one they chose last; on the first visit all voices play equally.')
+		// the way of playing is remembered per piece (round 2, PD3)
+		? t('cantoria', 'Each choir member hears their own voice the way they practised it last (at first louder). Whoever has not chosen a voice yet hears all voices equally.')
 		: t('cantoria', 'All choir members hear {voice} louder.', { voice })
 })
 
@@ -395,9 +396,9 @@ async function copyLink(): Promise<void> {
 			{{ t('cantoria', 'All pages of the piece, with repeats and jumps as in the score.') }}
 		</p>
 		<div class="link-dialog__row">
+			<!-- no helper text: the preview below says what the members hear (review of 29 December 2026, round 2, K8) -->
 			<NcTextField v-model="draft.voice"
-				:label="t('cantoria', 'Voice')"
-				:helper-text="circle === 'members' ? t('cantoria', 'Leave empty: each choir member hears their own voice. Fill in only for an excerpt of one voice.') : ''" />
+				:label="t('cantoria', 'Voice')" />
 			<NcTextField v-model="draft.verse"
 				type="number"
 				min="1"

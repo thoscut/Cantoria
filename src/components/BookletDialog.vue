@@ -242,7 +242,7 @@ onBeforeUnmount(clearResult)
 		</p>
 		<template v-else-if="booklet && !result">
 			<p class="action-dialog__hint">
-				{{ t('cantoria', 'A booklet for the audience: cover, programme with composers and lyricists, and the lyrics with their translation. Lyrics are printed only where the rights allow publishing them.') }}
+				{{ t('cantoria', 'A booklet for the audience: cover, programme with composers and lyricists, and the lyrics with their translation.') }}
 			</p>
 			<div class="booklet__fields">
 				<NcTextField v-model="overline" :label="t('cantoria', 'Above the title, e.g. the name of the choir')" />
@@ -318,7 +318,11 @@ onBeforeUnmount(clearResult)
 		</template>
 		<div v-else-if="result" class="booklet__result" role="status">
 			<NcNoteCard type="success">
-				{{ n('cantoria', 'The booklet "{name}" has %n page. The download has started.', 'The booklet "{name}" has %n pages. The download has started.', result.pages, { name: result.name }) }}
+				<p>{{ n('cantoria', 'The booklet "{name}" has %n page. The download has started.', 'The booklet "{name}" has %n pages. The download has started.', result.pages, { name: result.name }) }}</p>
+				<!-- The PDF has A5 pages in reading order: the printer does the folding layout (review of 29 December 2026, D18) -->
+				<p v-if="size === 'a5'">
+					{{ t('cantoria', 'To fold it, print it with the booklet setting of your printer (A4 landscape, both sides, flip on the short edge).') }}
+				</p>
 			</NcNoteCard>
 			<NcButton variant="secondary" @click="download">
 				<template #icon>

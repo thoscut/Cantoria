@@ -252,8 +252,15 @@ of file and of cell text, as for a CSV file:
   "snapshot": null, "rows": 25, "created": 25, "changed": 0, "unchanged": 0,
   "fieldsChanged": 0, "notInCsv": [], "withMusicxml": 23, "preservationCopies": 0,
   "distribution": { "rightsStatus": { "public_domain": 25 }, "repertoire": { "aktuell": 8 }, "publication": {} },
-  "warnings": [] }
+  "mergeGroups": 0, "skipped": 0, "warnings": [] }
 ```
+
+`warnings` (translated) name a row as the spreadsheet program shows it,
+with its shelf mark where it has one ("Row 57 (5-12), column …"). The first
+`skipped` of them are rows left out, then values not taken over, then the
+rest; normalized shelf marks and missing columns of the template are one
+warning each. `mergeGroups` counts the groups of works that "Merge" proposes
+after the import (`GET /api/merges/candidates`).
 
 `POST /api/file-sync` returns a report:
 
@@ -611,9 +618,9 @@ to the view "Links"). The `label` is translated, always in the
 plural; the UI shows its own label in singular or plural for the keys it knows
 (`src/dueLabels.ts`) and the server's label for new keys.
 
-`concerts` lists the concerts with a deadline now (conductor and librarian,
-like the notifications; `confirm` only for the conductor), the earliest
-first: `stage` is `10`, `8` or `6` (weeks before, the stage starts on that
+`concerts` lists the concerts with a deadline now (conductor and librarian;
+the notification of stage `8` goes to the librarian only, who can change the
+rights), the earliest first: `stage` is `10`, `8` or `6` (weeks before, the stage starts on that
 day) or `confirm` (after the date, until confirmed as sung); `label` is the
 translated task (`Fix the programme and the valid versions`, `Clarify the
 rights of all pieces`, `Prepare the concert binders`, `Confirm what was
@@ -745,10 +752,12 @@ is **reopened** (status `draft` again). Both are audited.
 ```
 
 `GET /api/events/{id}` returns `{ event, items, totalDuration, missingDurations }`;
-each item adds `shelfmark`, `title`, `composer`, `arranger_text`, `publisher`
-and `warnings` (translated texts: preservation copy, protected without
-license or counted originals, rights not clarified, no valid version / another
-valid version).
+each item adds `shelfmark`, `title`, `composer`, `arranger_text`, `publisher`,
+`originals_count`, `copies_count` and `return_date` of the copy (for the
+binder list) and `warnings` (translated texts: preservation copy, protected
+without license or counted originals, rights not clarified, no valid version
+/ another valid version, the copy retired, missing or lent, hired material due
+back before the date with that date, or returned and to be hired again).
 
 | Method and path | Body | Role |
 |---|---|---|
@@ -767,7 +776,7 @@ valid version).
 | `POST /api/events/{id}/reopen` | – | conductor, librarian; cancelled concerts; returns the event (status `draft`) |
 | `GET /api/event-items/ambiguous` | – | any role |
 | `POST /api/event-items/{id}/resolve` | `{ copyId }` or `{ copyId: null }` (= not in the catalog) | conductor, librarian |
-| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11), file name "Song order <date> <title>.csv" in the language of the account: five rows with event, date, start, location and status (draft, or confirmed as sung), an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text` (segments with a role phrase for the text, such as "Text: Claudius", go to the lyricist; `text_origin` `traditional` gives "traditional"); cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
+| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11), file name "Song order <date> <title>.csv" in the language of the account: five rows with event, date, start, location and status (draft, programme fixed, confirmed as sung or cancelled), an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text` (segments with a role phrase for the text, such as "Text: Claudius", go to the lyricist; `text_origin` `traditional` gives "traditional"); cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
 | `GET /api/repertoire` | – | `{ thresholds: { current, dormant }, works: { workId: { performances, first, last, class, songLists } } }` |
 | `PUT /api/repertoire/thresholds` | `{ current, dormant }` (years) | settings (admins and the groups given the settings page); the current values are in `GET /api/settings` |
 | `POST /api/performances/import` | `{ fileId, dryRun, ownChoir? }` | librarian; `.xlsx` or `.csv` |
@@ -877,7 +886,11 @@ Required: `title`, `composer`, `title_source`, `accession_date` (not in the
 future) and `origin`. `binder` and `number` default to the proposal; a
 number at or below the highest used one is refused. `rights_status` defaults
 to `open`. Accession date and origin are written into the notes of the
-version ("Accession on … from: …", in the librarian's language). `fileId`
+version ("Accession on … from: …", in the librarian's language). With
+`version_id`, the copy is a further copy of that existing version: no work
+or version is created, `title`, `composer` and the version fields are not
+needed, and the note (with the shelf mark in front) is added to the notes of
+that version. `fileId`
 (optional) is the Nextcloud id of a file inside the archive folder; it is
 linked by hand (see below). Response:
 `{ "copyId": 81, "versionId": 81, "workId": 81, "shelfmark": "10-75", "label": { … } }`.
@@ -1296,7 +1309,10 @@ end before it starts; otherwise 400
   (`accession`) or the catalog import (`import`); copies without such an
   entry count with their creation date (`other`). One row per year of the
   period.
-- `rights.status` (always the four keys in this order), `portal`,
+- `stock.works` counts the listed works with at least one copy (as the
+  catalog lists them). `rights.status` (always the four keys in this order)
+  counts the versions with at least one copy: a version left empty by
+  moving its copy is no open rights question. `portal`,
   `printStation` and `publication` each add up to `versions`. `portal` and
   `printStation` are the states of the release lists (`GET /api/lists/…`
   with `all=1`); the print station knows no `ok` and `remove`. License groups
@@ -1345,7 +1361,8 @@ assistant recorded in the year. `licenses.valid` counts the licenses valid
 on `validOn` (the last day of the year, today for the current year);
 `started` (by `valid_from`, without it by the day it was recorded) and
 `ended` (by `valid_until`) list those of the year. `openRights` and `stock`
-are those of today; `protectionEnded` and `conflicts` match the kinds
+are those of today, `openRights` (status counts) and `stock.works` only of
+versions and works with a copy; `protectionEnded` and `conflicts` match the kinds
 `ended` and `conflict` of `GET /api/protection/review`.
 
 `GET /api/statistics/csv?from=YYYY&to=YYYY` and

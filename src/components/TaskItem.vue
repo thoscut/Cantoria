@@ -192,8 +192,8 @@ function showScore(): void {
 			</template>
 		</dl>
 		<div class="task-item__actions no-print">
-			<NcButton v-if="canAnswer" variant="primary" @click="openDialog('answer')">
-				{{ t('cantoria', 'Answer') }}
+			<NcButton v-if="canAnswer" @click="openDialog('answer')">
+				{{ t('cantoria', 'Answer …') }}
 			</NcButton>
 			<NcButton v-if="canClose" @click="openDialog('close')">
 				{{ t('cantoria', 'Close task …') }}

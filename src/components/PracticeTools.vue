@@ -26,6 +26,11 @@ const props = defineProps<{
 	voices: { key: string, label: string, group?: VoiceGroup | null }[]
 	/** while playing the starting tones cannot be given */
 	playing: boolean
+	/**
+	 * key of the own voice while it plays louder or alone: it stays at 100 %,
+	 * and its slider says so (review of 29 December 2026, round 2, T5)
+	 */
+	heard?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -50,7 +55,7 @@ const transposeLabel = computed(() => t('cantoria', 'Transpose: {change}', { cha
  * @param key - Voice.key
  */
 function levelOf(key: string): number {
-	return mix.value[key] ?? 100
+	return key === props.heard ? 100 : (mix.value[key] ?? 100)
 }
 
 /**
@@ -151,6 +156,7 @@ const idOf = (key: string) => `${mixerId}-${props.voices.findIndex((voice) => vo
 					min="0"
 					max="100"
 					step="10"
+					:disabled="voice.key === heard"
 					:aria-valuetext="t('cantoria', '{percent} %', { percent: levelOf(voice.key) })"
 					@input="setLevel(voice.key, $event)">
 			</div>
