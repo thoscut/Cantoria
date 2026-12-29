@@ -290,7 +290,7 @@ try {
 	$xml = $shared->memberScore($link->issuedToken(), $memberUid)['xml'];
 	$check('the server sends only the measures of the excerpt', $measures($xml) === ['2', '3', '4'], implode(',', $measures($xml)));
 	$check('with its attributes', str_contains($xml, '<divisions>') && str_contains($xml, '<clef'));
-	$check('the call is counted', $linkMapper->findByToken($link->issuedToken())->getHits() === $hitsBefore + 1);
+	$check('a call of a choir member is not counted', $linkMapper->findByToken($link->issuedToken())->getHits() === $hitsBefore);
 
 	$practiceAudio = Server::get(PracticeAudioService::class);
 	$practiceAudio->authorizeForMember($link->issuedToken(), ['voice' => 'Alto', 'mode' => 'solo', 'format' => 'wav', 'tempo' => 80], $memberUid);
