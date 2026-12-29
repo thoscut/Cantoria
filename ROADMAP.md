@@ -151,13 +151,14 @@ zusammengeführt. **Geplant** heißt: noch nicht begonnen.
 | Umbenennung in Cantoria (App-ID `cantoria`, Tabellen `cantoria_*`) | fertig | Version 0.16.0, 0.16.1 |
 | 0.17 Bereit zur ersten Veröffentlichung | fertig, Version 0.18.0 (0.17.0 nie getaggt); offen beim Maintainer: Signaturzertifikat (beantragt am 30. November 2026) und Registrierung im App Store; erledigt sind die Markenprüfung (Registerrecherche vom 16. November 2026 in `docs/de/namensrecherche-cantoria.md`, am 30. November entschieden: ohne anwaltliche Einschätzung), der Branch-Schutz mit „CI result“ sowie Beschreibung und Topics des Repositorys; die Schrift Liberation bleibt als GPL-2.0 mit Font-Ausnahme ausgewiesen (entschieden am 16. November 2026) | PR #14, #15, #16 |
 | 0.18 Rechte auf allen neuen Wegen | fertig, Version 0.18.0; die drei Reste (alte MusicXML neu bereinigen, Wiedervorlage bei „unbekannt“, Abfragen in `attribution()` bündeln) erledigt; offen: drei Entscheidungen des Maintainers (R B9, S N2, ob „unbekannt“ als Rechtekonflikt gilt) und die anwaltliche Bestätigung zu MusicXML auf Geräten (R B26) | PR #14, #16, #21 |
-| 0.19 Üben und Vortragen am Gerät | fertig, Version 0.18.0; auch `usePlayback` und die eigene Startadresse des Home-Bildschirms; offen: Abnahme auf echten Geräten (auch für 0.13 bis 0.15) | PR #14, #16, #21 |
+| 0.19 Üben und Vortragen am Gerät | fertig, Version 0.18.0; auch `usePlayback` und die eigene Startadresse des Home-Bildschirms; offen: Geräte-Prüfung nach `docs/de/geraete-pruefung.md` (auch für 0.13 bis 0.15) | PR #14, #16, #21 |
 | 0.20 Einführen und umsteigen | fertig, Version 0.18.0; offen: neue Bilder nach den Textänderungen (D17), Demo oder Video (die Bilder von 0.18.0 stammen aus Nextcloud 33) | PR #14, #16, #21 |
 | Zahlen aus den Noten, Programmheft, Großdruck, geführte Einrichtung, Vergleich mit dem Chorsystem | auf `main`, Version 0.18.0 | PR #17 bis #20 |
 | Werkverzeichnis zum Mitnehmen (Modul `portable_catalog`): eine HTML-Datei und ein statisches Paket mit Noten | auf `main`, Version 0.18.0; offen: Abnahme auf echten Geräten | PR #23 |
 | UX- und Design-Review vom 16. November 2026 | Version 0.18.0: 26 von 27 Befunden umgesetzt; offen: ein gemeinsames CSS der Notenansichten (siehe „Nach 1.0“) und die Prüfung auf Geräten und mit Screenreader | PR #21 |
 | Review vom 4. Dezember 2026 (Chorpraxis, Gestaltung, Psychologie, Pädagogik, Kritik, Technik) | die kleinen Punkte umgesetzt (Rechteprüfung von Programmheft und Übe-Audio, Tonhöhenanzeige, Bühnenansicht, Stimmwahl, Texte und Doku); der Rest steht unten als *Ergänzt am 4. Dezember 2026* | PR #26 |
 | Review vom 29. Dezember 2026, Runde 1 (Chorpraxis, Technik, Gestaltung, Psychologie, Pädagogik, Kritik) | die kleinen Punkte umgesetzt (Zahlen aus den Noten, Protokoll und Links der Chormitglieder, Tonhöhe in Lage-Worten, Musikfolge, Leihfrist im Programm, Wörter, „Deine erste Woche“, Gerätecheckliste); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runde 1)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
+| Review vom 29. Dezember 2026, Runde 2 (dieselben sechs Fächer) | die kleinen Punkte umgesetzt (Übe-Dateien ohne Namen auch bei Archivrolle, ehrliche Zusage zum Üben, kein Pfeil an der Tonhöhe, ein Wort je Abspielart, „Weiteres Exemplar dieser Fassung“, Importbericht, Fehlertexte, kürzerer Schnellstart, deutsche Geräte-Prüfung); der Rest steht unten als *Ergänzt am 29. Dezember 2026 (Runde 2)* | Zweig `claude/project-thread-ayp26e` (auf PR #26) |
 | 1.0 Stabil | geplant; begonnen sind die Lasttests (Sicherung mit 120 000 Zeilen, „Mit mir geteilt“ mit 200 Links) | – |
 
 #### Nächste Version 0.19.0
@@ -170,15 +171,18 @@ In 0.19.0 kommen höchstens diese zehn Punkte (K4):
 2. Aus `feature/roles-table-playback-rights` die Rollen-Erklärung neu auf
    `main` setzen; die zwei Module zum Abspielen nur nach Entscheidung (K2).
 3. Strophe wählen für Mitlesen, Text-Lernmodus und gesungene Stimme (PD2).
-4. „Weiteres Exemplar dieser Fassung“ im Neuzugang (E3).
-5. Leihmaterial im Neuzugang: „Geliehen von“ und „Zurück bis“ (E5).
+4. „Weiteres Exemplar“ im Neuzugang (E3) – *umgesetzt am 29. Dezember
+   2026 (Runde 2)*.
+5. Voreinstellungen vereinfachen: nur die vier Szenarien in Oberfläche,
+   Store-Text und README; „Archiv in Ordnung halten“ mit Neuzugang, Rechten
+   und Zusammenführen (K9, K11). Leihmaterial im Neuzugang (E5) wartet.
 6. Englische Begriffe „Work group“ und „Music report“, Hinweise für die
    Felder des Exemplars (E6, E8).
 7. Programmheft nennt den richtigen Grund bei geänderten Noten (T7);
    das Protokoll sagt, wofür es da ist (P12).
 8. Doku-Test für Knopfnamen in den Abschnitten zum Üben (PD8).
 9. Bilder neu nach den Textänderungen (D17).
-10. Eine Geräteabnahme nach `docs/device-check.md`, mit Protokoll (K10).
+10. Eine Geräteabnahme nach `docs/de/geraete-pruefung.md`, mit Protokoll (K10).
 
 Fertig ist 0.19.0, wenn diese Punkte auf `main` sind, die CI grün ist und
 ein Protokoll der Geräteabnahme vorliegt. Was neu dazukommt, wartet auf
@@ -195,10 +199,17 @@ die Version danach.
   englisch (K13).
 - Welche Felder beim neuen Stück Pflicht sind, etwa Titelquelle und
   Herkunft (D14).
-- Ob die Konzertseite Rechte und Ordnung in zwei Stufen warnt (P8); ein
-  Werk mit nur einer Fassung warnt schon nicht mehr.
+- Ob die Konzertseite Rechte und Ordnung in zwei Stufen warnt (P8), auch
+  bei den Warnungen zum Exemplar (P15, Runde 2).
 - Spalten Signatur und Rechtestatus in der Musikfolge (E2).
 - Wortlaut des Abschnitts „Wer entscheidet über die Rechte?“ (P9).
+- *Runde 2:* Name im Protokoll bei Übe-Dateien von Archivrollen (P2
+  Teil 2)? Protokoll nur für Bestand, Betrieb und Lesen (P14)? Alte
+  Protokolldetails und Zählerstände per Reparaturschritt leeren oder nur
+  in der Anzeige kürzen (T2, K10)? Voreinstellungen aus der Oberfläche
+  nehmen (K9)? Wort für den Ausdruck „Notenliste“ (D15); Signatur auf
+  Etiketten als „5-12“ (E11); Dateinamen im Übergabeordner (E13); für
+  Kinder eigenes Konto oder eines je Familie (PD10).
 
 #### Versionen und Reviews
 
@@ -213,62 +224,38 @@ Klammern verweisen auf die Befunde der Berichte (U = UX, D = Design,
 A = Architektur, S = Sicherheit, R = Recht, T = Tests und CI,
 W = Wettbewerb).
 
-PR #14 und #15 sind seit dem 30. Oktober 2026 in `main`, PR #16 seit dem
-4. November 2026; alle drei sind in Version 0.18.0. Das Experten-Review
-vom 3. November 2026 hat den Stand auf `main` (Commit `e174aa5`) mit
-denselben sieben Fächern geprüft, wieder ohne kritische Befunde. Seine
-Punkte sind unten als *Ergänzt am 3. November 2026* in die Meilensteine
-eingetragen. Die Kürzel dort nennen die Befundnummern der Berichte vom
-3. November (z. B. U22, D18, S N12, R B19, W B14); die älteren Kürzel wie
-„U 7“ zählen anders und bleiben, wie sie sind.
+PR #14, #15 und #16 sind in Version 0.18.0. Das Experten-Review vom
+3. November 2026 (`main`, `e174aa5`, dieselben sieben Fächer) fand nichts
+Kritisches; seine Punkte stehen als *Ergänzt am 3. November 2026* in den
+Meilensteinen, mit eigenen Nummern (z. B. U22, D18, S N12, R B19, W B14);
+ältere Kürzel wie „U 7“ zählen anders.
 
 Am Nachmittag des 3. November 2026 hat eine zweite Runde mit denselben
 sieben Fächern den Stand von PR #16 (Commit `a2073a5`, `0.17.0-dev.2`)
-nach den Korrekturen geprüft. Sicherheit hat keinen offenen Befund vom
-Vormittag mehr, UX und Design zählen drei Viertel ihrer früheren Punkte
-als erledigt. Neu hoch sind nur das Pedal, das beim Laden ein Stück
-überspringt (U37), die Angaben des Repositorys auf GitHub (W B22) und die
-fehlende Angabe, dass Cantoria in Nextcloud All-in-One nicht läuft
-(W B23). Ihre Punkte stehen als *Ergänzt am 3. November 2026, zweite
-Runde* in den Meilensteinen; die Nummern setzen die Berichte vom
-Vormittag fort (z. B. U37, D27, A22, S N16, R B24, T24, W B22).
+nach den Korrekturen geprüft; neu hoch waren nur U37 (Pedal beim Laden),
+W B22 (Angaben auf GitHub) und W B23 (kein All-in-One). Ihre Punkte stehen
+als *Ergänzt am 3. November 2026, zweite Runde* in den Meilensteinen; die
+Nummern setzen die Berichte vom Vormittag fort.
 
 Am 16. November 2026 haben ein UX- und ein Design-Review den Stand auf
 `main` (`0.18.0-dev.1`) noch einmal durchgesehen, diesmal nur die
 Oberfläche: 13 und 14 Befunde, keiner kritisch. Ihre Kürzel tragen einen
 Bindestrich (U-1 bis U-13, D-1 bis D-14) und stehen so auch in den
-Kommentaren im Code. Umgesetzt und auf `main` sind 26 davon:
+Kommentaren im Code. Umgesetzt und auf `main` sind 26 davon: auf den
+geteilten Seiten Ende des Programms, ablaufende Links, leere Zustände,
+Umbruch statt „…“, Druck in Schwarz, Tempoansage und Haken an der Stimme
+(U-1, U-2, U-8 bis U-11, D-1, D-4 bis D-6, D-9); im Archiv die Karte und
+Ansicht für ablaufende Links, Dialoge zum Widerrufen und Verlängern,
+„Schutz“, der Kopf im niedrigen Fenster (WCAG 1.4.10), Regler, Szenarien
+und Raster (U-3 bis U-5, U-7, U-12, D-2, D-7, D-11 bis D-13).
 
-- **Geteilte Seiten:** „Ende des Programms“ steht nur noch unter dem
-  letzten Stück (U-1, ein Fehler); ein Link, der in einer Woche endet,
-  sagt das und wer ihn verlängern kann (U-2); was vom Gerät entfernt
-  wurde, ist zu lesen und nicht nur zu hören (U-11); leere
-  Zustände nennen den nächsten Schritt (U-8 bis U-10); lange
-  Beschriftungen von Knöpfen brechen um statt mit „…“ zu enden (D-1); die
-  Leiste der Noten bricht um (D-4); Druck in Schwarz (D-5); das Tempo wird
-  einmal angesagt statt bei jedem Schritt (D-6); die gewählte Stimme hat
-  einen Haken und nicht nur eine Farbe (D-9).
-- **Archiv:** Die Startseite zeigt eine Karte für Links, die in einer
-  Woche enden oder abgelaufen sind, für alle, die sie verlängern dürfen
-  (U-3); die Ansicht „Links“ stellt sie nach vorn und zählt sie (U-7);
-  die Dialoge zum Widerrufen und Verlängern nennen das Stück (U-4) und
-  was das Widerrufen für Geräte bedeutet (U-5); „Schutz“ sagt, wohin die
-  Signatur führt (U-12); in einem niedrigen Fenster bleibt der Kopf nicht
-  stehen und verdeckt nichts (D-2, WCAG 1.4.10); die Regler haben eine
-  Beschriftung nur mit ihrem Namen (D-7); Szenarien der Einrichtung
-  stehen als Überschrift (D-11); Abstände im Raster (D-12, D-13).
-
-Offen bleibt D-14, ein gemeinsames CSS für die Notenansicht des Archivs
-und der geteilten Seiten (steht unter „Nach 1.0“). In einem echten
-Browser ist auch zu prüfen, ob in einem niedrigen Fenster, in dem der Kopf nicht mehr stehen bleibt,
-der Fokus unter den Knopf der Navigation geraten kann. Zwei unabhängige
-Durchsichten des Codes (Server und Oberfläche) haben 13 Punkte gefunden,
-keinen kritischen; sie sind behoben, darunter Grenzen für den Speicher
-beim Lesen einer Sicherung und ein Manifest öffentlicher Links, das
-nicht verrät, ob das Modul eingeschaltet ist. Geprüft ist alles in
-Tests und mit den Werkzeugen, nicht auf Geräten und nicht mit einem
-Screenreader; das gehört zur Geräteabnahme (0.19) und zum Nutzertest
-(1.0).
+Offen bleibt D-14, ein gemeinsames CSS der Notenansichten (unter „Nach
+1.0“), und im Browser die Frage, ob im niedrigen Fenster der Fokus unter
+den Knopf der Navigation gerät. Zwei Durchsichten des Codes fanden 13
+Punkte, keinen kritischen; sie sind behoben, darunter Grenzen für den
+Speicher beim Lesen einer Sicherung und ein Manifest öffentlicher Links,
+das nicht verrät, ob das Modul an ist. Geräte und Screenreader prüfen die
+Geräte-Prüfung (0.19) und der Nutzertest (1.0).
 
 Am 4. Dezember 2026 haben sechs Gutachten den Stand auf `main`
 (`bf20515`, Version 0.18.0) und den Zweig
@@ -280,61 +267,61 @@ Befund ist kritisch. Die Berichte liegen außerhalb des Repositorys unter
 `reviews/2026-12-04/`; ihre Kürzel stehen unten in den Blöcken
 *Ergänzt am 4. Dezember 2026*. Die wichtigsten Aussagen:
 
-- **Üben ohne Druck (P, PD):** Die Tonhöhenanzeige urteilte („zu tief,
-  −200 ct“) und las ohne Glättung, ein Tipp auf die Noten machte in der
-  Bühnenansicht Klang, und ein Tipp auf die eigene Stimme änderte beim
-  ersten Besuch nichts Hörbares. Das ist mit PR #26 behoben. Offen ist vor
-  allem der Text-Lernmodus, der das Notenbild nicht erreicht (P7, PD2).
+- **Üben ohne Druck (P, PD):** Die Tonhöhenanzeige urteilte, ein Tipp
+  machte in der Bühnenansicht Klang, ein Tipp auf die eigene Stimme änderte
+  nichts Hörbares; mit PR #26 behoben.
 - **Archivpraxis (F):** Leihmaterial, Chorbücher und Sammelbände,
-  Pauschalverträge (VG Musikedition, Kirchen, Verbände) und Zugang und
-  Eigentum passen noch nicht ins Datenmodell. Die Entscheidungen dazu
-  gehören vor 1.0, weil dann API und Exportformat stabil werden.
-- **Erstkontakt und Navigation (G):** Alle Archivrollen sehen bis zu 26
-  Einträge, ohne Werkverzeichnis führt fast jeder Eintrag zur selben
-  Leerseite, und Begriffe wie „Archivverwaltung“ und „Konzertmappe“ haben
-  zwei Bedeutungen.
-- **Kritik (K):** Der Umfang (62 Modulschalter, 188 Routen, sieben
-  Sprachen) übersteigt, was eine Person dauerhaft pflegen kann, und kein
-  Chor hat die App bisher benutzt. Der Kritiker rät zu einem
-  Funktionsstopp bis zu einem Pilotbetrieb mit zwei bis drei Chören, zu
-  einer Sammelbestätigung der Rechte und dazu, Module zusammenzulegen.
-  Der Maintainer hat am 4. Dezember 2026 entschieden, ohne Funktionsstopp
-  nach dieser Roadmap weiterzumachen; die übrigen Vorschläge stehen unten.
-- **Technik (X):** Zwei Lücken bei Rechten (Programmheft trotz
-  Rechtekonflikt, Übe-Audio ohne Blick auf das Exemplar) und veraltete
-  Zahlen aus den Noten nach einer Dateiänderung sind mit PR #26 behoben.
-  Der Zweig mit den Modulen „abspielen unabhängig von den Rechten“ hält
-  Leitlinie 2 ein, braucht aber vor dem Merge Tests mit einem Exemplar der
-  Art Erhaltungskopie (X4) und angepasste Rechtsseiten (X10).
+  Pauschalverträge und Zugang und Eigentum passen noch nicht ins
+  Datenmodell; zu entscheiden vor 1.0, wenn API und Exportformat stabil
+  werden.
+- **Erstkontakt (G):** bis zu 26 Einträge in der Navigation, ohne
+  Werkverzeichnis fast nur Leerseiten, Begriffe mit zwei Bedeutungen.
+- **Kritik (K):** 62 Modulschalter, 188 Routen und sieben Sprachen sind
+  für eine Person zu viel, und kein Chor hat die App benutzt. Einen
+  Funktionsstopp bis zu einem Pilotbetrieb hat der Maintainer am
+  4. Dezember 2026 abgelehnt; die übrigen Vorschläge stehen unten.
+- **Technik (X):** Zwei Lücken bei Rechten und veraltete Zahlen aus den
+  Noten sind mit PR #26 behoben. Der Zweig mit den Modulen „abspielen
+  unabhängig von den Rechten“ braucht vor dem Merge Tests mit einer
+  Erhaltungskopie (X4) und angepasste Rechtsseiten (X10).
 
 Am 29. Dezember 2026 haben sechs Gutachten (Runde 1) den Stand von PR #26
 auf dem Zweig `claude/project-thread-ayp26e` gelesen: Chorpraxis (E),
 Technik (T), Gestaltung (D), Psychologie (P), Pädagogik (PD) und Kritik
-(K). Die Kürzel zählen neu; ein gleiches Kürzel einer früheren Runde meint
-etwas anderes. Die Berichte liegen unter `reviews/2026-12-29-runde1/`.
-Die wichtigsten Aussagen:
+(K). Die Kürzel zählen neu, auch in Runde 2; ein gleiches Kürzel einer
+anderen Runde meint etwas anderes. Die Berichte liegen unter
+`reviews/2026-12-29-runde1/` und `reviews/2026-12-29-runde2/`.
+Die wichtigsten Aussagen der Runde 1:
 
-- **Umsetzung prüfen (T, P):** Die Korrektur „keine veralteten Zahlen“
-  wirkte ohne Prüfsummen nicht (T1), das Protokoll hielt bei
-  Chormitgliedern Stimme und Takte fest (T2), Aufrufe an Chor-Links wurden
-  weiter gezählt (T3), und „etwas höher“ lasen Sänger als Anweisung (P1).
-  Das ist auf dem Zweig behoben.
-- **Lernen (PD):** Strophenlieder kennen beim Mitlesen und im
-  Text-Lernmodus nur Strophe 1 (PD2); die Lernstufe ist in der Leiste
-  nicht zu sehen (PD3).
-- **Archivpraxis (E):** In der Musikfolge fehlte der Textdichter (E1,
-  behoben); ein weiteres Exemplar einer vorhandenen Fassung lässt sich
-  nicht erfassen (E3); Punkte vom 4. Dezember fehlten in der Roadmap (E9,
-  jetzt nachgetragen).
-- **Wörter (D):** Eine Sache hatte bis zu vier Namen, vor den Noten der
-  Sänger standen Verwaltungszeilen. Fast alles ist mit Texten behoben, die
-  Regeln stehen jetzt in `docs/design.md`.
-- **Kritik (K):** Version 0.18.0 hat bekannte Rechtefehler, der Fix liegt
-  in PR #26 (K1); seit dem Release ist nichts zusammengeführt (K2); die
-  Vereinfachungen vom 4. Dezember sind liegen geblieben (K3); die Roadmap
-  wächst, und die nächste Version hatte keinen Umfang (K4). Deshalb steht
-  oben „Nächste Version 0.19.0“, und Widersprüche der Roadmap sind
-  berichtigt (K5).
+- **Umsetzung prüfen (T, P):** Veraltete Zahlen ohne Prüfsummen (T1),
+  Stimme und Takte der Chormitglieder im Protokoll (T2), gezählte Aufrufe
+  an Chor-Links (T3) und „etwas höher“ als Anweisung (P1); behoben.
+- **Lernen (PD), Archivpraxis (E):** Strophenlieder kennen nur Strophe 1
+  (PD2); ein weiteres Exemplar einer Fassung ließ sich nicht erfassen
+  (E3, in Runde 2 behoben); Punkte vom 4. Dezember fehlten in der Roadmap
+  (E9, nachgetragen).
+- **Wörter (D):** Eine Sache hatte bis zu vier Namen; fast alles ist mit
+  Texten behoben, die Regeln stehen in `docs/design.md`.
+- **Kritik (K):** 0.18.0 hat bekannte Rechtefehler, der Fix liegt in
+  PR #26 (K1); seit dem Release ist nichts zusammengeführt (K2); die
+  nächste Version hatte keinen Umfang (K4). Deshalb steht oben „Nächste
+  Version 0.19.0“.
+
+Runde 2 prüfte, was Runde 1 umgesetzt hat. Die wichtigsten Aussagen:
+
+- **Zusage zum Üben (T1, P2, K1):** Sie galt nicht für Sänger mit einer
+  Archivrolle. Jetzt stehen Übe-Dateien für alle ohne Konto und Namen im
+  Protokoll; der Satz lautet „… sieht nicht, wer von euch übt oder wie“.
+- **Neue Fehler aus Runde 1:** Pfeil an der Tonhöhe als Anweisung (P1,
+  D1), leere Werke durch den Hinweis zum weiteren Exemplar (E1, K2),
+  gespeicherte Aufnahme „nicht gespeichert“ (P5, T8); behoben.
+- **Archivpraxis (E5 bis E11):** Jahresbericht, Inventur und Etiketten
+  passen noch nicht zur Arbeit der Notenwartin; der Importbericht schon.
+- **Kritik (K4, K11):** Runde 1 hat erklärt statt vereinfacht (+42 Texte,
+  +6.239 Wörter Doku, Roadmap +144 Zeilen). Schnellstart und Anleitung
+  für Chormitglieder sind jetzt kürzer, 0.19.0 hat einen Platz für eine
+  Vereinfachung (K9), Prüfpunkte für Geräte stehen nur in der
+  Geräte-Prüfung.
 
 ### 0.1 Fundament
 
@@ -1132,8 +1119,7 @@ mit 200 Links auf 50 Stücke zählt die Abfragen (Rest von A25).
   Datenbank noch Nextcloud am Zielort; die App lädt nichts hoch. Eine
   ausgegebene Kopie lässt sich nicht zurückholen, deshalb nie Noten unter
   einer Lizenz, keine Erhaltungskopien, Notizen, Ausleihen oder Konten.
-  Offen: Abnahme auf echten Geräten (iOS-Safari, Android) und mit einem
-  Screenreader, zusammen mit der Geräteabnahme (0.19); ein Auftrag, der
+  Offen: Geräte-Prüfung (Teil 1, Punkt 23); ein Auftrag, der
   das Paket regelmäßig auf einen Webspace legt, bleibt Sache des Chors
   (`occ cantoria:portable-catalog`).
 
@@ -1146,7 +1132,7 @@ Netz speichern“ mit Hinweis auf den Home-Bildschirm, Skripte bei jedem
 Start mit Netz, Programm mit dem Chor teilen und Links verlängern,
 Kontrastmodus und Auswahl nicht nur über Farbe, Druck der Noten.
 *Offen:* Scan am Handy als eigene Ansicht, gemeinsames `useKeptPieces`,
-Vortragsmodus in der Notenansicht des Archivs, Abnahme auf echten Geräten.
+Vortragsmodus in der Notenansicht des Archivs, Geräte-Prüfung.
 Das gemeinsame `usePlayback` kam am 16. November 2026 (auf `main`).
 
 - **Sängeransicht neu ordnen:** zuerst die Stimme, dann was von ihr
@@ -1176,22 +1162,18 @@ Das gemeinsame `usePlayback` kam am 16. November 2026 (auf `main`).
   Knopfnamen (A, D6). Das gemeinsame CSS steht unter „Nach 1.0“.
 - **Barrierefreiheit:** Windows-Kontrastmodus (`forced-colors`), Auswahl
   in Listen nicht nur über Farbe, offene Befunde aus 0.9.1 (D3, D9, U, D).
-- **Abnahme auf echten Geräten:** iPhone, iPad, Android, Firefox, in einem
-  echten Nextcloud, mit Protokoll; das schließt die offene Abnahme von
-  0.13 bis 0.15 ein.
+- **Geräte-Prüfung** nach `docs/de/geraete-pruefung.md`, mit Protokoll,
+  auch für 0.13 bis 0.15.
 
-*Ergänzt am 3. November 2026; auf `main` (PR #16). Auf echten Geräten
-geprüft ist nichts davon.*
+*Ergänzt am 3. November 2026; auf `main` (PR #16), auf Geräten ungeprüft.*
 
 *Am 16. November 2026 nachgezogen (auf `main`):* Die Abspiel-Logik steht
 einmal in `src/score/usePlayback.ts`; die Notenansicht des Archivs und die
 geteilten Seiten nutzen sie beide, mit eigenem Test. Konzertmappe und
 öffentliche Links liefern ein eigenes Manifest mit ihrer Adresse als
 Startadresse (`/concert-folder/manifest`, `/p/{token}/manifest`) und
-setzen es an die Stelle des Manifests des Themings (U25). Ob iPhone,
-iPad und Android das Symbol damit wirklich auf die Seite legen, gehört
-zur Geräteabnahme; bis dahin bleibt der Hinweis auf das Lesezeichen in
-der Konzertmappe stehen.
+setzen es an die Stelle des Manifests des Themings (U25). Bis zur
+Geräte-Prüfung bleibt der Hinweis auf das Lesezeichen.
 
 - **Bühnenansicht reparieren:** Vollbild für das ganze Dokument statt nur
   für den Abschnitt des Stücks, damit Rückfragen und Auswahllisten
@@ -1217,13 +1199,9 @@ der Konzertmappe stehen.
   Auswahl im Kontrastmodus über einen echten Rahmen statt `box-shadow`;
   eine gemeinsame Höhengrenze; Überschriften im Übe-Bereich klar von
   Feldbeschriftungen getrennt (D20, D21, D23, D25).
-- **Die Abnahme auf Geräten** umfasst Bühnenansicht, Pedal, Querformat und
-  Scan (D2, D8, D19).
 
 *Ergänzt am 3. November 2026, zweite Runde; auf `main` (PR #16), umgesetzt
-und in Chromium geprüft; Escape im echten Vollbild, die Zurück-Geste auf
-Android und iOS und die Lage der Noten auf echten Geräten gehören zur
-Geräteabnahme.*
+und in Chromium geprüft; der Rest gehört zur Geräte-Prüfung.*
 
 - **Bühnenansicht beginnt bei den Noten:** Kopf, Scan-Knopf, Textverweis,
   Notiz und Anleitungslink im Modus einklappen; heute beginnen die Noten
@@ -1246,21 +1224,12 @@ Geräteabnahme.*
 - **„Mit mir geteilt“:** Programmüberschriften sehen anders aus als
   Stücktitel, „Neu“ gehört zum zugänglichen Namen; die Scroll-Polsterung
   gilt nur, wo eine Leiste haftet (D35, U49, D34).
-- **Geräteabnahme ergänzen:** PDF im Rahmen, Escape im Vollbild, Lage der
-  Noten in der Bühnenansicht, Pedal während des Ladens (D8, D33, D27,
-  U37).
 
 *Ergänzt am 4. Dezember 2026; geplant, außer wo „umgesetzt“ steht.*
 
-- **Tonhöhe beschreiben statt bewerten:** Worte „trifft den Ton“,
-  „etwas höher/tiefer“, „höher/tiefer“ ohne Cent-Zahl, Mitte der letzten
-  fünf Messungen, kein Urteil in den ersten 200 ms eines Tons (P1) –
-  *umgesetzt in PR #26.*
-- **Bühnenansicht ohne Überraschungen:** kein Klang durch Tipp oder
-  Leertaste, Tonhöhenanzeige aus, voller Text (P2, P3) – *umgesetzt in
-  PR #26.*
-- **Ein Tipp auf die eigene Stimme macht sie lauter**, nicht nur farbig
-  (PD1) – *umgesetzt in PR #26.*
+- **Tonhöhe beschreiben statt bewerten** (P1), **Bühnenansicht ohne
+  Überraschungen** (P2, P3), **ein Tipp auf die eigene Stimme macht sie
+  lauter** (PD1) – *umgesetzt in PR #26.*
 - **Text-Lernmodus im Notenbild:** Ab Stufe 1 auch den Text unter den
   Noten ausblenden (P7, PD2) – *umgesetzt in PR #26.* Offen: ein Wort per
   Tipp aufdecken, Stufe je Stück merken.
@@ -1275,10 +1244,7 @@ Geräteabnahme.*
   eine kompakte Leiste und gemerkte Einstellungen (G4, G5, G13, G14, G17).
 - **„Ohne Netz nutzbar bis …“** sichtbar in „Mit mir geteilt“ und in der
   Konzertmappe, hervorgehoben ab sieben Tagen vorher (P9).
-- **Abnahme in einer echten Nextcloud:** Paket zum Mitnehmen hinter nginx
-  mit großem Archiv (X9), `ScoreFactsJob` über Cron mit Gruppenordner und
-  externem Speicher, Rollen-Erklärung gegen die echten Rechte, die Module
-  „abspielen unabhängig von den Rechten“ mit einem Chormitglied-Konto (X).
+- **Abnahme in einer echten Nextcloud:** Geräte-Prüfung, Teil 3 (X9, X).
 
 *Ergänzt am 29. Dezember 2026 (Runde 1); geplant.*
 
@@ -1292,8 +1258,16 @@ Geräteabnahme.*
 - **Abweichungen auch im Archiv zeigen:** „Transponiert“ und „Mischpult
   geändert“ mit Zurücksetzen auch in der Notenansicht des Archivs (PD5).
 - **Bilder neu** nach den Textänderungen, vor 0.19.0 (D17).
-- **Geräteabnahme** nach `docs/device-check.md`, die Liste auch auf
-  Deutsch; neue Prüfpunkte kommen in die Liste, nicht in die Roadmap (K10).
+- **Geräte-Prüfung auf Deutsch** (K10) – *umgesetzt am 29. Dezember 2026
+  (Runde 2)*; neue Prüfpunkte kommen dorthin, nicht in die Roadmap.
+
+*Ergänzt am 29. Dezember 2026 (Runde 2); geplant.*
+
+- **Ohne Noten lernen:** „Ganzer Text“ auch ohne Abspielrecht (PD12);
+  Stellen nach Wörtern benennen und finden (PD13b); eine Lernstufe
+  „Auswendig“, die die Noten einklappt (PD14).
+- **Klein:** Anstimmzettel mit `beat-unit` („♩. = 60“, D19); ein Test in
+  `usePlayback.test.ts` prüft nur sich selbst (T11).
 
 ### 0.20 Einführen und umsteigen
 
@@ -1453,15 +1427,16 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
 
 *Ergänzt am 29. Dezember 2026 (Runde 1); geplant.*
 
-- **„Weiteres Exemplar dieser Fassung“** im Neuzugang bei jedem ähnlichen
-  Treffer; legt nur das Exemplar an (E3).
+- **„Weiteres Exemplar“** (E3) – *umgesetzt am 29. Dezember 2026 (Runde 2)*.
 - **Leihmaterial im Neuzugang:** „Geliehen von“ und „Zurück bis“; dann ist
   „Herkunft“ nicht Pflicht (E5).
 - **Begriffe in allen Sprachen:** englisch „Work group“ und „Music report“,
   die anderen Sprachen sinngemäß (E6); Hinweise in `Fields::HINTS` für die
   Felder des Exemplars und für „Werkgruppe“ (E8).
 - **Warnungen der Konzertseite in zwei Stufen:** Rechte als Warnung,
-  Ordnung als Hinweis ohne Dreieck (P8, Entscheidung offen).
+  Ordnung als Hinweis ohne Dreieck (P8, Entscheidung offen); beim
+  Exemplar „zurück vor dem Termin“ und „fehlt“ als Warnung, „verliehen“
+  als Hinweis (P15, Runde 2).
 - **Texte:** Das Programmheft nennt bei Rechtekonflikt und geänderten Noten
   den richtigen Grund (T7); das Protokoll sagt, wofür es da ist (P12); der
   Servertext zu Links sagt nicht „widerrufen“ (P7); Benachrichtigungen
@@ -1484,6 +1459,25 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   (K11, Entscheidung K13); `tools/outreach` auslagern oder löschen (K12,
   K15). Vorschlag des Kritikers: auf jede neue Funktion eine Vereinfachung
   in derselben Version (K3).
+
+*Ergänzt am 29. Dezember 2026 (Runde 2); geplant.*
+
+- **Konzert:** Konzert-Detail ordnen, Zustandsschritt primär, „Ausgeben“
+  an einem Ort (D4); „keine geltende Fassung“ auch im Katalogfilter nur
+  bei mehreren Fassungen (P8); Fristen mit Stand („3 offen“), ohne Offenes
+  keine Benachrichtigung, wer packt, steht am Programm (P9, mit F6); die
+  Mappenliste druckt „Hefte“ und „Zurück bis“ (E12).
+- **Archiv:** Importbericht als CSV (E6); Etiketten mit Anzahl, ein
+  kleines Format für Hefte, Zeile „Eigentum“ (E11); bei doppelten Titeln im
+  Übergabeordner die Besetzung anhängen (E13).
+- **Chorleitung:** Notizen je Stück an den Chor, Rezept „Probe
+  vorbereiten“ (PD9); Baustein „Information für Eltern“ in den
+  Datenschutz-Vorlagen (PD10).
+- **Texte:** 403 je Ursache erklären (D7); eine Längenbremse, die nur
+  sinkt: `LONG_TEXTS` auf 75 mit Pluralen, Zeilengrenzen für Schnellstart
+  und Anleitung für Chormitglieder (K4). Doku-Reste: Benachrichtigungen im
+  Administrationshandbuch (T13, P9), „keine Rolle im Notenarchiv“ (P11),
+  Jahresbericht im `user-guide.md` (E9), Anker (D17), zwei ungenutzte Bilder.
 
 ### 1.0 Stabil
 
@@ -1556,6 +1550,12 @@ Blick“) steht im `CHANGELOG.md`, `docs/release.md` nennt den Schritt.
   (D11, zu G1); `docs/api.md` mit erzeugter Routentabelle und Prüfung in
   der CI, bis dahin `POST /api/persons/derive` nachtragen, die Eigenschaft
   `planned` in `Modules.php` streichen (K14, K15).
+- *Ergänzt am 29. Dezember 2026 (Runde 2):* Jahresbericht mit Abgängen und
+  Bestand aus dem Jahresstand (E9); die Inventur fragt nach „vermisst“ und
+  „wieder aktiv“, mit F7 (E10); Protokoll: Zweck und Lesekreis (P12 aus
+  Runde 1, P14) und alte Details und Zählerstände (T2, K10), beide nach
+  Entscheidung; im Nutzertest beobachten, ob der Einzähler vor einem Tipp
+  auf eine Note stört (PD7).
 
 ### Nach 1.0
 
