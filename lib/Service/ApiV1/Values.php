@@ -48,16 +48,4 @@ final class Values {
 		$seconds = self::intOrNull($timestamp);
 		return $seconds === null || $seconds <= 0 ? null : gmdate('Y-m-d\TH:i:s\Z', $seconds);
 	}
-
-	/**
-	 * Strings of a list; other values are dropped.
-	 *
-	 * @return list<string>
-	 */
-	public static function strings(mixed $value): array {
-		if (!is_array($value)) {
-			return [];
-		}
-		return array_values(array_filter($value, 'is_string'));
-	}
 }

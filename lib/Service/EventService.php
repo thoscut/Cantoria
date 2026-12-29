@@ -392,7 +392,7 @@ class EventService {
 	 * version; its warnings say only "Not available.". The API for agents
 	 * shows the same (ApiV1\ConcertView).
 	 *
-	 * @return array{event: Event, items: list<array<string, string|int|bool|null|list<string>>>, totalDuration: int, missingDurations: int}
+	 * @return array{event: Event, items: list<array<string, string|int|bool|null|list<string|array{0: string, 1: list<string>}>>>, totalDuration: int, missingDurations: int}
 	 */
 	public function detail(int $eventId, string $uid): array {
 		['event' => $event, 'lines' => $lines] = $this->lines($eventId, $uid);
@@ -508,12 +508,28 @@ class EventService {
 	 */
 	public static function warningTexts(mixed $warnings, callable $translate): array {
 		$texts = [];
-		foreach (is_array($warnings) ? $warnings : [] as $warning) {
+		$list = is_array($warnings) ? $warnings : [];
+		/** @var mixed $warning */
+		foreach ($list as $warning) {
 			if (is_string($warning)) {
 				$texts[] = $translate($warning, []);
-			} elseif (is_array($warning) && is_string($warning[0] ?? null) && is_array($warning[1] ?? null)) {
-				$texts[] = $translate($warning[0], array_values(array_map('strval', $warning[1])));
+				continue;
 			}
+			if (!is_array($warning)) {
+				continue;
+			}
+			$source = $warning[0] ?? null;
+			if (!is_string($source) || !is_array($warning[1] ?? null)) {
+				continue;
+			}
+			$parameters = [];
+			/** @var mixed $parameter */
+			foreach ($warning[1] as $parameter) {
+				if (is_scalar($parameter)) {
+					$parameters[] = (string)$parameter;
+				}
+			}
+			$texts[] = $translate($source, $parameters);
 		}
 		return $texts;
 	}

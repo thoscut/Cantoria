@@ -104,7 +104,6 @@ final class ApiV1ViewsTest extends TestCase {
 		self::assertNull(Values::intOrNull('12a'));
 		self::assertSame('7', Values::stringOrNull(7));
 		self::assertNull(Values::stringOrNull(false));
-		self::assertSame(['a', 'b'], Values::strings(['a', 1, 'b', null]));
 	}
 
 	public function testStatisticsHaveSnakeCaseNamesOnly(): void {

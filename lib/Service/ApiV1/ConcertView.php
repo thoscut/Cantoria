@@ -77,7 +77,7 @@ final class ConcertView {
 	}
 
 	/**
-	 * @param array{event: Event, items: list<array<string, string|int|bool|null|list<string>>>, totalDuration: int, missingDurations: int} $detail
+	 * @param array{event: Event, items: list<array<string, string|int|bool|null|list<string|array{0: string, 1: list<string>}>>>, totalDuration: int, missingDurations: int} $detail
 	 * @param callable(string, list<string>): string $translate translates the warnings (English source strings with parameters)
 	 * @return CantoriaConcert
 	 */
@@ -103,7 +103,7 @@ final class ConcertView {
 	}
 
 	/**
-	 * @param array<string, string|int|bool|null|list<string>> $item
+	 * @param array<string, string|int|bool|null|list<string|array{0: string, 1: list<string>}>> $item
 	 * @param callable(string, list<string>): string $translate
 	 * @return CantoriaProgrammeItem
 	 */
