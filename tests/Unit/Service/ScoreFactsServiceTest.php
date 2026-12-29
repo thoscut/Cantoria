@@ -56,6 +56,7 @@ final class ScoreFactsServiceTest extends TestCase {
 	/** @var array<int, ScoreFact> archive file id => stored facts */
 	private array $stored = [];
 	private ?string $sha41 = null;
+	private ?int $mtime41 = null;
 
 	/**
 	 * Copies 31 and 32 have a MusicXML file each (files 41, 42); copy 32 is of
@@ -74,11 +75,14 @@ final class ScoreFactsServiceTest extends TestCase {
 		});
 		$facts->method('update')->willReturnCallback(fn (ScoreFact $fact): ScoreFact => $fact);
 		$files = $this->createStub(ArchiveFileMapper::class);
-		$files->method('findMusicxmlPerCopy')->willReturnCallback(function (): array {
+		$perCopy = function (): array {
 			$first = self::file(41);
 			$first->setSha256($this->sha41);
+			$first->setMtime($this->mtime41);
 			return [31 => [$first], 32 => [self::file(42)], 33 => [self::file(43, found: false)]];
-		});
+		};
+		$files->method('findMusicxmlPerCopy')->willReturnCallback($perCopy);
+		$files->method('findMusicxmlByCopies')->willReturnCallback(fn (array $ids): array => array_intersect_key($perCopy(), array_flip($ids)));
 		$scores = $this->createStub(ScoreService::class);
 		$scores->method('isScore')->willReturnCallback(fn (string $content): bool => str_contains($content, '<score-partwise'));
 		$scores->method('scoreText')->willReturnCallback(fn (string $content): array => ['xml' => $content, 'entry' => null]);
@@ -177,8 +181,10 @@ final class ScoreFactsServiceTest extends TestCase {
 		self::assertSame(hash('sha256', self::SCORE), $first->getSha256());
 		self::assertSame(1_800_000_000, $first->getAnalyzedAt());
 		$first->setAnalyzedAt(1);
+		$first->setFacts('{"marker":true}');
 		$service->remember(41, self::SCORE);
-		self::assertSame(1, $this->stored[41]->getAnalyzedAt(), 'the same content is not read again');
+		self::assertSame('{"marker":true}', $this->stored[41]->getFacts(), 'the same content is not read again');
+		self::assertSame(1_800_000_000, $this->stored[41]->getAnalyzedAt(), 'but marked as checked (T1)');
 		$service->remember(41, str_replace('Geheim', 'Offen', self::SCORE));
 		self::assertSame(1_800_000_000, $this->stored[41]->getAnalyzedAt(), 'a changed file is');
 
@@ -195,6 +201,20 @@ final class ScoreFactsServiceTest extends TestCase {
 		self::assertSame([31], array_keys($service->forCopies()), 'the same content');
 		$this->sha41 = hash('sha256', 'changed since');
 		self::assertSame([], $service->forCopies(), 'review of 4 December 2026, X5: no old lyrics in the booklet');
+	}
+
+	public function testWithoutChecksumsAFileChangedAfterReadingIsReadAgain(): void {
+		$service = $this->service();
+		$service->remember(41, self::SCORE);
+		$this->sha41 = null;
+		$this->mtime41 = 1_799_999_000;
+		self::assertSame([31], array_keys($service->forCopies([31, 32])), 'changed before it was read');
+		$this->mtime41 = 1_800_000_500;
+		self::assertSame([], $service->forCopies([31, 32]), 'review of 29 December 2026, T1: changed since, no checksum');
+		$service->remember(41, self::SCORE);
+		$this->stored[41]->setAnalyzedAt(1_800_000_600);
+		self::assertSame([31], array_keys($service->forCopies([31, 32])), 'read again');
+		self::assertSame([], $service->forCopies([]));
 	}
 
 	public function testTheDefaultProfileIsAMixedChoirUntilOneIsSaved(): void {

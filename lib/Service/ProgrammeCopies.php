@@ -28,7 +28,7 @@ class ProgrammeCopies {
 
 	/**
 	 * The copy of an item: the one of the programme, otherwise the first copy
-	 * of its version that has a score.
+	 * of its version that has a score, preservation copies last.
 	 */
 	public function copyOf(EventItem $item): ?Copy {
 		$copyId = $item->getCopyId();
@@ -43,7 +43,12 @@ class ProgrammeCopies {
 		if ($versionId === null) {
 			return null;
 		}
+		// Copies of the kind "Preservation copy" last: their lyrics and tones
+		// are not printed while another copy of the version would do
+		// (review of 29 December 2026, T15).
 		$copies = $this->copies->findByVersion($versionId);
+		usort($copies, static fn (Copy $a, Copy $b): int
+			=> (int)($a->getKind() === RightsPolicy::PRESERVATION_COPY_KIND) <=> (int)($b->getKind() === RightsPolicy::PRESERVATION_COPY_KIND));
 		foreach ($copies as $copy) {
 			if (ScoreService::pick($this->files->findByCopy($copy->getId())) !== null) {
 				return $copy;

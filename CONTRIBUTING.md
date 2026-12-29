@@ -117,6 +117,9 @@ creates an account and refuses to run when the catalog is not empty.
   and checks every link and anchor. The app links the sections listed in
   `src/docs.ts`, with the English and the German anchor. For new screenshots
   use [tools/screenshots](tools/screenshots/README.md) with the demo data.
+- Something to check on a real phone, tablet or with a screen reader goes
+  into the [device check](docs/device-check.md), not into the roadmap; keep
+  each part of it at 25 points or fewer.
 
 ## Commit messages
 

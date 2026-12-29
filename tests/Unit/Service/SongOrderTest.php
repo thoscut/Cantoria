@@ -76,7 +76,7 @@ final class SongOrderTest extends TestCase {
 			$version->setId($id);
 			$version->setWorkId(7);
 			$version->setRightsStatus($status);
-			$version->setArrangerText($id === 4 ? 'M. Praetorius' : null);
+			$version->setArrangerText($id === 4 ? 'Satz: M. Praetorius; Text: M. Claudius' : null);
 			$version->setSocietyWorkNo($id === 3 ? '1234567-001' : null);
 			$versions[$id] = $version;
 		}
@@ -108,14 +108,29 @@ final class SongOrderTest extends TestCase {
 
 		$csv = $service->songOrderCsv(1, 'carla', $l);
 		$rows = array_map(fn (string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", trim(substr($csv, 3))));
-		self::assertSame([['Event', 'Adventskonzert'], ['Date', '2026-12-06'], ['Start', '17:00'], ['Location', 'St. Marien'], [null]],
-			array_slice($rows, 0, 5), 'the data of the event first');
+		self::assertSame([['Event', 'Adventskonzert'], ['Date', '2026-12-06'], ['Start', '17:00'], ['Location', 'St. Marien'],
+			['Status', 'Draft: not yet confirmed as sung'], [null]],
+			array_slice($rows, 0, 6), 'the data of the event first, and whether it is the plan (E2)');
 		self::assertSame(['Position', 'Shelf mark', 'Title', 'Composer', 'Text', 'Arranger', 'Publisher', 'Work number (GEMA)', 'Rights status',
-			'Duration', 'Note'], $rows[5], 'headers in the language of the account');
+			'Duration', 'Note'], $rows[6], 'headers in the language of the account');
 		self::assertSame(['1', '', 'Es kommt ein Schiff', 'Traditionell', 'Daniel Sudermann', 'A. Satz; B. Satz', '', '1234567-001', 'Protected', '3:05', ''],
-			$rows[6], 'the roles from the register of persons');
-		self::assertSame(['2', '', 'Es kommt ein Schiff', 'trad.', '', 'M. Praetorius', '', '', 'Public domain', '', ''], $rows[7],
-			'else the text fields');
-		self::assertCount(8, $rows, 'struck pieces are left out');
+			$rows[7], 'the roles from the register of persons');
+		self::assertSame(['2', '', 'Es kommt ein Schiff', 'trad.', 'M. Claudius', 'Satz: M. Praetorius', '', '', 'Public domain', '', ''], $rows[8],
+			'else the text fields, divided by their role phrases (E1)');
+		self::assertCount(9, $rows, 'struck pieces are left out');
+
+		self::assertSame('Song order 2026-12-06 Adventskonzert.csv', $service->songOrderFileName(1, $l), 'date and title (E2)');
+		$event->setTitle('Konzert: Bach/Händel?');
+		self::assertSame('Song order 2026-12-06 Konzert Bach Händel.csv', $service->songOrderFileName(1, $l), 'no characters file systems refuse');
+	}
+
+	public function testTheFieldArrangerAndTextIsDividedByItsRolePhrases(): void {
+		self::assertSame(['lyricist' => 'Claudius', 'arranger' => 'Satz: Müller'], EventService::textAndArrangement('Satz: Müller; Text: Claudius'));
+		self::assertSame(['lyricist' => null, 'arranger' => 'M. Praetorius'], EventService::textAndArrangement('M. Praetorius'), 'without a phrase it stays');
+		self::assertSame(['lyricist' => 'K. Wolf', 'arranger' => 'Text und Satz: K. Wolf'], EventService::textAndArrangement('Text und Satz: K. Wolf'),
+			'a person with two roles stands in both columns');
+		self::assertSame(['lyricist' => null, 'arranger' => 'Deutscher Text: B. Weise'], EventService::textAndArrangement('Deutscher Text: B. Weise'),
+			'a translation stays with the arrangement');
+		self::assertSame(['lyricist' => null, 'arranger' => null], EventService::textAndArrangement(null));
 	}
 }

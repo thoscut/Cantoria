@@ -65,6 +65,17 @@ functions:
   forbid).
 - *pitch* is the pitch one sings; moving the playback is *transposing*.
 
+## One thing, one word
+
+The reverse rule: each of these things has one name in the interface, in
+the navigation, the sidebar, buttons, empty pages and notifications alike
+(review of 29 December 2026, D3).
+
+| Thing | German | English source | not |
+|---|---|---|---|
+| questions, checks and reports about a copy, as a whole | *Aufgaben* (view, sidebar tab, *Neue Aufgabe*) | *Tasks* | *Fragen*, *Rückfragen und Aufgaben* as a name of the whole; *Rückfrage*, *Prüfung*, *Meldung* stay the kinds of a task |
+| recording a new piece (work, version and copy at once) | *Neues Stück* (view), *Neues Stück erfassen* (heading), *Stück erfassen* (button), *Erstes Stück erfassen* (empty catalog) | *New accession*, *Record accession*, *Record the first piece* | *Neuzugang*, *Zugang erfassen* |
+
 ## Core terms
 
 | German | English source | fr | es | it | nl | pl |

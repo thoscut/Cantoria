@@ -14,6 +14,12 @@ import { getLanguage } from '@nextcloud/l10n'
 import { n, t } from './l10n.ts'
 import { midiPitchName } from './score/practising.ts'
 
+/** The voice of a practice file with the way it plays, for its file name (T4) */
+export const PART_WORDS = {
+	solo: (voice: string) => t('cantoria', '{voice} alone', { voice }),
+	without: (voice: string) => t('cantoria', 'Without {voice}', { voice }),
+}
+
 /**
  * The transposition for people, e.g. "2 semitones higher".
  *

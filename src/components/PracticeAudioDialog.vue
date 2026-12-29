@@ -42,6 +42,7 @@ import {
 	asciiText,
 	estimateBytes,
 	LONG_EXPORT_SECONDS,
+	partFileLabel,
 	partGains,
 	practiceFileName,
 	practiceMidi,
@@ -49,7 +50,7 @@ import {
 	renderedSeconds,
 	SAMPLE_RATE,
 } from '../score/practice.ts'
-import { transposeText } from '../practiceLabels.ts'
+import { PART_WORDS, transposeText } from '../practiceLabels.ts'
 import { transposeTimeline } from '../score/practising.ts'
 import { RenderCancelled, renderTimeline } from '../score/render.ts'
 import { timbre } from '../score/sungVoice.ts'
@@ -151,7 +152,7 @@ const extension = computed(() => (format.value === 'wav' ? 'wav' : 'mid'))
  * @param part - voice and mode of the file
  */
 function fileNameOf(part: PracticePart): string {
-	return practiceFileName({ shelfmark: shelfmark.value, title: title.value, label: part.label, from: from.value, to: to.value, ext: extension.value })
+	return practiceFileName({ shelfmark: shelfmark.value, title: title.value, label: partFileLabel(part, PART_WORDS), from: from.value, to: to.value, ext: extension.value })
 }
 
 const downloadName = computed(() => (parts.value.length > 1

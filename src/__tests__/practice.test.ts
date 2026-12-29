@@ -30,6 +30,7 @@ import {
 	fileNamePart,
 	fittingSignature,
 	midiVolume,
+	partFileLabel,
 	partGains,
 	practiceFileName,
 	practiceMidi,
@@ -316,6 +317,16 @@ describe('modes', () => {
 		expect(all.map((part) => [part.label, part.mode])).toEqual([['Sopran', 'focus'], ['Alt', 'focus'], ['Bass', 'focus'], ['Tutti', 'all']])
 		// every voice "all equal" would give identical files: the voices are louder instead
 		expect(practiceParts(voices, labelOf, { allVoices: true, voice: null, mode: 'all', tutti: 'Tutti' })[0].mode).toBe('focus')
+	})
+
+	it('name a file without the voice by what it is (review of 29 December 2026, T4)', () => {
+		const words = { solo: (voice: string) => `${voice} allein`, without: (voice: string) => `Ohne ${voice}` }
+		expect(partFileLabel({ voice: ALTO, mode: 'without', label: 'Alt' }, words)).toBe('Ohne Alt')
+		expect(partFileLabel({ voice: ALTO, mode: 'solo', label: 'Alt' }, words)).toBe('Alt allein')
+		expect(partFileLabel({ voice: ALTO, mode: 'focus', label: 'Alt' }, words)).toBe('Alt')
+		expect(partFileLabel({ voice: null, mode: 'all', label: 'Tutti' }, words)).toBe('Tutti')
+		expect(practiceFileName({ shelfmark: '2-2', title: 'Abendlied', label: partFileLabel({ voice: BASS, mode: 'without', label: 'Tenor' }, words), from: '1', to: '8', ext: 'wav' }))
+			.toBe('2-2_Abendlied_Ohne-Tenor_T1-8.wav')
 	})
 })
 

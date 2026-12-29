@@ -129,4 +129,27 @@ class ArchiveFileMapper extends QBMapper {
 		}
 		return $result;
 	}
+
+	/**
+	 * The MusicXML files of the given copies only (in parts of 500 ids), so
+	 * the booklet and the pitch sheet do not read the files of the whole
+	 * archive (review of 29 December 2026, T14).
+	 *
+	 * @param list<int> $copyIds
+	 * @return array<int, list<ArchiveFile>> copy id => files
+	 */
+	public function findMusicxmlByCopies(array $copyIds): array {
+		$result = [];
+		foreach (array_chunk(array_values(array_unique($copyIds)), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')->from($this->getTableName())
+				->where($qb->expr()->in('copy_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->eq('role', $qb->createNamedParameter('musicxml')))
+				->orderBy('id');
+			foreach ($this->findEntities($qb) as $file) {
+				$result[(int)$file->getCopyId()][] = $file;
+			}
+		}
+		return $result;
+	}
 }

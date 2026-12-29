@@ -134,35 +134,38 @@ export function currentSyllable(syllables: LyricSyllable[], time: number): numbe
 	return found
 }
 
-/** Steps of the learning mode: 0 all letters … 3 only the first letter of each word */
+/**
+ * Steps of the learning mode, from reading to recalling (review of
+ * 29 December 2026, PD6): 0 the whole text, 1 every second word missing,
+ * 2 only the first letter of each word, 3 no text, only a mark per
+ * syllable in the rhythm.
+ */
 export const MASK_STEPS = 3
 
 const LETTER = /\p{L}/u
 
 /**
- * A syllable with letters hidden for learning the lyrics: the first letter
- * of a word always stays; of the others, one in three is hidden at step 1,
- * two in three at step 2, all at step 3. The same letters stay hidden while
- * the step stays, so the text can be learned.
+ * A syllable as shown in the learning mode. The same words stay hidden
+ * while the step stays, so the text can be learned line by line.
  *
  * @param text - the syllable
  * @param step - 0 … MASK_STEPS
  * @param wordStart - whether the syllable starts a word
+ * @param word - number of its word in the lyrics, from 0
  */
-export function maskSyllable(text: string, step: number, wordStart: boolean): string {
-	if (step <= 0) {
+export function maskSyllable(text: string, step: number, wordStart: boolean, word = 0): string {
+	if (step <= 0 || (step === 1 && word % 2 === 0)) {
 		return text
+	}
+	if (step >= MASK_STEPS) {
+		return '_'
 	}
 	let letter = 0
 	return [...text].map((char) => {
 		if (!LETTER.test(char)) {
 			return char
 		}
-		const index = letter++
-		if (wordStart && index === 0) {
-			return char
-		}
-		const position = wordStart ? index : index + 1
-		return step >= MASK_STEPS || position % 3 < step ? '_' : char
+		const first = wordStart && letter++ === 0
+		return step === 2 && first ? char : '_'
 	}).join('')
 }

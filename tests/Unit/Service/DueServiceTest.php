@@ -155,9 +155,9 @@ final class DueServiceTest extends TestCase {
 		], $concerts);
 	}
 
-	public function testTheLibrarianSeesTheDeadlinesOnly(): void {
+	public function testTheLibrarianSeesTheDeadlinesAndConcertsToConfirm(): void {
 		$concerts = $this->service([Roles::LIBRARIAN])->forUser('lena')['concerts'];
-		self::assertSame([2, 1], array_column($concerts, 'id'));
+		self::assertSame([3, 2, 1], array_column($concerts, 'id'), 'review of 29 December 2026, E2');
 	}
 
 	public function testNothingOfASwitchedOffModule(): void {

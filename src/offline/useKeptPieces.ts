@@ -94,8 +94,9 @@ export function useKeptPieces(name: CollectionName, options: KeptPiecesOptions):
 		case 'expired':
 			return t('cantoria', 'This link has expired. It is removed from this device at the next start with a network.')
 		case 'unchecked':
-			return n('cantoria', 'Locked: not checked with the server for more than %n day. Please open this page once with a network.',
-				'Locked: not checked with the server for more than %n days. Please open this page once with a network.', MAX_DAYS_UNCHECKED)
+			// The way back first, and no word of a penalty (review of 29 December 2026, P11)
+			return n('cantoria', 'Paused without a network: open this page once with a network, then it works again. (Not checked with the server for more than %n day.)',
+				'Paused without a network: open this page once with a network, then it works again. (Not checked with the server for more than %n days.)', MAX_DAYS_UNCHECKED)
 		default:
 			return t('cantoria', 'There is no network, and this piece is not available without a network.')
 		}

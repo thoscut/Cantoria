@@ -564,6 +564,9 @@ link; links name no account, only the display name of the creator. Lists
 leave out links to internal preservation copies for roles that may not view
 them.
 
+`hits` counts the calls of internal and public links; it is `null` for
+links for choir members, whose calls are not counted.
+
 A link without `measure_from` and `measure_to` points to the whole piece.
 `scan_file_id` (`files[].id` of a PDF scan) is only set for links for choir
 members and public links that offer the scan. `event_id` (milestone 0.20) is
@@ -669,7 +672,7 @@ records the export:
 | `voice` | name of the focus voice (at most 100 characters); `null` for a tutti or with `all_voices` |
 | `mode` | `all` (all voices equal), `focus` (focus voice louder), `solo` (focus voice only), `without` (all but the focus voice); `focus`, `solo` and `without` need a voice |
 | `format` | `wav` or `midi` |
-| `all_voices` | one file per voice plus a tutti; needs `mode` `focus` or `solo` (default `false`) |
+| `all_voices` | one file per voice plus a tutti; needs `mode` `focus`, `solo` or `without` (default `false`) |
 | `tempo` | percent of the score's tempo, 25–200 (default 100) |
 | `repeats` | whether repeats are played (default `true`) |
 
@@ -764,7 +767,7 @@ valid version).
 | `POST /api/events/{id}/reopen` | – | conductor, librarian; cancelled concerts; returns the event (status `draft`) |
 | `GET /api/event-items/ambiguous` | – | any role |
 | `POST /api/event-items/{id}/resolve` | `{ copyId }` or `{ copyId: null }` (= not in the catalog) | conductor, librarian |
-| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11): four rows with event, date, start and location, an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
+| `GET /api/events/{id}/song-order` | – | download CSV in the language of the account, laid out like the GEMA music report (milestone 0.11), file name "Song order <date> <title>.csv" in the language of the account: five rows with event, date, start, location and status (draft, or confirmed as sung), an empty row, then the header and one row per piece (position, shelf mark, title, composer, lyricist, arranger, publisher, work number (GEMA) from the version field `society_work_no`, rights status, duration, note); composer, lyricist and arranger from the register of persons, else from `composer`/`composer_text` and `arranger_text` (segments with a role phrase for the text, such as "Text: Claudius", go to the lyricist; `text_origin` `traditional` gives "traditional"); cells starting with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so that spreadsheet programs do not evaluate them |
 | `GET /api/repertoire` | – | `{ thresholds: { current, dormant }, works: { workId: { performances, first, last, class, songLists } } }` |
 | `PUT /api/repertoire/thresholds` | `{ current, dormant }` (years) | settings (admins and the groups given the settings page); the current values are in `GET /api/settings` |
 | `POST /api/performances/import` | `{ fileId, dryRun, ownChoir? }` | librarian; `.xlsx` or `.csv` |
@@ -2370,8 +2373,10 @@ keys.
 
 Only active links of the circle `members` whose version is still released,
 newest first; no shelf marks and no account names. `measure_from` and
-`measure_to` are `null` for the whole piece. `reason` (translated) says why
-the piece cannot be played; `canExportAudio` needs the module
+`measure_to` are `null` for the whole piece. `reason` (translated) is set
+when the piece cannot be played: always the same calm sentence for choir
+members, `There is no playback of this piece here. …`, never the rights
+terms of the policy; `canExportAudio` needs the module
 `member_practice_audio` and the rights for practice audio; `scan` says that
 the link offers the scan.
 
@@ -2406,9 +2411,11 @@ the moment.` when the link offers no scan, or the file is no longer a PDF of
 the copy or cannot be read; other errors as for `…/score`. Calls of the scan
 are not counted.
 
-`…/practice-audio` allows one file of one voice and records it like every
-export (`practice_audio`, see "Practice audio files"; the entry has the role
-`member`). Accepted: `voice`, `mode` (`all`, `focus`, `solo`), `format`
+`…/practice-audio` allows one file of one voice and records it as an
+export (`practice_audio`, see "Practice audio files"), but the entry has
+only the role `member`, the day, and in `new_value` only `copy` and
+`format`: no voice, measures, mode or tempo. Accepted: `voice`, `mode`
+(`all`, `focus`, `solo`, `without`), `format`
 (`wav`, `midi`), `tempo` (25–200), `repeats`, `measure_from` and
 `measure_to` (400 `Unknown field: %s` for others, for example `copy_id`).
 The copy is that of the link. For an excerpt the measures are those of the

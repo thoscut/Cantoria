@@ -33,6 +33,7 @@
 				</span>
 				<button type="button"
 					class="arc__block"
+					:title="block.title"
 					:aria-label="blockLabel(block, index)"
 					@click="emit('jump', block.item.id)">
 					<span class="arc__time" aria-hidden="true">
@@ -91,6 +92,7 @@ import { mdiAlertOutline } from '@mdi/js'
 import { getLanguage } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import { arcTitles } from '../arcTitles.ts'
 import { formatDuration } from '../durations.ts'
 import { n, t } from '../l10n.ts'
 import { keyName, transition } from '../scoreFacts.ts'
@@ -153,7 +155,12 @@ function later(time: string, seconds: number): string | null {
 const blocks = computed<Block[]>(() => {
 	let elapsed = 0
 	let previous: PitchPiece | null = null
-	return shown.value.map((item) => {
+	// equal titles get their shelf mark in front (review of 29 December 2026, D15)
+	const titles = arcTitles(shown.value.map((item) => ({
+		title: item.title || item.title_text || t('cantoria', '(no title)'),
+		shelfmark: item.shelfmark,
+	})))
+	return shown.value.map((item, index) => {
 		const seconds = typeof item.duration === 'number' && item.duration > 0 ? item.duration : average.value
 		const piece = props.pitches.get(item.id) ?? null
 		const start = props.startTime ? later(props.startTime, elapsed) : null
@@ -162,7 +169,7 @@ const blocks = computed<Block[]>(() => {
 		const before = previous?.facts?.keyEnd ?? null
 		const block: Block = {
 			item,
-			title: item.title || item.title_text || t('cantoria', '(no title)'),
+			title: titles[index],
 			seconds,
 			// Very short pieces stay wide enough for their number
 			weight: Math.max(40, seconds),
@@ -350,11 +357,15 @@ function onDrop(index: number): void {
 }
 
 .arc__name {
+	/* two lines, so that similar titles stay apart (review of 29 December 2026, D15) */
+	display: -webkit-box;
 	max-inline-size: 100%;
 	overflow: hidden;
 	font-weight: 600;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 }
 
 .arc__key {

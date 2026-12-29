@@ -60,7 +60,7 @@ What the app does:
 - **Microphone and recording** need the permission of the browser. The
   recording is a sound file that can only be listened to; there is no
   transcript.
-- **Without a network**, some states (kept, locked, checked) are shown as
+- **Without a network**, some states (kept, paused without a network, checked) are shown as
   text and announced, but they have not yet been tried with screen readers
   on phones.
 - The **stage view** (in the concert folder and under "Shared with me")

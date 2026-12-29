@@ -97,8 +97,8 @@ class PracticeAudioService {
 
 	/**
 	 * Allows a choir member one file of one voice of an excerpt or a whole
-	 * piece shared with the choir members, and records it like every export:
-	 * the copy is that of the link, and so are the measures of an excerpt,
+	 * piece shared with the choir members, and records only the copy and the
+	 * format: the copy is that of the link, and so are the measures of an excerpt,
 	 * whatever the request says; for a whole piece the request names the
 	 * measures of the file (all of them, or the part chosen in the view).
 	 *
@@ -126,7 +126,13 @@ class PracticeAudioService {
 		$fixed = ['copy_id' => $copy->getId(), 'all_voices' => false]
 			+ ($from === null || $to === null ? [] : ['measure_from' => $from, 'measure_to' => $to]);
 		$request = self::request($fixed + $values);
-		$this->record($version->getId(), $copy->getShelfmark(), $request, $uid);
+		// Only the copy and the format: voice, measures, mode and tempo would
+		// tell in a small section who practises what (Guideline 1; review of
+		// 29 December 2026, T2). The rights need no more.
+		$this->audit->record($this->audit->newOperation(), $uid, Fields::VERSION, $version->getId(), self::ACTION, null, null, [
+			'copy' => $copy->getShelfmark(),
+			'format' => $request['format'],
+		]);
 		return ['ok' => true];
 	}
 

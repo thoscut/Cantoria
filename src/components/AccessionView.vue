@@ -12,7 +12,7 @@
 import type { DraftValue } from './FieldInput.vue'
 import type { AccessionInput, AccessionProposal, AccessionResult, FieldInfo, Level, ShelfLabel } from '../types.ts'
 
-import { mdiCheckCircleOutline, mdiClose, mdiFileLinkOutline, mdiLabelOutline, mdiPlus } from '@mdi/js'
+import { mdiCheckCircleOutline, mdiChevronDown, mdiChevronUp, mdiClose, mdiFileLinkOutline, mdiLabelOutline, mdiPlus } from '@mdi/js'
 import { FilePickerClosed, FilePickerType, getFilePickerBuilder, showSuccess } from '@nextcloud/dialogs'
 import { n, t } from '../l10n.ts'
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
@@ -154,13 +154,14 @@ function infoOf(field: FormField): FieldInfo {
 }
 
 /**
- * Translated label of a form field, marked when required.
+ * Translated label of a form field. Required fields are not marked in the
+ * label: nearly all are, the sentence above the form says which are not
+ * (review of 29 December 2026, D14).
  *
  * @param field - form field
  */
 function labelOf(field: FormField): string {
-	const label = translateLabel(infoOf(field).label)
-	return field.required ? t('cantoria', '{label} (required)', { label }) : label
+	return translateLabel(infoOf(field).label)
 }
 
 /**
@@ -486,16 +487,21 @@ onMounted(async () => {
 					class="accession-view__form"
 					novalidate
 					@submit.prevent="submit">
+					<p class="accession-view__muted">
+						{{ t('cantoria', 'All fields are needed, except the more details and the file.') }}
+					</p>
 					<div class="accession-view__shelfmark">
 						<NcSelect v-model="binderOption"
-							:input-label="t('cantoria', 'Binder (required)')"
+							:input-label="t('cantoria', 'Binder')"
+							required
 							:options="binderOptions"
 							:clearable="false"
 							:loading="proposalLoading"
 							:error="!!errors.binder"
 							:helper-text="errors.binder ?? ''" />
 						<NcTextField v-model="numberText"
-							:label="t('cantoria', 'Number (required)')"
+							:label="t('cantoria', 'Number in the binder')"
+							required
 							inputmode="numeric"
 							:aria-invalid="errors.number ? 'true' : undefined"
 							:error="!!errors.number"
@@ -513,12 +519,13 @@ onMounted(async () => {
 							:class="{ 'accession-view__wide': field.key === 'title' || field.key === 'origin' }"
 							:info="infoOf(field)"
 							:label="labelOf(field)"
+							:required="field.required"
 							:error="errors[field.key] ?? ''"
 							:hint="hintOf(field)" />
 					</div>
 
 					<NcNoteCard v-if="similar.length > 0" type="info" class="accession-view__similar">
-						<p>{{ t('cantoria', 'Possibly in the catalog already. If it is the same piece, a further copy or version may be the better way:') }}</p>
+						<p>{{ t('cantoria', 'Possibly in the catalog already. If it is a further copy of one of these, record it anyway and then move it to that version under Merge → Move copy:') }}</p>
 						<ul>
 							<li v-for="entry in similar" :key="entry.id">
 								<NcButton variant="tertiary-no-background" @click="openEntry(entry.id)">
@@ -530,10 +537,19 @@ onMounted(async () => {
 						</ul>
 					</NcNoteCard>
 
-					<NcCheckboxRadioSwitch v-model="showMore" type="switch">
+					<!-- Folding out is a button with an arrow, not a switch: nothing is
+						 switched off, the details stay (review of 29 December 2026, D13) -->
+					<NcButton variant="tertiary"
+						alignment="start"
+						:aria-expanded="showMore ? 'true' : 'false'"
+						aria-controls="accession-more-fields"
+						@click="showMore = !showMore">
+						<template #icon>
+							<NcIconSvgWrapper :path="showMore ? mdiChevronUp : mdiChevronDown" />
+						</template>
 						{{ t('cantoria', 'More details (arranger, publisher, rights, counts)') }}
-					</NcCheckboxRadioSwitch>
-					<div v-if="showMore" class="accession-view__fields">
+					</NcButton>
+					<div v-show="showMore" id="accession-more-fields" class="accession-view__fields">
 						<FieldInput v-for="field in MORE_FIELDS"
 							:key="field.key"
 							v-model="draft[field.key]"

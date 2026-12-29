@@ -42,6 +42,8 @@ documentation for developers is in English.
 
 - [Demo data](../tools/demo/README.md): the invented archive of a fictitious
   choir (CC0) with the steps to import it and the figures to expect.
+- [Device check](device-check.md): a checklist to print for testing the
+  app on phones, tablets and with a screen reader, about an hour per device.
 
 ## Developing the app
 

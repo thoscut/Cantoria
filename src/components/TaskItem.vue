@@ -196,7 +196,7 @@ function showScore(): void {
 				{{ t('cantoria', 'Answer') }}
 			</NcButton>
 			<NcButton v-if="canClose" @click="openDialog('close')">
-				{{ t('cantoria', 'Close') }}
+				{{ t('cantoria', 'Close task …') }}
 			</NcButton>
 			<NcButton v-if="canShowScore && (task.measure_from || task.voice)" variant="tertiary" @click="showScore">
 				<template #icon>

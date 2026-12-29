@@ -41,10 +41,18 @@ A **work** is the piece itself, with its title and composer, for example
 "Der Mond ist aufgegangen". A **version** (German *Fassung*) is one edition
 or arrangement of the work, for example a setting for men's choir from one
 publisher; the rights belong to the version, not to the work. A **copy**
-(German *Exemplar*) is one physical or digital copy of a version with its own
-shelf mark, for example the printed sheets in a binder or a scan. One work
-can have several versions, and one version several copies (see
-[The details of a copy](#the-details-of-a-copy)).
+(German *Exemplar*) is a place in the archive with its own shelf mark, for
+example the printed sheets in a binder or a scan. It can hold many printed
+booklets of the same version; how many is in **Number of originals** and
+**Number of copies**. **Kind of copy** says what it is: **Original print**,
+**Photocopy**, **Preservation copy**, **Licensed print** (bought download
+scores with the right to print) or **Manuscript**. One work can have
+several versions, and one version several copies (see
+[The details of a copy](#the-details-of-a-copy)). The **Work no.**
+(German *Werkgruppe*) of a work holds its versions together; its value is
+the shelf mark of the main copy, after a merge a number such as `W-0001`.
+It is not the **Work number (GEMA)** of a version, which goes into the
+song order for the collecting society.
 
 ### Shelf mark
 
@@ -216,7 +224,33 @@ the copy, for the music librarians and operations). From 30 days before the
 day, and when it has passed, the start page of the music librarians shows
 the card for hired copies to return, and **More filters** → **Hired material
 to return (30 days)** lists them. Once the material is back, set the copy to
-**Retired** (or clear **Return by**).
+**Retired** and write as the reason "returned to … on …". Then it no longer
+counts as stock, and the audit log keeps when it went back. Do not clear
+**Return by** instead: the material of others would then stay in the
+inventory and the reports as active stock of your own.
+
+From practice:
+
+- Give hired material an archive binder of its own with high numbers (say
+  900 to 999), so that it does not take shelf marks of your own stock and
+  is easy to tell apart in reports. Under **New accession**, enter binder 900
+  and your own binders in **Binders open for new copies** and save. Without
+  a saved choice only the highest binder counts as open, and that would be
+  900: new pieces of your own would get shelf marks in the binder for hired
+  material.
+- The form **Record a new piece** does not know **Hired from** and **Return
+  by** yet. Record the piece, enter the lender as the origin and then the
+  two fields on the copy.
+- Note the number of the hire slip and where it is filed in the reason or
+  under **Notes**. Do not put the hire slip into the archive folder with the
+  shelf mark at the start of its name: the file sync would link it to the
+  copy as a file, and a PDF counts as a digital copy, which can raise a
+  wrong rights warning.
+- Read the conditions on the hire slip: hired material usually may not be
+  copied, and markings must be removed before it goes back.
+- When the choir lends scores itself, set the copy to **Lent** and write as
+  the reason "to …, back by …". Fields of their own for the recipient and
+  the deadline of an outgoing loan do not exist yet (see the roadmap).
 
 The **rights badge** always shows a text and a symbol, never only a colour:
 
@@ -262,7 +296,7 @@ The tabs:
 - **Rights:** confirmation, releases, the valid version, licenses, open
   proposals, the persons involved with the protection-term suggestion, and
   the rights and MusicXML fields.
-- **Queries:** questions and tasks of the copy and its excerpt links (the
+- **Tasks:** questions and tasks of the copy and its excerpt links (the
   tab is called **Links** while the tasks are switched off).
 - **Files:** the files linked from the archive folder, each with a symbol for
   its file type and the folder it lies in (not the full path). Each file
@@ -446,23 +480,25 @@ The music librarian then applies the answer to the catalog or discards it.
 **Score** opens the MusicXML of a copy in the browser. Notation, fonts and
 sounds are part of the app; nothing is loaded from other servers.
 
-1. Enter **From measure** and **To measure** and choose **Show
-   measures**. Measures are the printed numbers; the pickup is measure 0.
-   **All measures** shows the whole piece again.
-2. Choose a **Focus voice**, also one that shares a staff with another voice
+1. Open **Voice, measures and practising**. Under **Measures and tempo**,
+   enter **From measure** and **To measure** and choose **Show measures**.
+   Measures are the printed numbers; the pickup is measure 0. **All
+   measures** shows the whole piece again.
+2. Under **My voice**, choose a **Focus voice**, also one that shares a staff with another voice
    (for example Tenor II on the staff "Tenor I/II"). The focus voice is shown
    in colour with bolder note heads and stems, the other voices in a lighter
    grey; the lyrics of its staff stay dark.
 3. Choose **Voices during playback**: **All equal**, **Focus voice louder**,
    **Focus voice only** or **Without focus voice** (all other voices, to sing
-   your own voice as in the rehearsal). **Tempo, volume and practising** opens the sliders
-   for tempo and volume, the switches **Play repeats** and **Scroll along**
-   and the tools for practising (see below).
+   your own voice as in the rehearsal). **Measures and tempo** also holds
+   the tempo, the **Count-in**, the switches **Play repeats**, **Sung voice
+   (vowels of the lyrics)** and **Scroll along** and the volume; **More for
+   practising** opens the tools for practising (see below).
 4. **Play**, **Pause** and **Stop** control the playback.
 
 **Smaller** and **Larger** change the size of the notes; your browser
-remembers it for the next piece. On a phone only **Play** and **Stop** are
-above the notes at first; **Measures, voice and size** shows the other bars.
+remembers it for the next piece. On a phone, **Voice, measures and
+practising** also shows the other tools for the shown passage.
 
 Keyboard: Space plays and pauses unless a control has the focus, `+` and `-`
 change the size while the score has the focus, **Page Down** and **Page Up**
@@ -474,24 +510,27 @@ signature).
 
 #### How to practise a passage in a loop
 
-1. Enter the passage in **From measure** and **To measure**.
-2. Switch on **Loop** next to the fields. The passage is shown, and the
+1. Under **Voice, measures and practising**, enter the passage in **From
+   measure** and **To measure**.
+2. Switch on **Loop** below the fields. The passage is shown, and the
    playback plays it again and again until you choose **Pause** or **Stop**.
    Screen readers hear "Loop on" with the measures.
 3. Switch **Loop** off to play on to the end again.
 
 #### How to count in before the playback
 
-Under **Tempo, volume and practising**, choose **Count-in**: **Off**, **1 bar** or
-**2 bars**. Before the music starts you hear clicks in the time signature and
+Under **Voice, measures and practising**, in **Measures and tempo**, choose
+**Count-in**: **Off**, **1 bar** or **2 bars**. At first **1 bar** is
+chosen. Before the music starts you hear clicks in the time signature and
 tempo of the place where the playback starts, the first beat of each bar
 higher. A pickup comes in on the last beats of the count-in. The choice is
 remembered in your browser, also for shared excerpts.
 
 #### How to practise with starting tones, metronome, pitch, mixer, passages and recordings
 
-These tools are under **Tempo, volume and practising**, in the score view and
-for shared pieces and excerpts. They work only in your browser: nothing
+These tools are under **Voice, measures and practising**, in the score view
+and for shared pieces and excerpts: the remembered passages right below the
+measures, everything else under **More for practising**. They work only in your browser: nothing
 about your practising is stored on the server.
 
 - **Starting tones** plays the first tone of every voice from the place where
@@ -501,9 +540,10 @@ about your practising is stored on the server.
   example "Starting tones: Bass F3, Tenor A3, Alto C4, Soprano F4".
 - **Metronome** clicks every beat while the music plays, the first beat of
   each bar higher, like the count-in.
-- **Pitch** moves the sound up to six semitones higher or lower, for example
-  to sing a piece in a lower key. The notes stay as written. Practice files
-  take the pitch, too.
+- **Transpose** moves the sound up to six semitones higher or lower, for
+  example to sing a piece in a lower key. The notes stay as written.
+  Practice files take it, too. Practise a high passage two semitones lower
+  first and then in the original key; that spares the voice.
 - **Mixer** opens a slider for every voice. It works on top of **Voices
   during playback**: at 0 % a voice is muted, at 50 % it is half as loud.
   **All voices at 100 %** resets it. A practice file of a shared piece
@@ -514,44 +554,45 @@ about your practising is stored on the server.
   without lyrics a neutral "ah". It is a synthetic sound made in your
   browser, not a recording, and it sings vowels only, no words. Practice
   files take it, too.
-- **Remember** keeps the shown measures as a passage, with a name if you
+- **Remember** (under **Remembered passages**) keeps the shown measures as a passage, with a name if you
   like ("Fugue", "Tenor entry"). A click on a remembered passage shows it
   and plays it in a loop; the cross removes it. The passages are kept per
   piece in this browser only.
 - **Record myself** asks for the microphone and starts the playback (with
-  the count-in) from the current place; sing along. **Stop recording** or
+  the chosen count-in) from the current place; sing along. **Stop recording** or
   **Stop** ends it. Then listen to the recording, choose **Listen with the
   accompaniment** to hear it together with the playback, **Save recording**
   to keep it as a file, or **Delete recording**. The recording stays in your
-  browser and is gone when you leave the page. Use headphones, otherwise the
-  accompaniment is recorded, too. Recording needs https.
+  browser and is gone when you leave the page. Use headphones and keep one
+  ear free, otherwise the accompaniment is recorded, too. Recording needs https.
 - **Read the lyrics along** (where the score has lyrics) shows the line of
   your focus voice (or of the first voice with lyrics) above the score, large,
   with the sung syllable bold and underlined, and the next line below. In a
-  repeat it shows the next verse. **Learn the lyrics** hides letters step by
-  step: **Some hidden**, **Most hidden**, and **First letters**, where only
-  the first letter of every word stays. While one of these steps is chosen,
-  the lyrics under the notes are hidden, so that you do not read them
-  there.
+  repeat it shows the next verse. **Learn the lyrics** leads in steps to
+  singing by heart: **Whole text**, **Every second word missing**, **First
+  letters** (only the first letter of every word stays) and **No
+  text**. While a step after the whole text is chosen, the lyrics under the
+  notes are hidden, so that you do not read them there.
 - **Show my pitch** (with a focus voice) asks for the microphone and shows
   above the score the tones of the focus voice as boxes and your singing as
-  a line, and in words, for example "Soprano: A4 · You: G4, lower". The
-  words describe where the voice is ("on the note" within 30 cents, "a
-  little higher" or "a little lower" within a semitone, otherwise "higher"
-  or "lower"); they follow the middle of the last readings and stay quiet
+  a line, and in words, for example "Soprano: A4 · You: G4, below". The
+  words describe where the voice is and are not an instruction: "on the
+  note", "just above" or "just below", otherwise "above" or "below"; they
+  follow the middle of the last readings and stay quiet
   in the first 200 ms of a tone, so that vibrato and a normal onset do not
   look like faults. A line swinging around the tone is vibrato, not a
   fault. Your singing is compared
   in the octave of the voice, so a man can sing a soprano line along. The
   pitch is found in your browser; nothing is recorded or kept, and nobody
   else sees it.
-  Switching it off releases the microphone. Use headphones, and it needs
-  https.
+  Switching it off releases the microphone. Use headphones and keep one ear
+  free; sing alone in the room, or the microphone hears other voices too. It
+  needs https.
 
 #### How to start at a particular note
 
 - **Mouse or touch:** click a note in the score (or a measure). The playback
-  starts there, with the count-in. While it plays, it jumps there. In a
+  starts there, with the chosen count-in. While it plays, it jumps there. In a
   repeated passage it takes the next pass from the current position.
 - **Keyboard:** move the focus to the score (Tab) and use the arrow keys
   **left** and **right**: they go to the previous or next measure in playing
@@ -611,7 +652,7 @@ score: page, measures, voice and verse.
 
 1. In the score viewer choose the place, then **This passage** and **New task
    for this place**, or
-   in the tab **Queries** of the sidebar choose **New task**.
+   in the tab **Tasks** of the sidebar choose **New task**.
 2. Choose the kind (**Question**, **Check** or **Report**) and the role it is
    **For** (conductor, catalog, operations or read only).
 3. Describe it, add the place and optionally a category, a due date and its
@@ -625,7 +666,7 @@ score** opens the place. **Tasks** in the navigation lists the tasks for your
 roles or all tasks, also the closed ones, and can be printed.
 
 When nothing is waiting, **Tasks** says so and offers **Open the catalog**:
-a task is always created in the sidebar of a copy (tab **Queries**) or from
+a task is always created in the sidebar of a copy (tab **Tasks**) or from
 the score viewer.
 
 ### Sharing a place in the score
@@ -640,8 +681,9 @@ Share a place in two ways, both under **This passage** in the score viewer:
   piece or the measures with all voices and highlights the chosen voice. A
   link is valid for at most six months, can be revoked at any time by its
   creator or a music librarian, and says so when the score has changed
-  since. The server checks the rights on every call; calls are counted
-  without names. **Links** in the navigation lists all active links and says
+  since. The server checks the rights on every call; calls of internal and
+  public links are counted without names, those of links for choir members
+  not at all. **Links** in the navigation lists all active links and says
   for each who can open it and what it shares. Where links for choir members
   or public links are switched on, the button is called **Share …** and the
   same dialog asks who can open the link (see
@@ -725,7 +767,7 @@ excerpt.
 **Links** in the navigation lists every active link with its circle
 (**Internal**, **For choir members**, **Public**), what it shares
 (**Whole piece** or the measures, and **with scan (PDF)**), validity and
-number of calls; *"Ends in … days"* warns in the last week. Links that end
+number of calls (not for links for choir members); *"Ends in … days"* warns in the last week. Links that end
 within a week stand first in the list and are counted above it, and the
 start page has a card for the links you can extend that end within a week
 or have ended. **Revoke link** stops a link at once for everyone; what
@@ -1315,7 +1357,7 @@ once with a network the day before the concert: Safari may delete what a
 page keeps after some days without a visit, and the start checks the
 pieces with the server.
 As on "Shared with me", every start with a network checks them with the
-server, and after 30 days without one they are locked. Without the module
+server, and after 30 days without one they pause until the page is opened with one. Without the module
 the concert folder keeps nothing on the device.
 
 A piece becomes available without a network only where the rights allow a
@@ -1411,6 +1453,23 @@ confirmation.
 > [!NOTE]
 > The rights helpers model German copyright law. They support a decision and
 > are no legal advice.
+
+#### Who decides on the rights?
+
+With the role of music librarian you decide for the choir, to the best of
+your knowledge and with the information you have. Name and date in the
+audit log make the decision traceable; they are not there to judge your
+work. If something new comes up later, you change the status. That is no
+mistake; it is meant to work that way.
+
+- Who in the association is responsible for how scores are used is for the
+  board to decide. Agree on it once, best in writing, and say whom you can
+  ask in difficult cases.
+- When unsure, use **When in doubt: set to open**. The piece then
+  counts as protected, to be safe, until someone decides.
+- Background on protection terms and licenses is in the
+  [legal background](legal-background.md). This page is no legal advice;
+  for a real legal question, ask your choir association.
 
 ### Recording a license
 
@@ -1635,6 +1694,18 @@ it into review points instead of linking it as a score file.
 Next, confirm the rights and add the persons involved on the rights tab. New
 copies go only into the **Binders open for new copies**; open a new binder
 when the current one is full.
+
+Two cases are not a step of their own yet (see the roadmap):
+
+- **Choir books and collections:** record the book once as a copy with its
+  count. For each setting you sing, create a piece of its own with its own
+  shelf mark and enter where it is under **Relation to other shelf marks**,
+  for example "in choir book 7-3, p. 45"; the count is only on the book.
+  Inventory and licenses do not understand this link yet.
+- **Buying more:** when the choir buys more booklets of a version that is
+  already in the archive, do not record a new piece. Change **Number of
+  originals** on the existing copy and write the date and the receipt into
+  the **Reason for the change**.
 
 **Shelf labels:** enter shelf marks (separated by commas or line breaks;
 `10-70..75` stands for 10-70 to 10-75) and **Add labels**. Choose the first
@@ -1984,8 +2055,8 @@ and answers the tasks addressed to it. It changes nothing.
 
 - The [annual report](#statistics-and-annual-report) summarises a year for the
   general meeting.
-- **Links** shows every active excerpt link with its circle, expiry and
-  number of calls.
+- **Links** shows every active excerpt link with its circle, expiry and,
+  except for links for choir members, the number of calls.
 - The tab **History** of a copy shows its audit log: who changed what, when
   and why.
 - **Annual snapshots** compares the frozen state of two years (see
@@ -2076,14 +2147,14 @@ device** forgets it, too.
    the notes. **Voice, measures and practising** shows or hides the
    settings; on a phone they are hidden at first. They come in three
    groups, in the order they are usually needed:
-   - **My voice**: choose your voice under **Focus voice**, and under
-     **Voices during playback** **All equal**, **Focus voice louder** or
-     **Focus voice only**.
+   - **My voice**: choose your voice, then **All equal**, **Mine louder**,
+     **Only mine** or **Without mine** (the other voices, to sing your own
+     as in the rehearsal).
    - **Measures and tempo**: enter **From measure** and **To measure** and
      choose **Show measures**; **Loop** plays the shown measures again and again,
-     **All measures** shows everything again. Below are the tempo and the
-     **Count-in**, which clicks one or two bars before the music, and the
-     remembered passages.
+     **All measures** shows everything again. Right below are the
+     **Remembered passages**, then the tempo and the **Count-in**, which
+     clicks one bar (at first) or two bars before the music.
    - **More for practising** (folded at first): starting tones, metronome,
      transposing, mixer, lyrics, your pitch and recording yourself; they work as in the score view (see
      [How to practise with starting tones, metronome, pitch, mixer, passages and recordings](#how-to-practise-with-starting-tones-metronome-pitch-mixer-passages-and-recordings)).
@@ -2096,11 +2167,13 @@ device** forgets it, too.
 4. **Text reference** and **Description of the piece** (or **of the
    excerpt**) describe it in words.
 5. Where practice files are offered (**Practice files: yes**): set the
-   voice and "Focus voice louder" or "Focus voice only" under **Voice,
-   measures and practising**, then under **Practice file** the format **WAV
-   (audio)** or **MIDI** and **Make practice file**. The file covers the
-   shown measures; it is made in your browser, and every practice file is
-   recorded in the audit log of the music archive.
+   voice and **Mine louder**, **Only mine** or **Without mine** under
+   **Voice, measures and practising**, then under **Practice file** the
+   format **WAV (audio)** or **MIDI** and **Make practice file**. The file
+   covers the shown measures; it is made in your browser. Every practice
+   file is recorded in the audit log of the music archive, for choir members
+   only with the copy and the format, without account, name, voice,
+   measures or tempo.
 
 Your browser remembers the tempo, **Transpose**, **Metronome**, the
 **Mixer** and the passages of each piece, also for a new link to the same
@@ -2132,7 +2205,8 @@ install: it works in the browser.
    yourself all work; **Practice file** needs a network.
 4. Each start with a network checks the pieces: expired or revoked links
    disappear from the device. After 30 days without a network the pieces
-   are locked until the page is opened once with one.
+   pause (**Paused without a network**) until the page is opened once with
+   one; then they work again at once.
 5. **Without a network**, at the bottom of the page, shows how many pieces
    are available and the space used. Cantoria keeps them in this browser on
    this device; another browser does not see them. **Delete everything on

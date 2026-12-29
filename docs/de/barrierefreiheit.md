@@ -66,7 +66,7 @@ Was die App tut:
 - **Mikrofon und Aufnahme** brauchen die Erlaubnis des Browsers. Die
   Aufnahme ist eine Tondatei, die sich nur anhören lässt; eine Abschrift
   gibt es nicht.
-- **Ohne Netz** stehen manche Zustände (verfügbar, gesperrt, abgeglichen)
+- **Ohne Netz** stehen manche Zustände (verfügbar, ohne Netz pausiert, abgeglichen)
   als Text da und werden angesagt, sie sind aber noch nicht mit
   Screenreadern auf Handys ausprobiert.
 - Die **Bühnenansicht** (in der Konzertmappe und unter „Mit mir geteilt“)

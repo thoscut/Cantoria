@@ -139,6 +139,15 @@ try {
 	$rights->confirm($versionId, $uid, 'public_domain', 'Composer died 1827', 'GND entry');
 	$check('confirmed public domain is allowed', $refusal($versionId, $request($public->getId(), ['voice' => null, 'mode' => 'all'])) === null);
 
+	// A copy of the kind "Preservation copy" of that free, confirmed and unmarked version: the copy alone decides (T6)
+	$catalog->update('copy', $public->getId(), ['kind' => 'preservation_copy'], $uid, 'integration test');
+	$check('the version itself is not marked', $versions->find($versionId)->getPreservationCopy() !== true);
+	$before = count($entries($versionId));
+	$reason = $refusal($versionId, $request($public->getId(), ['voice' => null, 'mode' => 'all']));
+	$check('a copy of the kind preservation copy is refused at a free version', $reason === 'Internal preservation copy: no playback.', (string)$reason);
+	$check('nothing recorded for it', count($entries($versionId)) === $before);
+	$catalog->update('copy', $public->getId(), ['kind' => $public->getKind()], $uid, 'integration test');
+
 	// Roles: the read-only role may play, but makes no files
 	$roles->setGroups(Roles::LIBRARIAN, []);
 	if ($roles->hasAnyRole($uid, [Roles::CONDUCTOR])) {

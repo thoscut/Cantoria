@@ -201,9 +201,10 @@ figures to expect.
 
 ## Installation
 
-- **From the Nextcloud App Store** (from version 0.18.0): Apps →
-  search "Cantoria" → Download and enable. This is the way for managed
-  instances without shell access.
+- **From the Nextcloud App Store:** coming to the app store; until then
+  from the release archive (below). Once listed: Apps → search "Cantoria"
+  → Download and enable, the way for managed instances without shell
+  access.
 - **Manually from a release archive:** download `cantoria-<version>.tar.gz`
   from the [releases](https://github.com/thoscut/Cantoria/releases),
   unpack it into the `apps` (or `custom_apps`)
@@ -270,7 +271,11 @@ instances can also use `occ cantoria:setup`.
   user's own view of Nextcloud and never changes, moves or deletes a file; it
   only writes exports of the catalog into its own sub folder
   `_cantoria-app`, and backups and annual snapshots into a backup folder
-  outside the archive folder.
+  outside the archive folder. Exceptions, only with their modules: a small
+  correction of a MusicXML file is saved as a new file next to the old one,
+  which stays unchanged; the folders for the print station and the choir
+  system get the files the app writes there, and the app replaces or
+  removes only files it wrote itself.
 - **Server-side checks.** Every request checks the caller's role. The only
   pages without login are a public link and the public repertoire page, and
   only while their modules are switched on (they start off); they are
@@ -297,15 +302,15 @@ voice in the score has bolder note heads and stems. The app is built for keyboar
 screen reader use, and the notation has alternatives: a text reference, a text
 description of the excerpt, announced bar numbers and playback.
 
-Before the first release, an end-to-end acceptance test in Nextcloud 33
-covered all roles with axe-core, keyboard-only operation, 320 px width, 200 %
-zoom, increased text spacing and a catalog of 2,000 copies; the
-[changelog](CHANGELOG.md) lists what was found and fixed. The views added
-since then (settings page, sharing, public pages, folder book, revisions,
-annual snapshots) were checked again in Nextcloud 33 with axe-core in the
-light and the dark theme. This is a self-check, not a formal audit; the
-known limitations are in the [accessibility statement](docs/accessibility.md).
-Please report barriers as issues.
+An automated check with axe-core and keyboard paths ran in a Nextcloud 33
+test instance with the demo data, in the light and the dark theme, also at
+320 px width, 200 % zoom and with increased text spacing; the
+[changelog](CHANGELOG.md) lists what was found and fixed. The app has not
+yet been tested by choirs, on phones and tablets or with a screen reader;
+the [device check](docs/device-check.md) is the list for that. This is a
+self-check, not a formal audit; the known limitations are in the
+[accessibility statement](docs/accessibility.md). Please report barriers as
+issues.
 
 ## Translations
 
@@ -341,6 +346,8 @@ or add a language.
   description [openapi.json](openapi.json), and the
   [MCP server](tools/mcp/README.md) for agents
 - [Tests](tests/README.md): unit and integration tests
+- [Device check](docs/device-check.md): a checklist to print for testing on
+  phones, tablets and with a screen reader
 - [Releasing](docs/release.md): signing and publishing in the App Store
 - [Roadmap](ROADMAP.md) (German): principles and milestones
 - [Changelog](CHANGELOG.md)

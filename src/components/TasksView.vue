@@ -159,7 +159,7 @@ function showAll(): void {
 				:name="t('cantoria', 'No tasks')"
 				:description="hiddenByFilters
 					? t('cantoria', 'No task matches the filters.')
-					: t('cantoria', 'New questions and tasks are created in the sidebar of a copy (tab Queries) or in the score view.')">
+					: t('cantoria', 'New questions and tasks are created in the sidebar of a copy (tab Tasks) or in the score view.')">
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiClipboardCheckOutline" />
 				</template>

@@ -12,6 +12,11 @@ Cantoria. The [user guide](user-guide.md) describes everything in detail, the
 > the informal and the formal form of address; you choose it with the
 > language in your personal Nextcloud settings.
 
+The words the app uses in a fixed sense (work, version, copy, shelf mark,
+rights status, release, valid version, internal preservation copy) are
+explained in the user guide under [Terms](user-guide.md#terms). In the app,
+a small **?** next to the word opens a short explanation.
+
 > [!TIP]
 > The app opens files only with the rights of your own account. If it says
 > *"The file lies in a folder that is not shared with your account"*, ask
@@ -20,56 +25,11 @@ Cantoria. The [user guide](user-guide.md) describes everything in detail, the
 
 **Contents**
 
-- [Terms](#terms)
 - [Finding your way](#finding-your-way)
 - [For music librarians](#for-music-librarians)
 - [For conductors](#for-conductors)
 - [Common problems](#common-problems)
 - [More](#more)
-
-## Terms
-
-Next to these terms the app shows a small **?**. It opens a short
-explanation with a link into the [user guide](user-guide.md#terms); Escape
-closes it again.
-
-### Work, version and copy
-
-The **work** is the piece itself, with title and composer. A **version** is
-an edition or arrangement of the work; the rights belong to the version, not
-to the work. A **copy** is a printed or digital copy of a version with a
-shelf mark of its own.
-
-### Shelf mark
-
-The shelf mark is the number of the archive binder and the number in the
-binder, for example `5-12`. The file names in the archive folder start with
-the shelf mark; that is how the file sync assigns each file to its copy.
-
-### Rights status and confirmation
-
-The rights status of a version is "public domain", "protected" or "open".
-The app suggests a status from the data (for example from the life dates),
-and the music librarian confirms it with a reason and evidence. Only a
-confirmed status counts for releases; the app is no legal advice.
-
-### Release
-
-A release says whether a version may be passed on in a certain way: in the
-singers' portal, at the print station or as a publication. It follows from
-the confirmed rights or a valid license and never applies to internal
-preservation copies.
-
-### Valid version
-
-The valid version is the version the choir sings. There is at most one per
-work, and only the conductor chooses it. It says nothing about the rights.
-
-### Internal preservation copy
-
-An internal preservation copy is kept for the archive only, for example the
-scan of a protected print. It is never passed on, played or exported; only
-music librarians and conductors see it.
 
 ## Finding your way
 
@@ -96,15 +56,45 @@ archive binder.
    whether they are open; when filters are active there, the button shows
    how many.
 4. Click a row. The sidebar shows the tabs **Details**, **Rights**,
-   **Queries**, **Files** (each file with its folder and a symbol for its
+   **Tasks**, **Files** (each file with its folder and a symbol for its
    kind) and **History** (the log of all changes).
 
 The rights badge always shows text and a symbol: "public domain", "public
 domain (recommendation, unconfirmed)", "protected", "open" or "Internal
 preservation copy – do not share". A **?** next to a term explains it
-briefly (see [Terms](#terms)).
+briefly (see [Terms](user-guide.md#terms)).
 
 ## For music librarians
+
+### Your first week
+
+This is how your existing catalog gets into the app. Plan a few evenings;
+none of it changes or deletes a file.
+
+1. **Import the list:** at the bottom of the navigation, **Archive
+   management** → **Import catalog**. Download the **Template (CSV)** or
+   **Template (ODS)** there, copy your list into it and choose it with
+   **Choose file …**. The app does a dry run first and stores nothing yet.
+   Only when the report is right, choose **Import now**. Without a list,
+   start with [Recording an accession](#recording-an-accession).
+2. **Check the file names:** every file in the archive folder must start
+   with the shelf mark of its copy, for example `5-12 Evening song.pdf` for
+   copy 12 in binder 5. Rename a file without a shelf mark at the start, or
+   link it on its own: open the copy, tab **Files**, **Link a file …**.
+3. **File sync:** **Archive management** → **Run file sync**. The report
+   counts the files it could not link to a copy and the copies without a
+   file. Many files that could not be assigned almost always mean: the
+   names do not start with the shelf mark. That is no fault of the app;
+   rename them and run the sync again.
+4. **Confirm the first ten pieces:** take the pieces the choir is singing
+   now and confirm their rights (see [Confirming rights](#confirming-rights)).
+   The rest can wait.
+5. **What comes next:** for confirmed pieces the conductor can play the
+   score, make practice files and, where switched on, share with the choir.
+   From now on the start page **Due** shows you what is next.
+
+More on the import is in the
+[administration guide](admin-guide.md#4-first-import).
 
 ### Confirming rights
 
@@ -117,11 +107,8 @@ An imported rights status stays a recommendation until you confirm it.
 3. Enter the **Reason** and the **Evidence**, for example "Everyone involved
    died more than 70 years ago" and "Life dates from the person register".
    Both are required.
-4. Before you save, the dialog says what becomes possible, depending on the
-   modules switched on: singers' portal and print station, practice files,
-   sharing with choir members and, once the version is released for
-   publication, public links. For "protected" it says that releases then
-   need a valid license.
+4. Before you save, the dialog says what becomes possible; for
+   "protected", that releases then need a valid license.
 5. Choose **Confirm**. Your name and the date are recorded.
 
 If you are unsure: **When in doubt: set to open**.
@@ -136,10 +123,6 @@ If you are unsure: **When in doubt: set to open**.
 2. Correct the catalog or the file if needed.
 3. At the task choose **Close**, then **Applied** or **Discarded**, and then
    **Close the task**.
-
-When **Tasks** or the **Inbox** are empty, they show you the next step: you
-add tasks in the sidebar of a copy (tab **Queries**); the inbox explains
-where proposals come from and leads to the start page.
 
 ### Recording an accession
 
@@ -188,15 +171,17 @@ opens the catalog with the matching filter.
 ![The score viewer with measures 1 to 8 of the TTBB setting of copy 2-1: the fields "From measure" and "To measure", the switch "Loop", the focus voice Tenor II, the opened section "This passage" and the notation, in which the notes of Tenor II are drawn in colour.](screenshots/score-excerpt.png)
 
 1. Choose **Score** in the sidebar.
-2. Enter **From measure** and **To measure** and choose **Show**. The
-   printed measure numbers apply; the pickup is measure 0.
-3. Choose the **Focus voice**. It appears in colour with bolder note heads,
-   the other voices lighter.
+2. Open **Voice, measures and practising**. Under **Measures and tempo**,
+   enter **From measure** and **To measure** and choose **Show measures**.
+   The printed measure numbers apply; the pickup is measure 0.
+3. Under **My voice**, choose the **Focus voice**. It appears in colour with
+   bolder note heads, the other voices lighter.
 4. Under **Voices during playback** choose **All equal**, **Focus voice
-   louder** or **Focus voice only**, and then **Play**. The space bar plays
-   and pauses. **Tempo, volume and practising** opens the sliders, the
-   switches for repeats and scrolling along and the tools for practising
-   (starting notes, metronome, pitch, mixer).
+   louder**, **Focus voice only** or **Without focus voice**, and then
+   **Play**. The space bar plays and pauses. **Measures and tempo** also
+   holds the tempo, the count-in and the switches for repeats and scrolling
+   along; **More for practising** opens the tools for practising (starting
+   tones, metronome, transposing, mixer, lyrics, pitch, recording yourself).
 5. Under **This passage** you copy a text reference, create an internal
    link or add a query about the measures shown.
 
@@ -205,11 +190,12 @@ license for practice audio, never for internal preservation copies.
 
 #### Practising a passage in a loop
 
-1. Enter the passage in **From measure** and **To measure**.
-2. Switch on **Loop** next to them. The passage is shown and played again
+1. Under **Voice, measures and practising**, enter the passage in **From
+   measure** and **To measure**.
+2. Switch on **Loop** below them. The passage is shown and played again
    and again until you choose **Pause** or **Stop**.
-3. Under **Tempo, volume and practising** choose a **Count-in** of 1 or 2
-   bars. Your browser remembers the choice.
+3. The **Count-in** is 1 bar at first; you can choose **Off** or **2 bars**.
+   Your browser remembers the choice.
 
 A click on a note starts the playback there. With the keyboard, the left
 and right arrow keys move to the previous or next measure in the score, and
@@ -219,8 +205,8 @@ the space bar plays.
 
 ![The dialog "Practice files": measures, tempo, repeats and length taken from the score view, the choice between one file and a ZIP archive with every voice and a tutti, the voice, the format WAV or MIDI, the file name and the estimated size.](screenshots/practice-audio-dialog.png)
 
-1. Set measures, tempo and repeats in the score view (tempo and repeats
-   under **Tempo, volume and practising**).
+1. Set measures, tempo and repeats in the score view under **Voice,
+   measures and practising**.
 2. Choose **Practice files …**.
 3. Choose **One file** or **Every voice and a tutti (ZIP)** and the format
    **WAV (audio)** or **MIDI (one track per voice)**.
@@ -299,7 +285,7 @@ your group; read access is enough. Then reload the page.
 
 Check the spelling; a shelf mark must be complete (`2-1`, not `2-`). Look
 whether a filter is still active under **More filters**, for example the
-status: withdrawn, missing and lent copies appear only with their status or
+status: retired, missing and lent copies appear only with their status or
 with **All statuses**. **Reset search and filters** removes all filters.
 
 ### Playback or practice files are not offered

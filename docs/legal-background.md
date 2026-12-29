@@ -122,7 +122,11 @@ or there are more copies than it allows. It blocks nothing.
 - **Publishers** grant the rights to copy sheet music. The **VG
   Musikedition** manages part of these rights and makes, for example,
   blanket agreements with churches and associations. Ask your choir
-  association whether such an agreement covers you.
+  association whether such an agreement covers you. The app does not yet
+  record a blanket or framework agreement as a whole. Check which versions
+  it covers and record it there as a license; until then the warning
+  "Photocopies without a license" can also appear for pieces that are
+  covered.
 - **GEMA** grants the rights for performances (concerts; hence the
   programme list) and recordings. A GEMA license for a concert allows no
   copies of the music.
@@ -266,7 +270,7 @@ device.
 
 - Each start with a network checks the kept pieces with the server: what is
   no longer shared or may no longer be kept disappears from the device.
-  After 30 days without a network the pieces are locked until the page is
+  After 30 days without a network the pieces pause until the page is
   opened once with one.
 - A license that ends therefore reaches the devices only at their next
   check with a network. If a license demands deletion on a fixed day, tell

@@ -109,6 +109,22 @@ onMounted(() => {
 	}
 })
 
+// A link for the choir does not take over the voice the conductor listened
+// to: each member hears their own (review of 29 December 2026, PD1)
+watch(circle, (value) => {
+	if (value === 'members' && props.prefill?.voice && draft.voice === props.prefill.voice) {
+		draft.voice = ''
+	}
+})
+
+/** What the choir members hear when they open the link (review of 29 December 2026, PD13) */
+const voiceHeard = computed(() => {
+	const voice = draft.voice.trim()
+	return voice === ''
+		? t('cantoria', 'Each choir member hears their own voice louder, the one they chose last; on the first visit all voices play equally.')
+		: t('cantoria', 'All choir members hear {voice} louder.', { voice })
+})
+
 /** What the server says about the chosen circle; null for internal links. */
 const option = computed<CircleOption | null>(() => (circle.value === 'internal' ? null : options.value?.[circle.value] ?? null))
 
@@ -379,7 +395,9 @@ async function copyLink(): Promise<void> {
 			{{ t('cantoria', 'All pages of the piece, with repeats and jumps as in the score.') }}
 		</p>
 		<div class="link-dialog__row">
-			<NcTextField v-model="draft.voice" :label="t('cantoria', 'Voice')" />
+			<NcTextField v-model="draft.voice"
+				:label="t('cantoria', 'Voice')"
+				:helper-text="circle === 'members' ? t('cantoria', 'Leave empty: each choir member hears their own voice. Fill in only for an excerpt of one voice.') : ''" />
 			<NcTextField v-model="draft.verse"
 				type="number"
 				min="1"
@@ -439,6 +457,9 @@ async function copyLink(): Promise<void> {
 					<dd>{{ row.value }}</dd>
 				</div>
 			</dl>
+			<p v-if="circle === 'members'" class="link-dialog__preview-voice">
+				{{ voiceHeard }}
+			</p>
 		</section>
 	</ActionDialog>
 
@@ -503,6 +524,10 @@ async function copyLink(): Promise<void> {
 	margin: 0 0 var(--default-grid-baseline);
 	font-size: 1em;
 	font-weight: bold;
+}
+
+.link-dialog__preview-voice {
+	margin: var(--default-grid-baseline) 0 0;
 }
 
 .link-dialog__preview-list {

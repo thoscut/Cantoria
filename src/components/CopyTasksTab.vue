@@ -62,7 +62,7 @@ function onCreated(): void {
 		<section v-if="isModuleActive('tasks')" aria-labelledby="copy-tasks-heading">
 			<div class="copy-tasks__head">
 				<h3 id="copy-tasks-heading">
-					{{ t('cantoria', 'Questions and tasks') }}
+					{{ t('cantoria', 'Tasks') }}
 				</h3>
 				<NcButton v-if="canCreateTasks" @click="taskDialogOpen = true">
 					<template #icon>

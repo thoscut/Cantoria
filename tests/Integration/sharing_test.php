@@ -297,15 +297,15 @@ try {
 	$exports = array_values(array_filter(Server::get(AuditEntryMapper::class)->findForObjects([['version', $public->getVersionId()]], 50),
 		fn (AuditEntry $e): bool => $e->getAction() === PracticeAudioService::ACTION));
 	$details = json_decode((string)(($exports[0] ?? null)?->getNewValue() ?? ''), true);
-	$check('practice audio of a choir member is recorded with the measures of the link and the role, without account or name', is_array($details)
-		&& $details['measures'] === '2-4' && ($exports[0] ?? null)?->getRoles() === Roles::MEMBER && ($exports[0] ?? null)?->getUserId() === null
+	$check('practice audio of a choir member is recorded with copy, format and the role only, without account, name, voice or measures', is_array($details)
+		&& array_keys($details) === ['copy', 'format'] && ($exports[0] ?? null)?->getRoles() === Roles::MEMBER && ($exports[0] ?? null)?->getUserId() === null
 		&& ($exports[0] ?? null)?->getUserName() === null, (string)(($exports[0] ?? null)?->getNewValue() ?? ''));
 	$practiceAudio->authorizeForMember($wholeLink->issuedToken(), ['voice' => 'Alto', 'mode' => 'focus', 'format' => 'midi', 'measure_from' => '1',
 		'measure_to' => '16'], $memberUid);
 	$wholeExports = array_filter(Server::get(AuditEntryMapper::class)->findForObjects([['version', $public->getVersionId()]], 50),
 		fn (AuditEntry $e): bool => $e->getAction() === PracticeAudioService::ACTION
-			&& (json_decode((string)$e->getNewValue(), true)['measures'] ?? null) === '1-16');
-	$check('practice audio of the whole piece is recorded with the measures of the file', count($wholeExports) === 1);
+			&& (json_decode((string)$e->getNewValue(), true)['format'] ?? null) === 'midi');
+	$check('practice audio of the whole piece is recorded the same', count($wholeExports) === 1);
 	$modules->change([Modules::MEMBER_PRACTICE_AUDIO => false]);
 	$check('practice audio for choir members switched off: not offered', ($shared->forMember($memberUid)[0]['canExportAudio'] ?? true) === false);
 

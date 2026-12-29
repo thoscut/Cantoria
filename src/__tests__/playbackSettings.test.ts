@@ -62,6 +62,20 @@ function props(canPlay = true) {
 describe('PlaybackSettings', () => {
 	beforeEach(() => localStorage.clear())
 
+	it('says "My voice" on the page of a singer, and keeps the words of the archive there (review of 29 December 2026, D4, PD11)', () => {
+		const singer = mount(PlaybackSettings, { props: { ...props(), singer: true } })
+		const labels = singer.findAll('.playback-settings__section')[0].text()
+		expect(labels).toContain('Mine louder')
+		expect(labels).toContain('Only mine')
+		expect(labels).toContain('Without mine')
+		expect(labels).toContain('Choose your voice: then you hear it louder or alone, or you sing it yourself.')
+		// how the voice sounds is chosen with the voice
+		expect(labels).toContain('Sung voice (vowels of the lyrics)')
+		const archive = mount(PlaybackSettings, { props: props() })
+		expect(archive.text()).toContain('Focus voice louder')
+		expect(archive.text()).toContain('Choose a focus voice to hear it louder, alone or without it.')
+	})
+
 	it('has three sections under headings of the same kind', () => {
 		const wrapper = mount(PlaybackSettings, { props: props() })
 		const headings = wrapper.findAll('h3')

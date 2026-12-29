@@ -254,6 +254,21 @@ describe('usePlayback', () => {
 		sungVoice.value = !sungVoice.value
 	})
 
+	it('makes a voice chosen in any way louder, and keeps "alone" and "without" (review of 29 December 2026, T11)', () => {
+		const { playback, focusKey } = setup()
+		focusKey.value = 'S'
+		expect(playback.mode.value).toBe('focus')
+		playback.mode.value = 'without'
+		focusKey.value = 'A'
+		expect(playback.mode.value).toBe('without')
+		// a view that sets a remembered way of playing after the voice keeps it
+		focusKey.value = ''
+		playback.mode.value = 'all'
+		focusKey.value = 'S'
+		playback.mode.value = 'all'
+		expect(playback.mode.value).toBe('all')
+	})
+
 	it('builds the timeline anew for another key or without repeats, and stops for it', async () => {
 		const { playback, messages } = setup()
 		await playback.togglePlay()

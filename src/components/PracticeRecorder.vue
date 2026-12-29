@@ -17,6 +17,7 @@ import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { fileNamePart } from '../score/practice.ts'
+import DiscardRecording from '../sharing/DiscardRecording.vue'
 import { problemOf, recordingExtension, recordingProblem, SelfRecorder } from '../score/recording.ts'
 
 const props = defineProps<{
@@ -53,6 +54,10 @@ const recording = shallowRef<{ url: string, type: string, from: number } | null>
 const audio = ref<HTMLAudioElement | null>(null)
 /** The recording plays together with the accompaniment */
 const together = ref(false)
+/** "Save recording" was used for the shown recording */
+const saved = ref(false)
+/** "Record again" waits for an answer: the recording is not saved (P10) */
+const confirmAgain = ref(false)
 const recorder = new SelfRecorder()
 /** Where the running recording started, seconds of the timeline */
 let startedAt = 0
@@ -70,6 +75,20 @@ function forget(): void {
 		URL.revokeObjectURL(recording.value.url)
 		recording.value = null
 	}
+}
+
+/** "Record again" asks first while the last recording is not saved (review of 29 December 2026, P10) */
+function askRecord(): void {
+	if (recording.value && !saved.value) {
+		confirmAgain.value = true
+		return
+	}
+	record()
+}
+
+function recordAgain(): void {
+	confirmAgain.value = false
+	record()
 }
 
 async function record(): Promise<void> {
@@ -102,6 +121,7 @@ async function finish(): Promise<void> {
 	const blob = await recorder.stop()
 	if (blob) {
 		recording.value = { url: URL.createObjectURL(blob), type: blob.type, from: startedAt }
+		saved.value = false
 		state.value = 'ready'
 		emit('announce', t('cantoria', 'Recording finished. You can listen to it now.'))
 	} else {
@@ -163,7 +183,7 @@ onBeforeUnmount(() => {
 		<div class="practice-recorder__row">
 			<NcButton v-if="state !== 'recording'"
 				:disabled="playing || state === 'starting'"
-				@click="record">
+				@click="askRecord">
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiMicrophone" />
 				</template>
@@ -197,7 +217,10 @@ onBeforeUnmount(() => {
 					</template>
 					{{ t('cantoria', 'Listen with the accompaniment') }}
 				</NcButton>
-				<NcButton variant="tertiary" :href="recording.url" :download="fileName()">
+				<NcButton variant="tertiary"
+					:href="recording.url"
+					:download="fileName()"
+					@click="saved = true">
 					<template #icon>
 						<NcIconSvgWrapper :path="mdiContentSaveOutline" />
 					</template>
@@ -212,12 +235,18 @@ onBeforeUnmount(() => {
 			</div>
 		</template>
 		<p class="practice-recorder__hint">
-			{{ t('cantoria', 'The playback starts with the recording. The recording stays in this browser until you leave the piece; save it to keep it. Use headphones.') }}
+			{{ t('cantoria', 'The playback starts with the recording. The recording stays in this browser until you leave the piece; save it to keep it.') }}
+			<!-- review of 29 December 2026, PD10: closed headphones make one sing louder and pressed -->
+			{{ t('cantoria', 'Use headphones and leave one ear free, so that you hear yourself.') }}
 		</p>
-		<!-- review of 4 December 2026, P6 and P12: what "Record" does to the last take, and a word against the shock of the own voice -->
+		<!-- review of 4 December 2026, P12, and 29 December 2026, P10: a word against the shock of the own voice, and one thing to listen for -->
 		<p class="practice-recorder__hint">
-			{{ t('cantoria', 'A new recording replaces the last one. Your own voice sounds strange in a recording to almost everyone; that is normal.') }}
+			{{ t('cantoria', 'Your own voice sounds strange in a recording to almost everyone. Listen for one thing, such as the entries or the words.') }}
 		</p>
+		<DiscardRecording v-if="confirmAgain"
+			again
+			@discard="recordAgain"
+			@stay="confirmAgain = false" />
 	</div>
 </template>
 

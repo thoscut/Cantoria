@@ -28,11 +28,14 @@ export const TRANSPOSE_MAX = 6
  * @param base - gain per voice member key from the mode (player.voiceGains)
  * @param voices - voices of the score
  * @param mix - level per voice in percent
+ * @param heard - key of the own voice while it is to be heard alone or
+ *   louder: the mixer does not turn it down, or "alone" would be silent
+ *   (review of 29 December 2026, PD5)
  */
-export function mixedGains(base: (voice: string) => number, voices: Voice[], mix: Mix): (voice: string) => number {
+export function mixedGains(base: (voice: string) => number, voices: Voice[], mix: Mix, heard: string | null = null): (voice: string) => number {
 	const levels = new Map<string, number>()
 	for (const voice of voices) {
-		const level = Math.max(0, Math.min(100, mix[voice.key] ?? 100)) / 100
+		const level = voice.key === heard ? 1 : Math.max(0, Math.min(100, mix[voice.key] ?? 100)) / 100
 		for (const member of voice.members) {
 			levels.set(memberKey(member.staff, member.layer), level)
 		}
@@ -41,6 +44,17 @@ export function mixedGains(base: (voice: string) => number, voices: Voice[], mix
 		return base
 	}
 	return (voice: string) => base(voice) * (levels.get(voice) ?? 1)
+}
+
+/**
+ * The own voice while it is to be heard alone or louder: the mixer does not
+ * turn it down (PD5).
+ *
+ * @param voice - the focus voice
+ * @param mode - the way of playing
+ */
+export function heardVoice(voice: Voice | null, mode: string): string | null {
+	return voice && (mode === 'solo' || mode === 'focus') ? voice.key : null
 }
 
 /**

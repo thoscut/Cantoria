@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Cantoria\Tests\Unit\Service;
 
+use OCA\Cantoria\Db\Copy;
 use OCA\Cantoria\Db\License;
 use OCA\Cantoria\Db\LicenseMapper;
 use OCA\Cantoria\Db\WorkVersion;
@@ -218,6 +219,24 @@ final class RightsPolicyTest extends TestCase {
 	public function testPracticeAudioDenial(array $userRoles, array $values, array $licenseSpecs, ?string $denial): void {
 		$licenses = array_map(fn (array $spec): License => self::license($spec[0], $spec[1] ?? null, $spec[2] ?? null), $licenseSpecs);
 		self::assertSame($denial, $this->practicePolicy($userRoles, $licenses)->practiceAudioDenial(self::version($values), self::UID));
+	}
+
+	/**
+	 * A free, confirmed version with a copy of the kind "Preservation copy":
+	 * the copy alone decides (Guideline 2; review of 29 December 2026, T6).
+	 */
+	public function testACopyOfTheKindPreservationCopyIsNeverPlayedOrMadeIntoPracticeAudio(): void {
+		$version = self::version(['rights_status' => 'public_domain', 'confirmed_at' => '2026-01-01']);
+		$copy = new Copy();
+		$copy->setKind(RightsPolicy::PRESERVATION_COPY_KIND);
+		$singing = new Copy();
+		$singing->setKind('original');
+		$policy = $this->practicePolicy([Roles::LIBRARIAN], [self::license('portal,practice_audio')]);
+		self::assertSame(self::PRESERVATION_PLAY, $policy->practiceAudioDenial($version, self::UID, $copy));
+		self::assertNull($policy->practiceAudioDenial($version, self::UID, $singing), 'another copy of the same version');
+		self::assertSame(self::MEMBER_PRESERVATION, $policy->memberPracticeAudioDenial($version, self::TODAY, $copy));
+		self::assertSame(self::MEMBER_PRESERVATION, $policy->memberPlayDenial($version, self::TODAY, $copy));
+		self::assertNull($policy->memberPlayDenial($version, self::TODAY, $singing));
 	}
 
 	public function testPracticeAudioNeedsMoreThanPlayback(): void {
@@ -636,7 +655,8 @@ final class RightsPolicyTest extends TestCase {
 		self::assertSame(self::PUBLIC_NO_DOWNLOAD, $build(ProtectionTerm::PROTECTED, [self::license('online_publication')])->publicScanDenial($confirmed, self::TODAY),
 			'the scan then needs its own license');
 		self::assertNull($build(ProtectionTerm::PROTECTED, [])->memberViewDenial($confirmed, self::TODAY), 'choir members are not concerned');
-		self::assertNotNull($build(ProtectionTerm::PROTECTED, [])->bookletLyricsDenial($confirmed, self::TODAY), 'the booklet is a publication too (X1)');
+		self::assertSame('Rights conflict: confirmed as public domain, but protected by the persons recorded now. The lyrics are not printed until the catalog librarian checks the tab "Rights".',
+			$build(ProtectionTerm::PROTECTED, [])->bookletLyricsDenial($confirmed, self::TODAY), 'the booklet is a publication too (X1), with the reason of the conflict (T7)');
 		self::assertNull($build(ProtectionTerm::PROTECTED, [self::license('publication')])->bookletLyricsDenial($confirmed, self::TODAY));
 		self::assertNull($build(ProtectionTerm::FREE, [])->bookletLyricsDenial($confirmed, self::TODAY));
 		// playback follows the publishing: under a conflict only a license for online playback carries it (R B15)

@@ -170,11 +170,13 @@ export function metronomeClicks(model: Pick<ScoreModel, 'timing' | 'signatures' 
 }
 
 /**
- * The count-in chosen last in this browser.
+ * The count-in chosen last in this browser; one bar until another is
+ * chosen, because entries are the most frequent faults (review of
+ * 29 December 2026, PD9).
  */
 export function storedCountIn(): CountInBars {
 	const value = readStored(STORAGE_KEY)
-	return value === '1' ? 1 : (value === '2' ? 2 : 0)
+	return value === '0' ? 0 : (value === '2' ? 2 : 1)
 }
 
 /**

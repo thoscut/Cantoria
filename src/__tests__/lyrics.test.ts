@@ -85,13 +85,18 @@ describe('lyrics along the playback', () => {
 })
 
 describe('learning the lyrics', () => {
-	it('hides more letters step by step and keeps the first letter of a word', () => {
+	it('goes from reading to recalling: whole text, every second word, first letters, no text (review of 29 December 2026, PD6)', () => {
 		expect(maskSyllable('Abendrot', 0, true)).toBe('Abendrot')
-		expect(maskSyllable('Abendrot', 1, true)).toBe('Abe_dr_t')
-		expect(maskSyllable('Abendrot', 2, true)).toBe('A_e__r__')
-		expect(maskSyllable('Abendrot', 3, true)).toBe('A_______')
-		expect(maskSyllable('gen,', 3, false)).toBe('___,')
-		expect(maskSyllable('gen', 1, false)).toBe('ge_')
+		// every second word is missing, always the same ones
+		expect(maskSyllable('Abendrot', 1, true, 0)).toBe('Abendrot')
+		expect(maskSyllable('Abendrot,', 1, true, 1)).toBe('________,')
+		expect(maskSyllable('gen', 1, false, 3)).toBe('___')
+		// the first letter of each word
+		expect(maskSyllable('Abendrot', 2, true, 1)).toBe('A_______')
+		expect(maskSyllable('gen,', 2, false)).toBe('___,')
+		// no text: a mark per syllable in the rhythm
+		expect(maskSyllable('Abendrot,', 3, true)).toBe('_')
+		expect(maskSyllable('gen', 3, false)).toBe('_')
 	})
 })
 

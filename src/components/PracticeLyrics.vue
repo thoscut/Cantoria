@@ -6,7 +6,7 @@
 /**
  * Reading the lyrics along (milestone 0.14): the line of the voice that is
  * sung now, large, the sung syllable marked, the next line below; and a
- * learning mode that hides letters step by step (score/lyrics.ts). The
+ * learning mode that hides the text step by step (score/lyrics.ts). The
  * viewer shows the choices in its settings and the text in the bar that
  * stays at the top, so the text stays in view while the score scrolls.
  */
@@ -60,9 +60,22 @@ function shownLine(line: LyricSyllable[] | undefined): Shown[] {
 	return line.map((syllable) => {
 		const index = props.syllables.indexOf(syllable)
 		const wordStart = index <= 0 || props.syllables[index - 1].wordEnd
-		return { text: maskSyllable(syllable.text, Number(step.value), wordStart), sung: syllable === sung, space: syllable.wordEnd }
+		const text = maskSyllable(syllable.text, Number(step.value), wordStart, words.value[index])
+		// without text a mark per syllable, apart from each other
+		return { text, sung: syllable === sung, space: syllable.wordEnd || step.value === '3' }
 	})
 }
+
+/** The number of the word of each syllable, for "every second word missing" */
+const words = computed(() => {
+	let word = -1
+	return props.syllables.map((syllable, index) => {
+		if (index === 0 || props.syllables[index - 1].wordEnd) {
+			word++
+		}
+		return word
+	})
+})
 
 const now = computed(() => shownLine(lines.value[lineIndex.value]))
 const next = computed(() => shownLine(lines.value[lineIndex.value + 1]))
@@ -75,10 +88,10 @@ const next = computed(() => shownLine(lines.value[lineIndex.value + 1]))
 				{{ t('cantoria', 'Read the lyrics along ({voice})', { voice: voiceLabel }) }}
 			</NcCheckboxRadioSwitch>
 			<NcRadioGroup v-if="shown" v-model="step" :label="t('cantoria', 'Learn the lyrics')">
-				<NcRadioGroupButton value="0" :label="t('cantoria', 'All letters')" />
-				<NcRadioGroupButton value="1" :label="t('cantoria', 'Some hidden')" />
-				<NcRadioGroupButton value="2" :label="t('cantoria', 'Most hidden')" />
-				<NcRadioGroupButton value="3" :label="t('cantoria', 'First letters')" />
+				<NcRadioGroupButton value="0" :label="t('cantoria', 'Whole text')" />
+				<NcRadioGroupButton value="1" :label="t('cantoria', 'Every second word missing')" />
+				<NcRadioGroupButton value="2" :label="t('cantoria', 'First letters')" />
+				<NcRadioGroupButton value="3" :label="t('cantoria', 'No text')" />
 			</NcRadioGroup>
 		</div>
 		<!-- Not a live region: the screen reader reads the lyrics when the person goes there -->

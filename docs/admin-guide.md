@@ -103,8 +103,9 @@ tools. Steps 5 and 6 need the catalog role. To try the app first, use the
 
 ### From the App Store
 
-Apps → search "Cantoria" → **Download and enable** (from version 0.18.0).
-This is the only way on managed instances without shell access.
+Coming to the app store; until then from the release archive (below). Once
+listed: Apps → search "Cantoria" → **Download and enable**. This is the only
+way on managed instances without shell access.
 
 ### From a release archive
 
@@ -242,8 +243,12 @@ who uses it, so everybody only sees files they may see anyway. Background
 jobs (weekly backup, checksums) read through the account that chose the
 folder. The app never changes, moves or deletes files; it only writes into
 its own subfolder `_cantoria-app`, for exports of the catalog, and into
-the backup folder outside the archive folder (section 5). Everyone who can
-open the archive folder can read `_cantoria-app`, so its exports contain no
+the backup folder outside the archive folder (section 5). One exception
+writes into the archive folder, only with its module: a small correction
+of a MusicXML file (module "Small corrections") is saved as a new file next
+to the old one, which stays unchanged. The folders for the print station
+and the choir system (sections 16 and 17) lie outside the archive folder.
+Everyone who can open the archive folder can read `_cantoria-app`, so its exports contain no
 accounts and no internal preservation copies. Only an
 administrator sets or changes the archive folder: background jobs and
 backups run as the account that set it.
@@ -782,11 +787,12 @@ What the app stores about people:
   in the app; the name stays as long as a version needs it for the rights.
 - **Choir members.** The folder book (section 15) stores the name or the
   Nextcloud account of the person who has a choir folder and notes about
-  the loan. Practice audio files of choir members are recorded with the role
-  only, without account or name (since 0.11; older entries were anonymised on
-  the update), and with the day instead of the time. In a small voice group
-  such an entry may still point to one person. Excerpt links count calls
-  without recording who opened them.
+  the loan. Practice audio files of choir members are recorded with the role,
+  the copy and the format only, without account or name (since 0.11; older
+  entries were anonymised on the update) and without voice, measures or
+  tempo, with the day instead of the time. Internal and public links count
+  calls without recording who opened them; links for choir members count
+  none.
 - **On the devices.** Practice settings and pieces kept "available without
   a network" are stored only in the browser of the device (`localStorage`,
   Cache Storage; IndexedDB holds a hash of the account for shared devices);
@@ -1118,7 +1124,8 @@ GDPR), check where the data are processed (Art. 44 ff. GDPR) and record the
 agent in your register of processing activities. With the role "Proposals
 (tools)" the agent reads the catalog, the register of persons (for living
 persons only the year of birth) and the audit log without the folder book;
-practice audio of choir members appears there without account or name.
+practice audio of choir members appears there only with copy and format,
+without account or name.
 
 To stop all agents at once, switch the module off: the interface answers
 404 immediately. Deleting an app password or the account ends the access of
@@ -1154,7 +1161,8 @@ describes the threat model.
 **Setting up the choir members:**
 
 1. Create a group for the singers, for example "Choir", and add their
-   accounts. Do not use a group that also holds an archive role: an account
+   accounts (how the accounts come about is in
+   [Accounts for choir members](#accounts-for-choir-members)). Do not use a group that also holds an archive role: an account
    with an archive role always gets the archive, not "Shared with me".
 2. Settings → **Roles and groups** → **Choir members (shared excerpts
    only)**: choose the group and **Save roles** (or
@@ -1183,8 +1191,8 @@ describes the threat model.
 as a scan, which the browser shows in its PDF viewer; legally an excerpt
 counts as much as the whole sheet, which is why only released versions can
 be shared, the whole piece, an excerpt and the scan alike. Links can be passed on until they expire or are revoked. The
-note of a link for choir members is read by all choir members. Calls are
-counted, but without names.
+note of a link for choir members is read by all choir members. Its calls
+are not counted.
 
 **Practising without a network** (module `offline`, `occ cantoria:modules
 enable offline`):
@@ -1216,8 +1224,9 @@ enable offline`):
   cautious and should be confirmed by a lawyer before 1.0 (R B26).
 - **Expiry and revocation.** At every start with a network the page checks
   the kept pieces with the server; expired, revoked and no longer allowed
-  ones are removed. Without a check for 30 days the kept pieces are locked,
-  and an expired link is never shown, also without a network. A piece shown
+  ones are removed. Without a check for 30 days the kept pieces pause
+  (**Paused without a network**) until the page is opened once with a
+  network, and an expired link is never shown, also without a network. A piece shown
   from the device does not count as a call of the link.
 - **Devices.** It needs HTTPS and a current browser. Pieces are kept per
   browser, not per device. On iPhone and iPad, add the page to the home
@@ -1323,6 +1332,56 @@ nothing.
 | A public link shows "not found" | It has expired, was revoked, the version is no longer released, or the module is off; the page does not tell which. Make a new link if needed. |
 | **Available without a network** is missing | The module **Practising without a network** is off, or the browser cannot keep pieces (no HTTPS, a private window); the page says so under **Without a network**. For a single piece it says "Not available without a network" with the reason when the rights do not allow a copy. |
 | Kept pieces are gone on an iPhone or iPad | Safari deletes the storage of a page after some days without use unless it was added to the home screen. Add it, open it once with a network and keep the pieces again. |
+
+### Accounts for choir members
+
+Whoever should practise with **Shared with me** needs an account of their
+own in your Nextcloud. For a choir of 40 members that is 40 accounts. Plan
+this step before switching on; it is usually more work than the settings in
+Cantoria.
+
+**Clarify first:**
+
+- **Costs and limits:** with hosted Nextclouds, the price or the number of
+  accounts allowed often depends on the plan. Ask your provider before you
+  create accounts.
+- **What the members see besides:** an account sees more in Nextcloud than
+  Cantoria, at least its own files. Other apps (such as Talk or Calendar)
+  you open only to the groups that need them, under **Apps** at the app
+  with **Limit to groups**. Give the group of choir members a small storage
+  quota under **Accounts**. Under **Administration settings → Sharing** you
+  can restrict the autocompletion of account names, so that members do not
+  see the names of all accounts when they share.
+- **Data protection:** for every account Nextcloud keeps at least a name and
+  an e-mail address. The [privacy templates](privacy-templates.md) help to
+  inform the members.
+
+**Creating the accounts**, one of these ways:
+
+- **Invitation by e-mail:** under **Accounts** → **New account**, enter the
+  name, the e-mail address and the group "Choir" and leave the password
+  empty. When sending an e-mail to new accounts is switched on in the
+  settings of the accounts, the member gets a mail with a link to set their
+  own password. This way you hand out no passwords.
+- **Many at once with `occ`:** from a list `choir.csv` with account name,
+  display name and e-mail address per line (separated by semicolons):
+
+  ```sh
+  while IFS=';' read -r account name mail; do
+    sudo -u www-data env OC_PASS="$(openssl rand -base64 18)" php occ user:add \
+      --password-from-env --display-name="$name" --group="Choir" "$account"
+    sudo -u www-data php occ user:setting "$account" settings email "$mail"
+  done < choir.csv
+  ```
+
+  Nobody knows the random passwords; the members set their own with
+  **Forgot password?** on the login page.
+
+Whether the Guests app of Nextcloud is enough for choir members has not been
+checked. Without accounts for the members, use the
+[hand-over to your choir system](alongside-a-choir-system.md): the members
+then practise there, and only the music librarians and the conductor need an
+account.
 
 ## 15. Folder book: retention period
 

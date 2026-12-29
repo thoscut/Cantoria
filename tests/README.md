@@ -127,6 +127,7 @@ What is covered:
 | `Service/NotificationServiceTest`, `BackgroundJob/JobsTest` | a switched-off occasion sends nothing, withdrawing always works; the background jobs leave out what is switched off (backup reminder, concert deadlines, protection terms, annual snapshot in January, folder book) |
 | `Service/RunLockTest` | a run never runs twice at the same time, the lock is given back when it fails, the status names who started it |
 | `Service/StateServiceTest` | revisions of a version: changed measures, the current revision, the revision of a concert, what a correction records |
+| `Service/ProgrammeCopiesTest`, `Service/ProgrammeWarningsTest` | the copy chosen for a programme line (preservation copies last); warnings that block nothing: a copy retired, missing or on loan, hire material due back before the date, no valid version only when a work has more than one |
 | `Service/ShelfmarkGapsTest`, `Service/SongOrderTest`, `Service/PersonalViewTest` | gaps in the shelf marks as ranges; the song order for the music report (event, composer, lyricist and arranger, work number); the personal view per account |
 | `Search/CatalogSearchProviderTest` | the search of Nextcloud: only catalog roles, preservation copies only for the roles that may view them, nothing with the module off, results in pages |
 | `Migration/ReleasedMigrationsTest` | every migration in `lib/Migration` is listed in `RELEASED` with its checksum and unchanged, and a new one sorts after the released ones |

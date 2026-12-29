@@ -300,7 +300,7 @@ async function extend(): Promise<void> {
 							· {{ t('cantoria', 'created {date}', { date: formatDateTime(link.created) }) }}
 							<!-- no count at links for choir members: it says nothing about practising,
 							     but invites conclusions about people (review of 4 December 2026, P5) -->
-							<template v-if="link.circle !== 'members'">
+							<template v-if="link.circle !== 'members' && link.hits !== null">
 								· {{ n('cantoria', 'opened %n time', 'opened %n times', link.hits) }}
 							</template>
 							<template v-if="link.tempo">

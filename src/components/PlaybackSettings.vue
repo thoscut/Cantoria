@@ -77,7 +77,12 @@ const props = withDefaults(defineProps<{
 	playbackPosition: () => number
 	startPlayback: (from: number) => Promise<void>
 	pausePlayback: () => void
-}>(), {})
+	/**
+	 * The page of a singer: one word for the own voice, "My voice"; the
+	 * archive keeps "Focus voice" (review of 29 December 2026, D4)
+	 */
+	singer?: boolean
+}>(), { singer: false })
 
 const emit = defineEmits<{
 	applyRange: []
@@ -134,25 +139,32 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 			<div class="playback-settings__row">
 				<NcSelect v-model="focus"
 					class="playback-settings__voice"
-					:input-label="t('cantoria', 'Focus voice')"
+					:input-label="singer ? t('cantoria', 'My voice') : t('cantoria', 'Focus voice')"
 					:options="voiceOptions"
 					:clearable="false"
 					:searchable="false" />
 				<NcRadioGroup v-if="canPlay" v-model="mode" :label="t('cantoria', 'Voices during playback')">
 					<NcRadioGroupButton value="all" :label="t('cantoria', 'All equal')" />
 					<NcRadioGroupButton value="focus"
-						:label="t('cantoria', 'Focus voice louder')"
+						:label="singer ? t('cantoria', 'Mine louder') : t('cantoria', 'Focus voice louder')"
 						:disabled="!hasFocus" />
 					<NcRadioGroupButton value="solo"
-						:label="t('cantoria', 'Focus voice only')"
+						:label="singer ? t('cantoria', 'Only mine') : t('cantoria', 'Focus voice only')"
 						:disabled="!hasFocus" />
 					<NcRadioGroupButton value="without"
-						:label="t('cantoria', 'Without focus voice')"
+						:label="singer ? t('cantoria', 'Without mine') : t('cantoria', 'Without focus voice')"
 						:disabled="!hasFocus" />
 				</NcRadioGroup>
+				<!-- how the voice sounds belongs to the voice, not to the tempo (review of 29 December 2026, PD11) -->
+				<!-- the sung voice: vowels of the lyrics through formants; the organ tone otherwise -->
+				<NcCheckboxRadioSwitch v-if="canPlay" v-model="sungVoice" type="switch">
+					{{ t('cantoria', 'Sung voice (vowels of the lyrics)') }}
+				</NcCheckboxRadioSwitch>
 			</div>
 			<p v-if="canPlay && !hasFocus" class="playback-settings__hint">
-				{{ t('cantoria', 'Choose your voice to hear it louder or alone.') }}
+				{{ singer
+					? t('cantoria', 'Choose your voice: then you hear it louder or alone, or you sing it yourself.')
+					: t('cantoria', 'Choose a focus voice to hear it louder, alone or without it.') }}
 			</p>
 		</section>
 
@@ -236,10 +248,6 @@ const describedBy = computed(() => props.rangeError !== '' ? `${rangeErrorId} ${
 				<div class="playback-settings__switches">
 					<NcCheckboxRadioSwitch v-model="repeats" type="switch">
 						{{ t('cantoria', 'Play repeats') }}
-					</NcCheckboxRadioSwitch>
-					<!-- the sung voice: vowels of the lyrics through formants; the organ tone otherwise -->
-					<NcCheckboxRadioSwitch v-model="sungVoice" type="switch">
-						{{ t('cantoria', 'Sung voice (vowels of the lyrics)') }}
 					</NcCheckboxRadioSwitch>
 					<!-- the score view adds "Scroll along" and the volume -->
 					<slot name="playback" />

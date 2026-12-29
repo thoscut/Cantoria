@@ -153,19 +153,24 @@ function practiceAudioText(value: string): string {
 		all: t('cantoria', 'All equal'),
 		focus: t('cantoria', 'Focus voice louder'),
 		solo: t('cantoria', 'Focus voice only'),
+		without: t('cantoria', 'Without focus voice'),
 	}
+	// Entries of choir members hold only the copy and the format (no voice,
+	// measures or tempo): a missing detail is left out, not shown as a default.
 	const [from, to] = String(details.measures ?? '').split('-')
-	const voice = details.voice === '*'
-		? t('cantoria', 'Every voice and a tutti (ZIP)')
-		: (typeof details.voice === 'string' && details.voice !== '' ? details.voice : t('cantoria', 'Tutti'))
+	const voice = !('voice' in details)
+		? ''
+		: details.voice === '*'
+			? t('cantoria', 'Every voice and a tutti (ZIP)')
+			: (typeof details.voice === 'string' && details.voice !== '' ? details.voice : t('cantoria', 'Tutti'))
 	return [
 		String(details.copy ?? ''),
-		t('cantoria', 'Measures {from} to {to}', { from: from ?? '', to: to ?? '' }),
+		'measures' in details ? t('cantoria', 'Measures {from} to {to}', { from: from ?? '', to: to ?? '' }) : '',
 		voice,
-		modes[String(details.mode)] ?? String(details.mode ?? ''),
+		'mode' in details ? (modes[String(details.mode)] ?? String(details.mode ?? '')) : '',
 		String(details.format ?? '').toUpperCase(),
 		typeof details.tempo === 'number' ? `${details.tempo} %` : '',
-		details.repeats === false ? t('cantoria', 'without repeats') : t('cantoria', 'with repeats'),
+		'repeats' in details ? (details.repeats === false ? t('cantoria', 'without repeats') : t('cantoria', 'with repeats')) : '',
 	].filter((part) => part !== '').join(' · ')
 }
 

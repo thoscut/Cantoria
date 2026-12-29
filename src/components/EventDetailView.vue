@@ -638,7 +638,7 @@ function revisionText(item: EventItem): string {
 							<template #icon>
 								<NcIconSvgWrapper :path="mdiCalendarRemoveOutline" />
 							</template>
-							{{ t('cantoria', 'Cancel concert') }}
+							{{ t('cantoria', 'Call off the concert') }}
 						</NcButton>
 						<NcButton v-if="isCancelled && canPlanEvents" :disabled="busy" @click="reopen">
 							{{ t('cantoria', 'Reopen concert') }}
@@ -976,8 +976,8 @@ function revisionText(item: EventItem): string {
 			@close="closeCalendarDialog" />
 
 		<ActionDialog v-if="cancelling"
-			:name="t('cantoria', 'Cancel concert')"
-			:submit-label="t('cantoria', 'Cancel concert')"
+			:name="t('cantoria', 'Call off the concert')"
+			:submit-label="t('cantoria', 'Call off the concert')"
 			variant="error"
 			:busy="busy"
 			:error="error"
@@ -998,7 +998,7 @@ function revisionText(item: EventItem): string {
 
 		<ActionDialog v-if="confirmingSung"
 			:name="t('cantoria', 'Confirm as sung')"
-			:submit-label="t('cantoria', 'Confirm')"
+			:submit-label="t('cantoria', 'Confirm as sung')"
 			:busy="busy"
 			:error="error"
 			size="large"

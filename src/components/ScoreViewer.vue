@@ -1392,6 +1392,7 @@ onBeforeUnmount(() => {
 						:notes="pitchNotes"
 						:position="position"
 						:playing="playing"
+						:rate="tempoPercent / 100"
 						:voice-label="focusVoice ? labelOf(focusVoice) : null"
 						:fifths="soundFifths"
 						@announce="announce" />
@@ -1991,6 +1992,13 @@ onBeforeUnmount(() => {
 /* Learning the lyrics: the syllables under the notes keep their place but are not shown (P7, PD2) */
 .score-viewer__pages--learning :deep(g.verse) {
 	visibility: hidden;
+}
+
+/* A printout has its text: the learning mode is for the screen (review of 29 December 2026, T12) */
+@media print {
+	.score-viewer__pages--learning :deep(g.verse) {
+		visibility: visible;
+	}
 }
 
 .score-viewer__page :deep(svg.definition-scale) {

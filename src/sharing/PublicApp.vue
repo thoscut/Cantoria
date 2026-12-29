@@ -21,7 +21,7 @@
 import type { PieceForDevice } from '../offline/rules.ts'
 import type { PublicExcerpt } from '../types.ts'
 
-import { mdiAlertCircleOutline } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiCheck } from '@mdi/js'
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '../l10n.ts'
 import { computed, onMounted, ref, useId } from 'vue'
@@ -181,7 +181,25 @@ onMounted(async () => {
 			<NcNoteCard v-if="fromDevice" type="info" role="status">
 				{{ t('cantoria', 'No network: this piece is shown from this device. {checked}', { checked: checkedText }) }}
 			</NcNoteCard>
-			<!-- Above the notes, as on the other pages: one switch, the scan below it -->
+			<!-- Music first: the switch and the scan are below the notes, here only one line (D8) -->
+			<p v-if="offlineOn && kept" class="public-excerpt__composer public-excerpt__kept no-print">
+				<NcIconSvgWrapper :path="mdiCheck" :size="16" aria-hidden="true" />
+				<span>{{ t('cantoria', 'Available without a network') }}</span>
+			</p>
+			<ExcerptViewer v-model:unsaved-recording="recordingUnsaved"
+				:xml="excerpt.xml"
+				:title="excerpt.title"
+				:composer="excerpt.composer"
+				:measure-from="excerpt.measureFrom"
+				:measure-to="excerpt.measureTo"
+				:voice="excerpt.voice"
+				:verse="excerpt.verse"
+				:tempo="excerpt.tempo"
+				:can-play="excerpt.canPlay"
+				:practice-key="excerpt.practiceKey ?? null"
+				:offline="fromDevice"
+				:printable="excerpt.print === true" />
+			<!-- Below the notes (D8): one switch, the scan below it -->
 			<section v-if="offlineOn" class="public-excerpt__device no-print" :aria-labelledby="deviceHeadingId">
 				<h3 :id="deviceHeadingId" class="public-excerpt__device-title">
 					{{ t('cantoria', 'Without a network') }}
@@ -216,19 +234,6 @@ onMounted(async () => {
 			<p v-else-if="excerpt.scan" class="public-excerpt__composer">
 				{{ t('cantoria', 'The scan is not available without a network.') }}
 			</p>
-			<ExcerptViewer v-model:unsaved-recording="recordingUnsaved"
-				:xml="excerpt.xml"
-				:title="excerpt.title"
-				:composer="excerpt.composer"
-				:measure-from="excerpt.measureFrom"
-				:measure-to="excerpt.measureTo"
-				:voice="excerpt.voice"
-				:verse="excerpt.verse"
-				:tempo="excerpt.tempo"
-				:can-play="excerpt.canPlay"
-				:practice-key="excerpt.practiceKey ?? null"
-				:offline="fromDevice"
-				:printable="excerpt.print === true" />
 		</template>
 		<NcEmptyContent v-else
 			:name="t('cantoria', 'The score cannot be shown')"
@@ -300,6 +305,12 @@ onMounted(async () => {
 .public-excerpt__composer {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
+}
+
+.public-excerpt__kept {
+	display: inline-flex;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) / 2);
 }
 
 /* Printing: the piece and its notices, black on white */

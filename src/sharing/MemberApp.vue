@@ -33,7 +33,7 @@ import type { FocusTarget } from '../focus.ts'
 import type { PieceForDevice } from '../offline/rules.ts'
 import type { MemberLink, MemberPageState, MemberPracticeAudioInput } from '../types.ts'
 
-import { mdiAlertCircleOutline, mdiArrowUp, mdiCellphoneCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowUp, mdiCellphoneCheck, mdiCheck, mdiClockAlertOutline, mdiFullscreen, mdiFullscreenExit, mdiNoteTextOutline, mdiOpenInNew } from '@mdi/js'
 import { getCurrentUser } from '@nextcloud/auth'
 import { loadState } from '@nextcloud/initial-state'
 import { n, t } from '../l10n.ts'
@@ -327,14 +327,15 @@ function place(link: MemberLink): string {
 }
 
 /**
- * What the recipients may do with the chosen piece, in one line.
+ * What is different with the chosen piece, in one line: only what does not
+ * go, and the scan; what goes, the buttons show (review of 29 December
+ * 2026, D8).
  *
  * @param link - member link
  */
 function abilities(link: MemberLink): string {
 	return [
-		link.canPlay ? t('cantoria', 'Playback: yes') : t('cantoria', 'Playback: no'),
-		link.canExportAudio ? t('cantoria', 'Practice files: yes') : '',
+		link.canPlay ? '' : t('cantoria', 'Playback: no'),
 		link.scan ? t('cantoria', 'with scan (PDF)') : '',
 	].filter((part) => part !== '').join(' · ')
 }
@@ -475,7 +476,8 @@ onMounted(async () => {
 		select(linked, false, 'replace')
 		nextTick(() => excerptHeading.value?.scrollIntoView?.({ block: 'start' }))
 	} else if (token !== null) {
-		notice.value = t('cantoria', 'This link is not available to you, or no longer: it may have expired or been revoked. Please ask the conductor or the music librarians for a new link. Everything else shared with you is listed below.')
+		// A normal case, not a rejection (review of 29 December 2026, P7)
+		notice.value = `${t('cantoria', 'This piece is no longer shared here, mostly because the concert is over or the link has expired. If you still need it, ask the conductor.')} ${t('cantoria', 'Everything else shared with you is listed below.')}`
 	} else if (links.length === 1) {
 		select(links[0], false, 'replace')
 	}
@@ -494,6 +496,8 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 				</h1>
 				<p class="member-app__intro no-print">
 					{{ t('cantoria', 'Pieces and excerpts that the conductor or the music librarians share with the choir members: view, listen and practise your voice. Each link is valid for a limited time.') }}
+					<!-- the promise where the worry arises (review of 29 December 2026, P4) -->
+					{{ t('cantoria', 'The conductor does not see whether, when or how you practise.') }}
 				</p>
 				<!-- Always there, not only on the empty page (U33): what to do when something does not work -->
 				<p v-if="links.length > 0 && !stageOn" class="member-app__help no-print">
@@ -506,7 +510,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 					:remove="deleteDevice"
 					@removed="focusAfterUpdate(deviceHeading)" />
 
-				<NcNoteCard v-if="notice" type="warning" role="status">
+				<NcNoteCard v-if="notice" type="info" role="status">
 					{{ notice }}
 				</NcNoteCard>
 				<NcNoteCard v-if="withoutNetwork" type="info" role="status">
@@ -666,39 +670,20 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 								{{ place(selected) }}<template v-if="selected.expires">
 									· {{ t('cantoria', 'Valid until {date}', { date: formatDate(selected.expires) }) }}
 								</template>
-								· {{ abilities(selected) }}
+								<template v-if="abilities(selected)">
+									· {{ abilities(selected) }}
+								</template>
+							</p>
+							<!-- Music first: the switch and the scan are below the notes, here only one line (D8) -->
+							<p v-if="offlineOn && isKept(selected)" class="member-app__kept member-app__off-stage no-print">
+								<NcIconSvgWrapper :path="mdiCheck" :size="16" aria-hidden="true" />
+								<span>{{ t('cantoria', 'Available without a network') }}</span>
 							</p>
 							<!-- ends within a week: said in time, with who can help (U-2) -->
 							<p v-if="endingText(selected)" class="member-app__ending member-app__off-stage no-print">
 								<NcIconSvgWrapper :path="mdiClockAlertOutline" :size="16" aria-hidden="true" />
 								<span>{{ endingText(selected) }} · {{ t('cantoria', 'The conductor or the music librarians can extend the link.') }}</span>
 							</p>
-							<KeepOffline v-if="offlineOn"
-								:key="selected.token"
-								class="no-print member-app__off-stage"
-								:kept="isKept(selected)"
-								:scan-kept="scanKept(selected)"
-								:scan-offered="selected.scan === true"
-								:scan-size="selected.scanSize ?? null"
-								:allowed="selected.offline === true"
-								:without-network="withoutNetwork"
-								:busy="keeping === selected.token"
-								:locked="keeping !== null && keeping !== selected.token"
-								:progress="keeping === selected.token ? t('cantoria', 'Making it available without a network …') : ''"
-								:error="keepErrors[selected.token] ?? ''"
-								:lock="isKept(selected) ? lockText(selected) : ''"
-								:first-keep="keptCount === 0 && !keepAllHint"
-								@change="(keep: boolean, withScan: boolean) => setKept(selected!, keep, withScan)" />
-							<p v-if="selected.scan && withoutNetwork && !scanKept(selected)" class="member-app__muted no-print member-app__off-stage">
-								{{ t('cantoria', 'The scan is not available without a network.') }}
-							</p>
-							<ScanFrame v-else-if="selected.scan"
-								:key="selected.token"
-								class="no-print member-app__off-stage"
-								collection="member"
-								:piece-key="selected.token"
-								:title="selected.title" />
-
 							<NcEmptyContent v-if="scoreStatus === 'loading'" :name="t('cantoria', 'Loading the score …')">
 								<template #icon>
 									<NcLoadingIcon :size="64" />
@@ -730,7 +715,6 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 								:verse="selected.verse"
 								:tempo="selected.tempo"
 								:can-play="selected.canPlay"
-								:play-reason="selected.reason"
 								:export-audio="selected.canExportAudio ? exportAudio : null"
 								:practice-key="selected.practiceKey ?? null"
 								:offline="withoutNetwork"
@@ -748,6 +732,31 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 									</NcButton>
 								</template>
 							</ExcerptViewer>
+							<KeepOffline v-if="offlineOn"
+								:key="selected.token"
+								class="no-print member-app__off-stage"
+								:kept="isKept(selected)"
+								:scan-kept="scanKept(selected)"
+								:scan-offered="selected.scan === true"
+								:scan-size="selected.scanSize ?? null"
+								:allowed="selected.offline === true"
+								:without-network="withoutNetwork"
+								:busy="keeping === selected.token"
+								:locked="keeping !== null && keeping !== selected.token"
+								:progress="keeping === selected.token ? t('cantoria', 'Making it available without a network …') : ''"
+								:error="keepErrors[selected.token] ?? ''"
+								:lock="isKept(selected) ? lockText(selected) : ''"
+								:first-keep="keptCount === 0 && !keepAllHint"
+								@change="(keep: boolean, withScan: boolean) => setKept(selected!, keep, withScan)" />
+							<p v-if="selected.scan && withoutNetwork && !scanKept(selected)" class="member-app__muted no-print member-app__off-stage">
+								{{ t('cantoria', 'The scan is not available without a network.') }}
+							</p>
+							<ScanFrame v-else-if="selected.scan"
+								:key="selected.token"
+								class="no-print member-app__off-stage"
+								collection="member"
+								:piece-key="selected.token"
+								:title="selected.title" />
 						</section>
 						<p v-else class="member-app__muted">
 							{{ t('cantoria', 'Choose a piece from the list to see and hear it.') }}
@@ -1042,7 +1051,8 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
 
 /* "available without a network", "ends in 3 days": an icon and words, not only a color */
 .member-app__badge,
-.member-app__ending {
+.member-app__ending,
+.member-app__kept {
 	display: inline-flex;
 	align-items: center;
 	gap: calc(var(--default-grid-baseline) / 2);

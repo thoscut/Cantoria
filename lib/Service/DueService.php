@@ -170,7 +170,9 @@ class DueService {
 			$today = $this->rights->today($uid);
 			foreach ($this->events->findByKind(Event::CONCERT) as $event) {
 				$stage = ConcertDeadlines::stage($event, $today);
-				if ($stage === '' || ($stage === 'confirm' && !$isConductor)) {
+				// The catalog librarian may confirm what was sung, too, and often
+				// sends the song order (review of 29 December 2026, E2)
+				if ($stage === '') {
 					continue;
 				}
 				$concerts[] = ['id' => $event->getId(), 'title' => (string)$event->getTitle(), 'date' => (string)$event->getEventDate(),

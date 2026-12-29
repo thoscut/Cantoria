@@ -369,7 +369,7 @@ export interface ExcerptLink {
 	created: number
 	expires: string | null
 	revoked: number | null
-	hits: number
+	hits: number | null
 	/** `files[].id` of the PDF scan the link offers (choir members and public only); null for none */
 	scan_file_id?: number | null
 	/**

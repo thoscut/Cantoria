@@ -564,6 +564,10 @@ function onLicenseSaved(): void {
 						{{ sentence }}
 					</p>
 				</div>
+				<!-- a decision for the choir, not a personal liability (review of 29 December 2026, P9) -->
+				<p class="action-dialog__hint">
+					{{ t('cantoria', 'You decide for the choir to the best of your knowledge, with the information you have. If something new comes up later, you change the status; that is not a mistake.') }}
+				</p>
 				<p class="action-dialog__hint">
 					{{ t('cantoria', 'The confirmation is recorded with your name and the date. Changing the rights status later removes it.') }}
 				</p>

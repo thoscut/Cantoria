@@ -761,7 +761,6 @@ onBeforeUnmount(() => {
 							:measure-from="null"
 							:measure-to="null"
 							:can-play="selected.canPlay"
-							:play-reason="selected.reason"
 							:practice-key="selected.practiceKey"
 							:offline="withoutNetwork"
 							:stage="stageOn"

@@ -446,7 +446,9 @@ class EventService {
 		$versions = $this->versions->findAllById();
 		$works = $this->works->findAllById();
 		$validPerWork = [];
+		$versionsPerWork = [];
 		foreach ($versions as $version) {
+			$versionsPerWork[$version->getWorkId()] = ($versionsPerWork[$version->getWorkId()] ?? 0) + 1;
 			if ($version->getValidSince() !== null) {
 				$validPerWork[$version->getWorkId()] = $version->getId();
 			}
@@ -481,15 +483,47 @@ class EventService {
 				}
 				array_push($warnings, ...LicenseCoverage::copies($version, $copiesPerVersion[$version->getId()] ?? [], $versionLicenses, $day));
 				$valid = $validPerWork[$version->getWorkId()] ?? null;
-				if ($valid === null) {
+				// A work with one version needs no choice (review of 29 December 2026, P8)
+				if ($valid === null && ($versionsPerWork[$version->getWorkId()] ?? 0) > 1) {
 					$warnings[] = 'No valid version chosen for this work.';
-				} elseif ($valid !== $version->getId()) {
+				} elseif ($valid !== null && $valid !== $version->getId()) {
 					$warnings[] = 'Another version of this work is marked as valid.';
 				}
+			}
+			if ($copy !== null && $event->getImported() !== true && $event->getStatus() !== 'sung') {
+				array_push($warnings, ...self::copyWarnings($copy, $event->getEventDate()));
 			}
 			$lines[] = ['item' => $item, 'copy' => $copy, 'version' => $version, 'work' => $work, 'warnings' => $warnings];
 		}
 		return ['event' => $event, 'lines' => $lines];
+	}
+
+	/**
+	 * What the copy of a planned piece says about the date (review of
+	 * 29 December 2026, E4): it is no longer in the shelf, or hired material
+	 * is due back before the event. Warnings only; nothing is blocked.
+	 *
+	 * @return list<string>
+	 */
+	private static function copyWarnings(Copy $copy, ?string $eventDate): array {
+		$warnings = [];
+		// one literal per line, so that tools/l10n finds the texts
+		switch ($copy->getStatus()) {
+			case 'retired':
+				$warnings[] = 'This copy is retired.';
+				break;
+			case 'missing':
+				$warnings[] = 'This copy is missing.';
+				break;
+			case 'lent':
+				$warnings[] = 'This copy is lent.';
+				break;
+		}
+		$returnDate = $copy->getReturnDate();
+		if ($returnDate !== null && $returnDate !== '' && $eventDate !== null && $eventDate !== '' && $returnDate < $eventDate) {
+			$warnings[] = 'Hired material: it is due back before the date of this programme.';
+		}
+		return $warnings;
 	}
 
 	/**
@@ -524,6 +558,8 @@ class EventService {
 			[$l->t('Date'), (string)$event->getEventDate()],
 			[$l->t('Start'), (string)$event->getStartTime()],
 			[$l->t('Location'), (string)$event->getLocation()],
+			// Whether the list is the plan or what was sung (review of 29 December 2026, E2)
+			[$l->t('Status'), $event->getStatus() === 'sung' ? $l->t('Confirmed as sung') : $l->t('Draft: not yet confirmed as sung')],
 			[],
 		];
 		$header = [$l->t('Position'), $l->t('Shelf mark'), $l->t('Title'), $l->t('Composer'), $l->t('Lyricist'), $l->t('Arranger'),
@@ -542,13 +578,18 @@ class EventService {
 			// revision stay empty, the rights status says "Not available." (S N17)
 			$hidden = !$mayViewPreservation && $version !== null && RightsPolicy::isPreservationCopy($version, $copy);
 			$names = $version === null ? [] : $this->namesByRole($version->getId());
+			// Without the register of persons the field "Arranger / text" is
+			// divided by its role phrases (review of 29 December 2026, E1)
+			$fromText = self::textAndArrangement($version?->getArrangerText());
+			$lyricist = $names['lyricist'] ?? $fromText['lyricist']
+				?? ($version?->getTextOrigin() === ProtectionTerm::TRADITIONAL ? $l->t('traditional') : '');
 			$duration = $item->getDuration();
 			$status = $version?->getRightsStatus();
 			$row = [
 				(string)$item->getPosition(), $hidden ? '' : ($copy?->getShelfmark() ?? ''), $work?->getTitle() ?? $item->getTitleText() ?? '',
 				$names['composer'] ?? $work?->getComposer() ?? $item->getComposerText() ?? '',
-				$names['lyricist'] ?? '',
-				$hidden ? '' : ($names['arranger'] ?? $version?->getArrangerText() ?? ''),
+				$lyricist,
+				$hidden ? '' : ($names['arranger'] ?? $fromText['arranger'] ?? ''),
 				$hidden ? '' : ($version?->getPublisher() ?? ''), $hidden ? '' : ($version?->getSocietyWorkNo() ?? ''),
 				$hidden ? $l->t('Not available.') : ($status === null ? '' : ($statuses[$status] ?? $status)),
 				$duration === null ? '' : sprintf('%d:%02d', intdiv($duration, 60), $duration % 60),
@@ -562,6 +603,52 @@ class EventService {
 			$rows[] = $row;
 		}
 		return CatalogCsv::writeForPeople(array_shift($rows), $rows);
+	}
+
+	/**
+	 * The file name of the song order: "Song order 2027-03-14 Spring
+	 * concert.csv" in the language of the account (review of 29 December
+	 * 2026, E2).
+	 */
+	public function songOrderFileName(int $eventId, IL10N $l): string {
+		try {
+			$event = $this->events->find($eventId);
+		} catch (DoesNotExistException) {
+			throw new NotFoundException('Not found.');
+		}
+		$parts = [$l->t('Song order'), (string)$event->getEventDate(), (string)$event->getTitle()];
+		$name = implode(' ', array_filter(array_map('trim', $parts), fn (string $part): bool => $part !== ''));
+		// No characters that file systems refuse, and not too long
+		$name = trim((string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name));
+		return mb_substr((string)preg_replace('/\s+/u', ' ', $name), 0, 120) . '.csv';
+	}
+
+	/**
+	 * The field "Arranger / text" divided for the song order: the names of
+	 * segments with a role phrase for the text ("Text: Claudius") go to the
+	 * lyricist, the other segments stay as they are with the arrangement.
+	 * null where nothing goes.
+	 *
+	 * @return array{lyricist: ?string, arranger: ?string}
+	 */
+	public static function textAndArrangement(?string $field): array {
+		$lyricists = [];
+		$arrangement = [];
+		foreach (ContributorPhrases::segments($field) as $segment) {
+			[$phrase, $rest] = ContributorPhrases::split($segment);
+			$roles = $phrase === null ? null : ContributorPhrases::rolesOf($phrase);
+			if ($roles !== null && in_array('lyricist', $roles, true) && $rest !== '') {
+				$lyricists[] = $rest;
+				if ($roles === ['lyricist']) {
+					continue;
+				}
+			}
+			$arrangement[] = $segment;
+		}
+		return [
+			'lyricist' => $lyricists === [] ? null : implode('; ', $lyricists),
+			'arranger' => $arrangement === [] ? null : implode('; ', $arrangement),
+		];
 	}
 
 	/**

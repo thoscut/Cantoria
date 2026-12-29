@@ -217,8 +217,9 @@ function keysOf(section: SectionDef): string[] {
 const tasksTabShown = computed(() => isModuleActive('tasks') || isModuleActive('excerpt_links'))
 
 // Short names, so that the five tabs are not cut off in a narrow sidebar;
+// "Tasks" as in the navigation (review of 29 December 2026, D3);
 // the tab itself lists the open questions and tasks
-const tasksTabName = computed(() => (isModuleActive('tasks') ? t('cantoria', 'Queries') : t('cantoria', 'Links')))
+const tasksTabName = computed(() => (isModuleActive('tasks') ? t('cantoria', 'Tasks') : t('cantoria', 'Links')))
 
 /**
  * Siblings of the same version first, then by shelf mark.

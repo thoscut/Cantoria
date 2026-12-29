@@ -564,7 +564,9 @@ class LinkService {
 		if ($denial !== null) {
 			throw new AccessDeniedException($denial);
 		}
-		$this->links->countHit($link->getId());
+		if ($link->getCircle() !== ExcerptLink::CIRCLE_MEMBERS) {
+			$this->links->countHit($link->getId());
+		}
 
 		$changed = false;
 		$fileId = $link->getFileId();
@@ -576,8 +578,7 @@ class LinkService {
 			}
 		}
 		$createdBy = $link->getCreatedBy();
-		$data = $link->jsonSerialize();
-		unset($data['created_by']);
+		$data = self::withoutMemberHits($link);
 		return $data + [
 			'token' => $token,
 			'shelfmark' => $copy->getShelfmark(),
@@ -599,13 +600,27 @@ class LinkService {
 		$createdBy = $link->getCreatedBy();
 		$own = $createdBy !== null && $createdBy === $uid;
 		$mayCopy = $link->getCircle() === ExcerptLink::CIRCLE_INTERNAL || $own || $this->roles->hasAnyRole($uid, [Roles::LIBRARIAN]);
-		$data = $link->jsonSerialize();
-		unset($data['created_by']);
+		$data = self::withoutMemberHits($link);
 		return $data + [
 			'token' => $mayCopy ? $this->tokens->reveal($link) : null,
 			'own' => $own,
 			'created_by_name' => $createdBy === null ? null : $this->userManager->getDisplayName($createdBy),
 		];
+	}
+
+	/**
+	 * The columns of a link without the account of the creator; `hits` is
+	 * null for links for choir members, which are not counted (T3).
+	 *
+	 * @return array<string, string|int|bool|null>
+	 */
+	private static function withoutMemberHits(ExcerptLink $link): array {
+		$data = $link->jsonSerialize();
+		unset($data['created_by']);
+		if ($link->getCircle() === ExcerptLink::CIRCLE_MEMBERS) {
+			$data['hits'] = null;
+		}
+		return $data;
 	}
 
 	public function revoke(int $linkId, string $uid): void {

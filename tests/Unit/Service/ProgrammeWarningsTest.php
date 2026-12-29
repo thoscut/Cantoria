@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 Thomas Scheel and Cantoria contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\Cantoria\Tests\Unit\Service;
+
+use OCA\Cantoria\Db\ContributionMapper;
+use OCA\Cantoria\Db\Copy;
+use OCA\Cantoria\Db\CopyMapper;
+use OCA\Cantoria\Db\Event;
+use OCA\Cantoria\Db\EventItem;
+use OCA\Cantoria\Db\EventItemMapper;
+use OCA\Cantoria\Db\EventMapper;
+use OCA\Cantoria\Db\LicenseMapper;
+use OCA\Cantoria\Db\PersonMapper;
+use OCA\Cantoria\Db\Work;
+use OCA\Cantoria\Db\WorkMapper;
+use OCA\Cantoria\Db\WorkVersion;
+use OCA\Cantoria\Db\WorkVersionMapper;
+use OCA\Cantoria\Service\AuditLog;
+use OCA\Cantoria\Service\EventService;
+use OCA\Cantoria\Service\RightsService;
+use OCA\Cantoria\Service\Roles;
+use OCA\Cantoria\Service\StateService;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IDateTimeZone;
+use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The warnings of a programme (review of 29 December 2026): the copy that
+ * is no longer in the shelf or must go back before the date (E4), and no
+ * warning about the valid version for a work with a single version (P8).
+ */
+#[CoversClass(EventService::class)]
+final class ProgrammeWarningsTest extends TestCase {
+	/**
+	 * Copies 31 to 34 of versions 21 to 24; works: 7 has versions 21 and 22
+	 * (none valid), 8 has version 23 only, 9 has version 24 only.
+	 *
+	 * @param array<int, array<string, mixed>> $copyValues copy id => values
+	 * @return array<int, list<string>> copy id => warnings
+	 */
+	private function warnings(array $copyValues, string $status = 'draft'): array {
+		$event = Event::fromParams(['id' => 4, 'kind' => Event::CONCERT, 'title' => 'Frühlingskonzert', 'eventDate' => '2027-03-14', 'status' => $status]);
+		$events = $this->createStub(EventMapper::class);
+		$events->method('find')->willReturn($event);
+		$workOf = [21 => 7, 22 => 7, 23 => 8, 24 => 9];
+		$items = [];
+		$copies = [];
+		foreach ($copyValues as $copyId => $values) {
+			$items[] = EventItem::fromParams(['id' => $copyId, 'eventId' => 4, 'position' => $copyId, 'copyId' => $copyId,
+				'versionId' => $copyId - 10, 'workId' => $workOf[$copyId - 10], 'assignment' => EventItem::CERTAIN]);
+			$copies[] = Copy::fromParams($values + ['id' => $copyId, 'versionId' => $copyId - 10, 'shelfmark' => '1-' . $copyId, 'status' => 'active']);
+		}
+		$itemMapper = $this->createStub(EventItemMapper::class);
+		$itemMapper->method('findByEvent')->willReturn($items);
+		$copyMapper = $this->createStub(CopyMapper::class);
+		$copyMapper->method('findAll')->willReturn($copies);
+		$versions = [];
+		foreach ($workOf as $versionId => $workId) {
+			$versions[$versionId] = WorkVersion::fromParams(['id' => $versionId, 'workId' => $workId, 'rightsStatus' => 'public_domain']);
+		}
+		$versionMapper = $this->createStub(WorkVersionMapper::class);
+		$versionMapper->method('findAllById')->willReturn($versions);
+		$works = [];
+		foreach ([7, 8, 9] as $workId) {
+			$works[$workId] = Work::fromParams(['id' => $workId, 'title' => 'Werk ' . $workId]);
+		}
+		$workMapper = $this->createStub(WorkMapper::class);
+		$workMapper->method('findAllById')->willReturn($works);
+		$rights = $this->createStub(RightsService::class);
+		$rights->method('today')->willReturn('2027-01-10');
+		$service = new EventService($this->createStub(IDBConnection::class), $events, $itemMapper, $copyMapper, $versionMapper, $workMapper,
+			$this->createStub(LicenseMapper::class), $rights, $this->createStub(StateService::class), $this->createStub(AuditLog::class),
+			$this->createStub(Roles::class), $this->createStub(ITimeFactory::class), $this->createStub(IDateTimeZone::class),
+			$this->createStub(ContributionMapper::class), $this->createStub(PersonMapper::class));
+		$result = [];
+		foreach ($service->detail(4, 'carla')['items'] as $item) {
+			/** @var list<string> $list */
+			$list = $item['warnings'];
+			$result[(int)$item['copy_id']] = $list;
+		}
+		return $result;
+	}
+
+	public function testAWorkWithASingleVersionNeedsNoValidVersion(): void {
+		self::assertSame([31 => ['No valid version chosen for this work.'], 33 => []], $this->warnings([31 => [], 33 => []]));
+	}
+
+	public function testTheProgrammeWarnsAboutTheCopyButBlocksNothing(): void {
+		self::assertSame([
+			33 => ['This copy is retired.'],
+			34 => ['This copy is lent.', 'Hired material: it is due back before the date of this programme.'],
+		], $this->warnings([33 => ['status' => 'retired'], 34 => ['status' => 'lent', 'returnDate' => '2027-03-01']]));
+		self::assertSame([33 => ['This copy is missing.'], 34 => []],
+			$this->warnings([33 => ['status' => 'missing'], 34 => ['hiredFrom' => 'Verlag', 'returnDate' => '2027-03-14']]), 'back on the day itself is in time');
+		self::assertSame([33 => [], 34 => []], $this->warnings([33 => ['status' => 'retired'], 34 => ['returnDate' => '2027-03-01']], 'sung'),
+			'a programme that was sung is history');
+	}
+}

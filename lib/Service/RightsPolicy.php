@@ -428,6 +428,11 @@ class RightsPolicy {
 		if ($this->coversOne($this->licensesOf($version), [self::BOOKLET_USE], $day)) {
 			return null;
 		}
+		if ($version->getRightsStatus() === 'public_domain' && $version->isConfirmed()) {
+			// The status is confirmed: the general sentence would send the
+			// librarian to the wrong place (review of 29 December 2026, T7).
+			return 'Rights conflict: confirmed as public domain, but protected by the persons recorded now. The lyrics are not printed until the catalog librarian checks the tab "Rights".';
+		}
 		return 'Printing lyrics in a booklet needs confirmed public domain or a license for publication. The catalog librarian records it on the tab "Rights".';
 	}
 

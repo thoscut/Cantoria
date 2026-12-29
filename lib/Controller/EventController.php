@@ -218,11 +218,12 @@ class EventController extends Controller {
 		}
 		try {
 			$csv = $this->events->songOrderCsv($id, $this->userId, $this->l);
+			$name = $this->events->songOrderFileName($id, $this->l);
 		} catch (UserFacingException $e) {
 			$status = $e instanceof AccessDeniedException ? Http::STATUS_FORBIDDEN : Http::STATUS_BAD_REQUEST;
 			return new JSONResponse(['error' => $this->translate($e->getMessage(), $e->getParameters())], $status);
 		}
-		$response = new DataDownloadResponse($csv, 'song-order-' . $id . '.csv', 'text/csv; charset=utf-8');
+		$response = new DataDownloadResponse($csv, $name, 'text/csv; charset=utf-8');
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		return $response;
 	}

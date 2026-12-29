@@ -28,6 +28,13 @@ describe('settings for practising a shared piece', () => {
 		expect(storedPracticeSettings('k1', [25, 200])).toBeNull()
 	})
 
+	it('remember the way of playing, and only known ones (review of 29 December 2026, PD4)', () => {
+		storePracticeSettings('k1', { tempo: 80, linkTempo: null, transpose: 0, metronome: false, mix: {}, mode: 'without' })
+		expect(storedPracticeSettings('k1', [25, 200])?.mode).toBe('without')
+		window.localStorage.setItem('cantoria.practice.k1', JSON.stringify({ v: 1, tempo: 80, mode: 'loud' }))
+		expect(storedPracticeSettings('k1', [25, 200])?.mode).toBeUndefined()
+	})
+
 	it('use the practice key of the server', () => {
 		expect(sharedPieceKey('k1', 'Abendlied', 'Rheinberger')).toBe('piece:k1')
 		expect(sharedPieceKey(null, 'Abendlied', 'Rheinberger')).toBe('shared:Abendlied|Rheinberger')

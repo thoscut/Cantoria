@@ -13,6 +13,12 @@ Schritte in Cantoria. Ausführlich beschreiben es das
 > deutsche Oberfläche gibt es in der Du- und in der Sie-Form; du wählst sie
 > mit der Sprache in deinen persönlichen Nextcloud-Einstellungen.
 
+Die Wörter, die die App in einem festen Sinn verwendet (Werk, Fassung,
+Exemplar, Signatur, Rechtestatus, Freigabe, geltende Fassung, interne
+Erhaltungskopie), erklärt das Benutzerhandbuch unter
+[Begriffe](benutzerhandbuch.md#begriffe). In der App öffnet ein kleines
+**?** neben dem Wort eine kurze Erklärung.
+
 > [!TIP]
 > Die App öffnet Dateien nur mit den Rechten deines eigenen Kontos. Meldet
 > sie „Die Datei liegt in einem Ordner, der nicht mit deinem Konto geteilt
@@ -21,57 +27,11 @@ Schritte in Cantoria. Ausführlich beschreiben es das
 
 **Inhalt**
 
-- [Begriffe](#begriffe)
 - [Zurechtfinden](#zurechtfinden)
 - [Für die Archivverwaltung](#für-die-archivverwaltung)
 - [Für die Chorleitung](#für-die-chorleitung)
 - [Häufige Probleme](#häufige-probleme)
 - [Mehr](#mehr)
-
-## Begriffe
-
-Neben diesen Begriffen zeigt die App ein kleines **?**. Es öffnet eine kurze
-Erklärung mit einem Link in das
-[Benutzerhandbuch](benutzerhandbuch.md#begriffe); Escape schließt sie wieder.
-
-### Werk, Fassung und Exemplar
-
-Das **Werk** ist das Stück selbst mit Titel und Komposition. Eine **Fassung**
-ist eine Ausgabe oder Bearbeitung des Werks; die Rechte gehören zur Fassung,
-nicht zum Werk. Ein **Exemplar** ist ein gedrucktes oder digitales Exemplar
-einer Fassung mit eigener Signatur.
-
-### Signatur
-
-Die Signatur besteht aus der Nummer der Archivmappe und der Nummer in der
-Mappe, zum Beispiel `5-12`. Die Dateinamen im Archivordner beginnen mit der
-Signatur; daran ordnet der Dateiabgleich jede Datei ihrem Exemplar zu.
-
-### Rechtestatus und Bestätigung
-
-Der Rechtestatus einer Fassung ist „gemeinfrei“, „geschützt“ oder „offen“.
-Die App schlägt einen Status aus den Daten vor (etwa aus den Lebensdaten),
-die Archivverwaltung bestätigt ihn mit Begründung und Beleg. Nur ein
-bestätigter Status zählt für Freigaben; die App ist keine Rechtsberatung.
-
-### Freigabe
-
-Eine Freigabe sagt, ob eine Fassung auf einem bestimmten Weg weitergegeben
-werden darf: im Chorportal, an der Druckstation oder als Veröffentlichung.
-Sie folgt aus den bestätigten Rechten oder einer gültigen Lizenz und gilt nie
-für interne Erhaltungskopien.
-
-### Geltende Fassung
-
-Die geltende Fassung ist die Fassung, die der Chor singt. Je Werk gibt es
-höchstens eine, und nur die Chorleitung legt sie fest. Über die Rechte sagt
-sie nichts aus.
-
-### Interne Erhaltungskopie
-
-Eine interne Erhaltungskopie wird nur für das Archiv aufbewahrt, zum Beispiel
-der Scan eines geschützten Drucks. Sie wird nie weitergegeben, abgespielt
-oder exportiert; nur Archivverwaltung und Chorleitung sehen sie.
 
 ## Zurechtfinden
 
@@ -98,16 +58,49 @@ Rollen, sortiert nach Archivmappe.
    merkt sich, ob sie offen sind; sind dort Filter aktiv, zeigt die
    Schaltfläche, wie viele.
 4. Klicke auf eine Zeile. Die Seitenleiste zeigt die Reiter **Details**,
-   **Rechte**, **Fragen**, **Dateien** (jede Datei mit ihrem Ordner und
+   **Rechte**, **Aufgaben**, **Dateien** (jede Datei mit ihrem Ordner und
    einem Symbol für die Dateiart) und **Verlauf** (das Protokoll aller
    Änderungen).
 
 Das Rechte-Kennzeichen zeigt immer Text und Symbol: „gemeinfrei“,
 „gemeinfrei (Empfehlung, unbestätigt)“, „geschützt“, „offen“ oder „Interne
 Erhaltungskopie – keine Weitergabe“. Ein **?** neben einem Begriff erklärt
-ihn kurz (siehe [Begriffe](#begriffe)).
+ihn kurz (siehe [Begriffe](benutzerhandbuch.md#begriffe)).
 
 ## Für die Archivverwaltung
+
+### Deine erste Woche
+
+So kommt euer bisheriges Werkverzeichnis in die App. Rechne mit ein paar
+Abenden; nichts davon ändert oder löscht eine Datei.
+
+1. **Liste importieren:** Unten in der Navigation **Archivverwaltung** →
+   **Werkverzeichnis importieren**. Lade dort die **Vorlage (CSV)** oder
+   **Vorlage (ODS)** herunter, übertrage eure Liste hinein und wähle sie mit
+   **Datei wählen …**. Die App macht zuerst einen Probelauf und speichert
+   noch nichts. Erst wenn der Bericht stimmt, wählst du **Jetzt
+   importieren**. Ohne Liste fängst du mit [Neues Stück](#neues-stück-erfassen)
+   an.
+2. **Dateinamen prüfen:** Jede Datei im Archivordner muss mit der Signatur
+   ihres Exemplars beginnen, zum Beispiel `5-12 Abendlied.pdf` für Exemplar
+   12 in Archivmappe 5. Eine Datei ohne Signatur am Anfang benennst du um,
+   oder du verknüpfst sie einzeln: Exemplar öffnen, Reiter **Dateien**,
+   **Datei verknüpfen …**.
+3. **Dateiabgleich:** **Archivverwaltung** → **Dateiabgleich starten**. Der
+   Bericht zählt die Dateien, die er keinem Exemplar zuordnen konnte, und
+   die Exemplare ohne Datei. Viele nicht zuordenbare Dateien heißen fast
+   immer: Die Namen beginnen nicht mit der Signatur. Das ist kein Fehler der
+   App; benenne sie um und starte den Abgleich noch einmal.
+4. **Die ersten zehn Stücke bestätigen:** Nimm dir die Stücke vor, die der
+   Chor gerade singt, und bestätige ihre Rechte (siehe
+   [Rechte bestätigen](#rechte-bestätigen)). Der Rest kann warten.
+5. **Was danach geht:** Für bestätigte Stücke kann die Chorleitung Noten
+   abspielen, Übe-Dateien erstellen und, wo eingeschaltet, mit dem Chor
+   teilen. Die Startseite **Fällig** zeigt dir von nun an, was als Nächstes
+   ansteht.
+
+Mehr zum Import steht im
+[Administrationshandbuch](administrationshandbuch.md#4-erster-import).
 
 ### Rechte bestätigen
 
@@ -120,11 +113,8 @@ Ein importierter Rechtestatus bleibt eine Empfehlung, bis du ihn bestätigst.
 3. Trage die **Begründung** und den **Beleg** ein, zum Beispiel „Alle
    Beteiligten sind vor mehr als 70 Jahren gestorben“ und „Lebensdaten aus
    dem Personenregister“. Beides ist Pflicht.
-4. Vor dem Speichern sagt der Dialog, was danach möglich wird, je nach
-   eingeschalteten Modulen: Chorportal und Druckstation, Übe-Dateien, Teilen
-   mit Chormitgliedern und, sobald die Fassung zur Veröffentlichung
-   freigegeben ist, öffentliche Links. Bei „geschützt“ sagt er, dass
-   Freigaben dann eine gültige Lizenz brauchen.
+4. Vor dem Speichern sagt der Dialog, was danach möglich wird; bei
+   „geschützt“, dass Freigaben dann eine gültige Lizenz brauchen.
 5. Wähle **Bestätigen**. Dein Name und das Datum werden festgehalten.
 
 Wenn du unsicher bist: **Im Zweifel: auf offen setzen**.
@@ -140,21 +130,16 @@ Wenn du unsicher bist: **Im Zweifel: auf offen setzen**.
 3. Wähle bei der Aufgabe **Schließen** und dann **Übernommen** oder
    **Verworfen**, danach **Aufgabe abschließen**.
 
-Sind **Aufgaben** oder **Eingang** leer, zeigen sie dir den nächsten Schritt:
-Aufgaben legst du in der Seitenleiste eines Exemplars an (Reiter
-**Fragen**); der Eingang erklärt, woher Vorschläge kommen, und führt zur
-Startseite.
+### Neues Stück erfassen
 
-### Neuzugang erfassen
-
-1. Öffne **Neuzugang** und dort **Neues Stück erfassen**.
+1. Öffne **Neues Stück**.
 2. Wähle die **Archivmappe**. Die App schlägt die nächste freie Nummer vor;
    Nummern werden nie wieder vergeben.
 3. Trage Titel, Komposition, Titelquelle, Zugangsdatum und Herkunft ein.
    Hat das Werkverzeichnis schon ein Stück mit gleichem oder ähnlichem
    Titel derselben Komposition, nennt das Formular es; so prüfst du vor dem
    Erfassen, ob es eine Dublette ist.
-4. Wähle **Zugang erfassen**. Das Etikett kommt auf den Etikettenbogen
+4. Wähle **Stück erfassen**. Das Etikett kommt auf den Etikettenbogen
    darunter.
 
 ### Sicherung
@@ -197,15 +182,17 @@ Startseite öffnet das Werkverzeichnis mit dem passenden Filter.
 ![Die Notenansicht von 1-1 „Der Mond ist aufgegangen“ in der deutschen Oberfläche: die hervorgehobene Stimme Alt in Farbe, die Schaltflächen zum Teilen und für eine neue Aufgabe und die Noten der ersten Takte.](../screenshots/de/score-voice.png)
 
 1. Wähle in der Seitenleiste **Noten**.
-2. Trage **Von Takt** und **Bis Takt** ein und wähle **Anzeigen**. Es gelten
-   die gedruckten Taktnummern; der Auftakt ist Takt 0.
-3. Wähle die **Hervorgehobene Stimme**. Sie erscheint farbig mit kräftigeren
-   Notenköpfen, die übrigen Stimmen heller.
-4. Wähle unter **Stimmen beim Abspielen** „Alle gleich“, „Stimme betont“ oder
-   „Nur diese Stimme“ und dann **Abspielen**. Die Leertaste spielt und hält an.
-   **Tempo, Lautstärke und Üben** öffnet die Regler, die Schalter für
-   Wiederholungen und Mitscrollen und die Werkzeuge zum Üben (Anfangstöne,
-   Metronom, Tonhöhe, Mischpult).
+2. Öffne **Stimme, Takte und Üben**. Trage unter **Takte und Tempo** **Von
+   Takt** und **Bis Takt** ein und wähle **Takte zeigen**. Es gelten die
+   gedruckten Taktnummern; der Auftakt ist Takt 0.
+3. Wähle unter **Meine Stimme** die **Hervorgehobene Stimme**. Sie erscheint
+   farbig mit kräftigeren Notenköpfen, die übrigen Stimmen heller.
+4. Wähle unter **Stimmen beim Abspielen** **Alle gleich**, **Stimme betont**,
+   **Nur diese Stimme** oder **Ohne diese Stimme** und dann **Abspielen**. Die
+   Leertaste spielt und hält an. Unter **Takte und Tempo** stehen auch
+   Tempo, Einzähler und die Schalter für Wiederholungen und Mitscrollen;
+   **Mehr zum Üben** öffnet die Werkzeuge zum Üben (Anfangstöne, Metronom,
+   Transponieren, Mischpult, Text, Tonhöhe, Selbst aufnehmen).
 5. Unter **Diese Stelle** kopierst du einen Textverweis, erstellst einen
    internen Link oder legst eine Rückfrage zu den gezeigten Takten an.
 
@@ -214,11 +201,12 @@ Lizenz für Übe-Audio, nie für interne Erhaltungskopien.
 
 #### So übst du eine Stelle in Schleife
 
-1. Trage die Stelle in **Von Takt** und **Bis Takt** ein.
-2. Schalte daneben **Schleife** ein. Die Stelle wird gezeigt und beim
+1. Trage unter **Stimme, Takte und Üben** die Stelle in **Von Takt** und
+   **Bis Takt** ein.
+2. Schalte darunter **Schleife** ein. Die Stelle wird gezeigt und beim
    Abspielen immer wieder gespielt, bis du **Pause** oder **Stopp** wählst.
-3. Unter **Tempo, Lautstärke und Üben** wählst du einen **Einzähler** von 1 oder
-   2 Takten. Die Wahl merkt sich dein Browser.
+3. Der **Einzähler** steht anfangs auf 1 Takt; du kannst **Aus** oder **2
+   Takte** wählen. Die Wahl merkt sich dein Browser.
 
 Ein Klick auf eine Note startet die Wiedergabe dort. Mit der Tastatur gehst
 du in den Noten mit den Pfeiltasten links und rechts zum vorigen oder
@@ -228,8 +216,8 @@ nächsten Takt und spielst mit der Leertaste ab.
 
 ![Der Dialog „Übe-Dateien“: Takte und Tempo aus der Notenansicht, die Wahl zwischen einer Datei und einem ZIP-Archiv mit jeder Stimme und einem Tutti, die Stimme und das Format WAV oder MIDI.](../screenshots/de/practice-audio.png)
 
-1. Stelle in der Notenansicht Takte, Tempo und Wiederholungen ein (Tempo und
-   Wiederholungen unter **Tempo, Lautstärke und Üben**).
+1. Stelle in der Notenansicht unter **Stimme, Takte und Üben** Takte, Tempo
+   und Wiederholungen ein.
 2. Wähle **Übe-Dateien …**.
 3. Wähle **Eine Datei** oder **Jede Stimme und ein Tutti (ZIP)** und das
    Format **WAV (Audio)** oder **MIDI (eine Spur je Stimme)**.
@@ -312,7 +300,7 @@ Lade danach die Seite neu.
 
 Prüfe die Schreibweise; eine Signatur muss vollständig sein (`2-1`, nicht
 `2-`). Schau, ob unter **Weitere Filter** noch ein Filter aktiv ist, zum
-Beispiel der Status: Ausgeschiedene, fehlende und verliehene Exemplare
+Beispiel der Status: Ausgemusterte, vermisste und verliehene Exemplare
 erscheinen erst mit ihrem Status oder **Jeder Status**. **Suche und Filter
 zurücksetzen** hebt alle Filter auf.
 

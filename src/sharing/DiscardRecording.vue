@@ -16,10 +16,12 @@ import { t } from '../l10n.ts'
 defineProps<{
 	/** the piece that would be opened; without one, the score view would close */
 	next?: string
+	/** a new recording would replace it (review of 29 December 2026, P10) */
+	again?: boolean
 }>()
 
 const emit = defineEmits<{
-	/** open the other piece; the recording is gone */
+	/** open the other piece or record anew; the recording is gone */
 	discard: []
 	/** stay with the recording */
 	stay: []
@@ -33,7 +35,10 @@ const emit = defineEmits<{
 		size="small"
 		dialog-classes="discard-recording"
 		@update:open="(open: boolean) => open || emit('stay')">
-		<p v-if="next !== undefined">
+		<p v-if="again">
+			{{ t('cantoria', 'Your recording is not saved. A new recording replaces it.') }}
+		</p>
+		<p v-else-if="next !== undefined">
 			{{ t('cantoria', 'Your recording is not saved. If you open "{title}" now, it is gone.', { title: next }) }}
 		</p>
 		<p v-else>
@@ -41,7 +46,7 @@ const emit = defineEmits<{
 		</p>
 		<template #actions>
 			<NcButton variant="tertiary" @click="emit('discard')">
-				{{ next !== undefined ? t('cantoria', 'Discard and open') : t('cantoria', 'Discard and close') }}
+				{{ again ? t('cantoria', 'Discard and record again') : next !== undefined ? t('cantoria', 'Discard and open') : t('cantoria', 'Discard and close') }}
 			</NcButton>
 			<NcButton variant="primary" @click="emit('stay')">
 				{{ t('cantoria', 'Keep the recording') }}

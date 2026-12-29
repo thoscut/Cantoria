@@ -90,6 +90,19 @@ describe('German translations', () => {
 		expect(wrong).toEqual([])
 	})
 
+	// "Kopie: Sie wird …" reads as the formal address in the du version
+	// (review of 29 December 2026, D6): name the subject or use a dash instead.
+	it('do not start with "Sie" after a colon in the du version', () => {
+		// a singular entry is one text for both or [du, Sie]
+		const wrong = Object.entries(german.singular)
+			.filter(([, value]) => /: Sie /.test(typeof value === 'string' ? value : value[0]))
+			.map(([source]) => source)
+		const wrongPlural = Object.entries(german.plural)
+			.filter(([, value]) => (Array.isArray(value) ? value : value.du).some((text) => /: Sie /.test(text)))
+			.map(([source]) => source)
+		expect([...wrong, ...wrongPlural]).toEqual([])
+	})
+
 	// Plain language (guideline 11): a text over 200 characters is hard to
 	// take in at once; it belongs into the guide behind a link. The texts
 	// that are that long today may stay or get shorter, no new ones come.
